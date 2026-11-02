@@ -75,9 +75,7 @@ export async function recordAttempt(questionId: string, chosen: string, timeMs: 
 
   const { data: correct, error } = await supabase.rpc("record_question_attempt", {
     p_question_id: q.id,
-    p_subject: q.subject,
     p_chosen: chosen,
-    p_correct: chosen === q.answer,
     p_time_ms: timeMs,
   });
 
