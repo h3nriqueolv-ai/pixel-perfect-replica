@@ -77,8 +77,10 @@ BEGIN
 
   RETURN p_correct;
 END;
-$$;
-
+$;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.record_question_attempt(text, text, text, boolean, integer) FROM PUBLIC;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.record_question_attempt(text, text, text, boolean, integer) FROM anon;
+--> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.record_question_attempt(text, text, text, boolean, integer) TO authenticated;
