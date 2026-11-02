@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { EXAM_SOURCE, subjectName, type Question } from "@/lib/content";
+import { recordAttempt, toggleFavorite, useFavorites, useInvalidateStudy } from "@/lib/study";
+
+export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [explanation, setExplanation] = useState("");
+  const [loadingExp, setLoadingExp] = useState(false);
+  const start = useRef(Date.now());
+  const favs = useFavorites();
+  const invalidate = useInvalidateStudy();
+  const isFav = favs.data?.has(q.id) ?? false;
+
+  useEffect(() => {
+    setChosen(null);
+    setSubmitted(false);
+    setExplanation("");
+    start.current = Date.now();
+  }, [q.id]);
+
+  async function submit() {
+    if (!chosen) return;
+    setSubmitted(true);
+    try {
+      await recordAttempt(q.id, chosen, Date.now() - start.current);
+      invalidate();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }
+
+  async function explain() {
+    setLoadingExp(true);
+    setExplanation("");
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
+        body: JSON.stringify({ questionId: q.id }),
+      });
+      if (!res.ok || !res.body) throw new Error((await res.text()) || "Falha ao gerar explicação");
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        setExplanation((p) => p + dec.decode(value, { stream: true }));
+      }
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setLoadingExp(false);
+    }
+  }
+
+  async function fav() {
+    try {
+      await toggleFavorite(q.id, !isFav);
+      invalidate();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }
+
+  const correct = submitted && chosen === q.answer;
+
+  return (
+    <article className="rounded-md border bg-card">
+      <header className="flex flex-wrap items-center gap-2 border-b px-6 py-3 text-xs">
+        <Badge>Questão oficial</Badge>
+        <span className="text-muted-foreground">{EXAM_SOURCE.banca} · {EXAM_SOURCE.ano} · PMERJ · Soldado · Q{q.number}</span>
+        <span className="text-muted-foreground">·</span>
+        <span className="font-medium">{subjectName(q.subject)}</span>
+        <span className="text-muted-foreground">— {q.topic}</span>
+        <button onClick={fav} className={cn("ml-auto rounded px-2 py-1 font-medium", isFav ? "bg-accent text-accent-foreground" : "hover:bg-muted")}>
+          {isFav ? "★ Favorita" : "☆ Favoritar"}
+        </button>
+      </header>
+      <div className="px-6 py-6">
+        <p className="font-reading whitespace-pre-line text-[1.05rem] leading-relaxed">{q.statement}</p>
+        <ul className="mt-6 space-y-2">
+          {Object.entries(q.options).map(([k, v]) => {
+            const isAns = submitted && k === q.answer;
+            const isWrongPick = submitted && k === chosen && k !== q.answer;
+            return (
+              <li key={k}>
+                <button
+                  disabled={submitted}
+                  onClick={() => setChosen(k)}
+                  className={cn(
+                    "flex w-full gap-3 rounded border px-4 py-3 text-left transition-colors",
+                    !submitted && chosen === k && "border-primary bg-secondary",
+                    !submitted && "hover:bg-muted",
+                    isAns && "border-success bg-success/10",
+                    isWrongPick && "border-destructive bg-destructive/10",
+                  )}
+                >
+                  <span className="font-display font-bold">{k}</span>
+                  <span>{v}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {!submitted ? (
+            <Button onClick={submit} disabled={!chosen}>Responder</Button>
+          ) : (
+            <>
+              <span className={cn("font-display font-bold", correct ? "text-success" : "text-destructive")}>
+                {correct ? "Você acertou." : `Você errou. Gabarito oficial: ${q.answer}`}
+              </span>
+              <Button variant="outline" onClick={explain} disabled={loadingExp}>
+                {loadingExp ? "Professor explicando…" : explanation ? "Explicação abaixo" : "Ver resolução comentada"}
+              </Button>
+              {onNext && <Button onClick={onNext}>Próxima questão</Button>}
+            </>
+          )}
+        </div>
+        {!correct && submitted && <p className="mt-2 text-xs text-muted-foreground">Questão adicionada ao caderno de erros — revisão em 24 horas.</p>}
+        {explanation && (
+          <section className="mt-8 rounded border-l-4 border-accent bg-muted/50 p-5">
+            <p className="eyebrow mb-3 text-muted-foreground">Resolução comentada · gerada por IA · gabarito oficial {EXAM_SOURCE.banca}</p>
+            <div className="prose-sm space-y-3 [&_h2]:mt-5 [&_h2]:text-base [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold">
+              <ReactMarkdown>{explanation}</ReactMarkdown>
+            </div>
+          </section>
+        )}
+      </div>
+    </article>
+  );
+}
