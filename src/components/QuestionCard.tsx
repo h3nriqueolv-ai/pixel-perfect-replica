@@ -11,28 +11,37 @@ import { recordAttempt, toggleFavorite, useFavorites, useInvalidateStudy } from 
 export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [explanation, setExplanation] = useState("");
   const [loadingExp, setLoadingExp] = useState(false);
   const start = useRef(Date.now());
+  const currentQuestionId = useRef(q.id);
   const favs = useFavorites();
   const invalidate = useInvalidateStudy();
   const isFav = favs.data?.has(q.id) ?? false;
 
   useEffect(() => {
+    currentQuestionId.current = q.id;
     setChosen(null);
     setSubmitted(false);
+    setSubmitting(false);
     setExplanation("");
     start.current = Date.now();
   }, [q.id]);
 
   async function submit() {
-    if (!chosen) return;
-    setSubmitted(true);
+    if (!chosen || submitting || submitted) return;
+    const questionId = q.id;
+    const answer = chosen;
+    setSubmitting(true);
     try {
-      await recordAttempt(q.id, chosen, Date.now() - start.current);
+      await recordAttempt(questionId, answer, Date.now() - start.current);
       invalidate();
+      if (currentQuestionId.current === questionId) setSubmitted(true);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(e instanceof Error ? e.message : "Não foi possível salvar sua resposta");
+    } finally {
+      if (currentQuestionId.current === questionId) setSubmitting(false);
     }
   }
 
@@ -93,12 +102,12 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
             return (
               <li key={k}>
                 <button
-                  disabled={submitted}
+                  disabled={submitted || submitting}
                   onClick={() => setChosen(k)}
                   className={cn(
                     "flex w-full gap-3 rounded border px-4 py-3 text-left transition-colors",
                     !submitted && chosen === k && "border-primary bg-secondary",
-                    !submitted && "hover:bg-muted",
+                    !submitted && !submitting && "hover:bg-muted",
                     isAns && "border-success bg-success/10",
                     isWrongPick && "border-destructive bg-destructive/10",
                   )}
@@ -112,7 +121,9 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
         </ul>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {!submitted ? (
-            <Button onClick={submit} disabled={!chosen}>Responder</Button>
+            <Button onClick={submit} disabled={!chosen || submitting}>
+              {submitting ? "Salvando..." : "Responder"}
+            </Button>
           ) : (
             <>
               <span className={cn("font-display font-bold", correct ? "text-success" : "text-destructive")}>

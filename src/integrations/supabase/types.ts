@@ -136,7 +136,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      record_question_attempt: {
+        Args: {
+          p_question_id: string
+          p_chosen: string
+          p_time_ms: number | null
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
