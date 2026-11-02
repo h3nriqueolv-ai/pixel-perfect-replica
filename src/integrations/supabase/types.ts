@@ -14,7 +14,123 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      favorites: {
+        Row: {
+          created_at: string
+          question_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          question_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          question_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      question_attempts: {
+        Row: {
+          chosen: string
+          correct: boolean
+          created_at: string
+          id: string
+          question_id: string
+          subject: string
+          time_ms: number | null
+          user_id: string
+        }
+        Insert: {
+          chosen: string
+          correct: boolean
+          created_at?: string
+          id?: string
+          question_id: string
+          subject: string
+          time_ms?: number | null
+          user_id: string
+        }
+        Update: {
+          chosen?: string
+          correct?: boolean
+          created_at?: string
+          id?: string
+          question_id?: string
+          subject?: string
+          time_ms?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      question_explanations: {
+        Row: {
+          content: string
+          created_at: string
+          model: string
+          question_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          model: string
+          question_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          model?: string
+          question_id?: string
+        }
+        Relationships: []
+      }
+      review_items: {
+        Row: {
+          due_at: string
+          question_id: string
+          stage: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          due_at: string
+          question_id: string
+          stage?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          due_at?: string
+          question_id?: string
+          stage?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      topic_progress: {
+        Row: {
+          status: string
+          topic_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          status?: string
+          topic_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          status?: string
+          topic_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
