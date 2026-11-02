@@ -1,0 +1,11 @@
+# Roadmap
+- [x] Edital verticalizado com progresso (pendente/revisão/concluído)
+- [x] Banco de questões reais FGV 2024 (gabarito definitivo) + resolução comentada por IA
+- [x] Revisão espaçada 24h/7d/30d, caderno de erros, favoritas
+- [x] Painel de desempenho por disciplina
+- [ ] Mais provas oficiais (PMERJ anteriores, outras PMs) — cada uma com fonte verificada
+- [ ] Aulas/teoria por disciplina
+- [ ] Simulados cronometrados com folha de respostas
+- [ ] Flashcards
+- [ ] Planejamento diário/semanal, horas líquidas, alertas de atraso
+- [ ] Chat livre com professor IA
