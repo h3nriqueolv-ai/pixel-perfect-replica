@@ -20,8 +20,8 @@ Regras:
 - Nunca invente fontes, provas, anos ou bancas.`;
 
 function supabaseFor(token: string) {
-  const url = process.env.SUPABASE_URL!;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
+  const url = process.env["SUPABASE_URL"]!;
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
     global: {
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/explain")({
           return new Response(cached.content, { headers: { "content-type": "text/plain; charset=utf-8", "x-cached": "1" } });
         }
 
-        const apiKey = process.env.LOVABLE_API_KEY;
+        const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) return new Response("IA não configurada", { status: 500 });
 
         const provider = createOpenAI({

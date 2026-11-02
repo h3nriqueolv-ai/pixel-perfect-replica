@@ -21,7 +21,7 @@ const STATUSES: { v: TopicStatus; l: string; cls: string }[] = [
 function Page() {
   const progress = useProgress();
   const qc = useQueryClient();
-  const [open, setOpen] = useState<string | null>(SUBJECTS[0].id);
+  const [open, setOpen] = useState<string | null>(SUBJECTS[0]?.id ?? null);
   const p = progress.data ?? {};
 
   async function set(id: string, s: TopicStatus) {

@@ -43,10 +43,10 @@ export const REVIEW_INTERVALS_DAYS = [1, 7, 30];
 
 /** Next review state. Wrong answer restarts at 24h; a correct review advances; after 30d it's done (null). */
 export function nextReview(stage: number, correct: boolean, now = new Date()) {
-  if (!correct) return { stage: 0, dueAt: addDays(now, REVIEW_INTERVALS_DAYS[0]) };
+  if (!correct) return { stage: 0, dueAt: addDays(now, REVIEW_INTERVALS_DAYS[0]!) };
   const next = stage + 1;
   if (next >= REVIEW_INTERVALS_DAYS.length) return null;
-  return { stage: next, dueAt: addDays(now, REVIEW_INTERVALS_DAYS[next]) };
+  return { stage: next, dueAt: addDays(now, REVIEW_INTERVALS_DAYS[next]!) };
 }
 
 function addDays(d: Date, days: number) {
