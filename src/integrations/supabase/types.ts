@@ -139,10 +139,8 @@ export type Database = {
       record_question_attempt: {
         Args: {
           p_question_id: string
-          p_subject: string
           p_chosen: string
-          p_correct: boolean
-          p_time_ms: number
+          p_time_ms: number | null
         }
         Returns: boolean
       }
