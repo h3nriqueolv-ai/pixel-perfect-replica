@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { nextReview, questionById } from "@/lib/content";
+import { questionById } from "@/lib/content";
 
 async function uid() {
   const { data } = await supabase.auth.getUser();
@@ -68,23 +68,21 @@ export async function toggleFavorite(questionId: string, on: boolean) {
   if (r.error) throw r.error;
 }
 
-/** Records the attempt and updates the spaced-review schedule. */
+/** Records an attempt and its spaced-review update in one database transaction. */
 export async function recordAttempt(questionId: string, chosen: string, timeMs: number) {
   const q = questionById(questionId);
   if (!q) throw new Error("Questão inválida");
-  const correct = chosen === q.answer;
-  const user_id = await uid();
-  const { error } = await supabase.from("question_attempts").insert({ user_id, question_id: q.id, subject: q.subject, chosen, correct, time_ms: timeMs });
-  if (error) throw error;
 
-  const { data: existing } = await supabase.from("review_items").select("stage").eq("user_id", user_id).eq("question_id", q.id).maybeSingle();
-  if (!existing && correct) return correct;
-  const next = nextReview(existing?.stage ?? 0, correct);
-  if (next) {
-    await supabase.from("review_items").upsert({ user_id, question_id: q.id, stage: next.stage, due_at: next.dueAt.toISOString(), updated_at: new Date().toISOString() });
-  } else {
-    await supabase.from("review_items").delete().eq("user_id", user_id).eq("question_id", q.id);
-  }
+  const { data: correct, error } = await supabase.rpc("record_question_attempt", {
+    p_question_id: q.id,
+    p_subject: q.subject,
+    p_chosen: chosen,
+    p_correct: chosen === q.answer,
+    p_time_ms: timeMs,
+  });
+
+  if (error) throw error;
+  if (typeof correct !== "boolean") throw new Error("O banco não confirmou o registro da resposta");
   return correct;
 }
 
