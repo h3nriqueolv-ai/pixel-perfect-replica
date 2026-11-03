@@ -52,3 +52,41 @@ export function nextReview(stage: number, correct: boolean, now = new Date()) {
 function addDays(d: Date, days: number) {
   return new Date(d.getTime() + days * 86400000);
 }
+
+/**
+ * Official date of the next PMERJ Soldado exam. Keep null until it's published in the
+ * official edital / Diário Oficial — never fill from rumors.
+ */
+export const NEXT_EXAM: { date: string | null; status: string; checkedAt: string; source?: string } = {
+  date: null,
+  status: "Concurso previsto (2.000 vagas), edital ainda não publicado e banca a definir.",
+  checkedAt: "2026-11-03",
+};
+
+/** Default simulado pace: minutes per question. */
+export const SIMULADO_MIN_PER_QUESTION = 3;
+
+/** Weekly study summary for the plan page. `days` = 0(Sun)..6 the student planned to study. */
+export function planSummary(
+  sessions: { minutes: number; studied_on: string }[],
+  goal: { daily_minutes: number; study_days: number[] },
+  today = new Date(),
+) {
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const start = new Date(today);
+  start.setUTCDate(today.getUTCDate() - today.getUTCDay());
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start);
+    d.setUTCDate(start.getUTCDate() + i);
+    const day = iso(d);
+    const minutes = sessions.filter((s) => s.studied_on === day).reduce((a, s) => a + s.minutes, 0);
+    const planned = goal.study_days.includes(i) ? goal.daily_minutes : 0;
+    return { day, weekday: i, minutes, planned };
+  });
+  const todayIso = iso(today);
+  const late = week.filter((w) => w.day < todayIso && w.planned > 0 && w.minutes < w.planned);
+  const weekMinutes = week.reduce((a, w) => a + w.minutes, 0);
+  const weekGoal = week.reduce((a, w) => a + w.planned, 0);
+  const debt = late.reduce((a, w) => a + (w.planned - w.minutes), 0);
+  return { week, weekMinutes, weekGoal, lateDays: late.length, debtMinutes: debt };
+}

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SUBJECTS, QUESTIONS } from "@/lib/content";
+import { SUBJECTS, QUESTIONS, NEXT_EXAM } from "@/lib/content";
 import { useAttempts, useProgress, useReviews } from "@/lib/study";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,12 @@ function Page() {
     <div>
       <p className="eyebrow text-muted-foreground">Visão geral</p>
       <h1 className="mt-1 text-3xl font-extrabold">Painel</h1>
+
+      <div className="mt-4 rounded-md border bg-card p-4 text-sm">
+        <b>Data da prova:</b>{" "}
+        {NEXT_EXAM.date ? new Date(NEXT_EXAM.date + "T12:00:00").toLocaleDateString("pt-BR") : <span className="font-semibold text-destructive">indefinida</span>}
+        <span className="text-muted-foreground"> — {NEXT_EXAM.status} (verificado em {new Date(NEXT_EXAM.checkedAt + "T12:00:00").toLocaleDateString("pt-BR")})</span>
+      </div>
 
       <div className="mt-6 grid gap-px overflow-hidden rounded-md border bg-border md:grid-cols-4">
         {[

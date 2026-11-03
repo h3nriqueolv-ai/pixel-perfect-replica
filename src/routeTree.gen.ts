@@ -14,8 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedEditalRouteImport } from './routes/_authenticated/edital'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
+import { Route as AuthenticatedProfessorRouteImport } from './routes/_authenticated/professor'
 import { Route as AuthenticatedQuestoesRouteImport } from './routes/_authenticated/questoes'
 import { Route as AuthenticatedRevisaoRouteImport } from './routes/_authenticated/revisao'
+import { Route as AuthenticatedSimuladoRouteImport } from './routes/_authenticated/simulado'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiExplainRouteImport } from './routes/api/explain'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,6 +46,16 @@ const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPlanoRoute = AuthenticatedPlanoRouteImport.update({
+  id: '/plano',
+  path: '/plano',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfessorRoute = AuthenticatedProfessorRouteImport.update({
+  id: '/professor',
+  path: '/professor',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedQuestoesRoute = AuthenticatedQuestoesRouteImport.update({
   id: '/questoes',
   path: '/questoes',
@@ -51,6 +65,16 @@ const AuthenticatedRevisaoRoute = AuthenticatedRevisaoRouteImport.update({
   id: '/revisao',
   path: '/revisao',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSimuladoRoute = AuthenticatedSimuladoRouteImport.update({
+  id: '/simulado',
+  path: '/simulado',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiExplainRoute = ApiExplainRouteImport.update({
   id: '/api/explain',
@@ -63,8 +87,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/edital': typeof AuthenticatedEditalRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/plano': typeof AuthenticatedPlanoRoute
+  '/professor': typeof AuthenticatedProfessorRoute
   '/questoes': typeof AuthenticatedQuestoesRoute
   '/revisao': typeof AuthenticatedRevisaoRoute
+  '/simulado': typeof AuthenticatedSimuladoRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/explain': typeof ApiExplainRoute
 }
 export interface FileRoutesByTo {
@@ -72,8 +100,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/edital': typeof AuthenticatedEditalRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/plano': typeof AuthenticatedPlanoRoute
+  '/professor': typeof AuthenticatedProfessorRoute
   '/questoes': typeof AuthenticatedQuestoesRoute
   '/revisao': typeof AuthenticatedRevisaoRoute
+  '/simulado': typeof AuthenticatedSimuladoRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/explain': typeof ApiExplainRoute
 }
 export interface FileRoutesById {
@@ -83,8 +115,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/edital': typeof AuthenticatedEditalRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/_authenticated/plano': typeof AuthenticatedPlanoRoute
+  '/_authenticated/professor': typeof AuthenticatedProfessorRoute
   '/_authenticated/questoes': typeof AuthenticatedQuestoesRoute
   '/_authenticated/revisao': typeof AuthenticatedRevisaoRoute
+  '/_authenticated/simulado': typeof AuthenticatedSimuladoRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/explain': typeof ApiExplainRoute
 }
 export interface FileRouteTypes {
@@ -94,8 +130,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/edital'
     | '/painel'
+    | '/plano'
+    | '/professor'
     | '/questoes'
     | '/revisao'
+    | '/simulado'
+    | '/api/chat'
     | '/api/explain'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -103,8 +143,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/edital'
     | '/painel'
+    | '/plano'
+    | '/professor'
     | '/questoes'
     | '/revisao'
+    | '/simulado'
+    | '/api/chat'
     | '/api/explain'
   id:
     | '__root__'
@@ -113,8 +157,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/edital'
     | '/_authenticated/painel'
+    | '/_authenticated/plano'
+    | '/_authenticated/professor'
     | '/_authenticated/questoes'
     | '/_authenticated/revisao'
+    | '/_authenticated/simulado'
+    | '/api/chat'
     | '/api/explain'
   fileRoutesById: FileRoutesById
 }
@@ -122,6 +170,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiChatRoute: typeof ApiChatRoute
   ApiExplainRoute: typeof ApiExplainRoute
 }
 
@@ -162,6 +211,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/plano': {
+      id: '/_authenticated/plano'
+      path: '/plano'
+      fullPath: '/plano'
+      preLoaderRoute: typeof AuthenticatedPlanoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/professor': {
+      id: '/_authenticated/professor'
+      path: '/professor'
+      fullPath: '/professor'
+      preLoaderRoute: typeof AuthenticatedProfessorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/questoes': {
       id: '/_authenticated/questoes'
       path: '/questoes'
@@ -176,6 +239,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRevisaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/simulado': {
+      id: '/_authenticated/simulado'
+      path: '/simulado'
+      fullPath: '/simulado'
+      preLoaderRoute: typeof AuthenticatedSimuladoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/explain': {
       id: '/api/explain'
       path: '/api/explain'
@@ -189,15 +266,21 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedEditalRoute: typeof AuthenticatedEditalRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
+  AuthenticatedProfessorRoute: typeof AuthenticatedProfessorRoute
   AuthenticatedQuestoesRoute: typeof AuthenticatedQuestoesRoute
   AuthenticatedRevisaoRoute: typeof AuthenticatedRevisaoRoute
+  AuthenticatedSimuladoRoute: typeof AuthenticatedSimuladoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEditalRoute: AuthenticatedEditalRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
+  AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
+  AuthenticatedProfessorRoute: AuthenticatedProfessorRoute,
   AuthenticatedQuestoesRoute: AuthenticatedQuestoesRoute,
   AuthenticatedRevisaoRoute: AuthenticatedRevisaoRoute,
+  AuthenticatedSimuladoRoute: AuthenticatedSimuladoRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -207,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiChatRoute: ApiChatRoute,
   ApiExplainRoute: ApiExplainRoute,
 }
 export const routeTree = rootRouteImport
