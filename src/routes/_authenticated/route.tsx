@@ -18,6 +18,9 @@ const NAV = [
   { to: "/edital", label: "Edital" },
   { to: "/questoes", label: "Questões" },
   { to: "/revisao", label: "Revisão" },
+  { to: "/simulado", label: "Simulado" },
+  { to: "/plano", label: "Plano" },
+  { to: "/professor", label: "Professor IA" },
 ] as const;
 
 function Layout() {
