@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
@@ -106,6 +130,90 @@ export type Database = {
           question_id?: string
           stage?: number
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      simulados: {
+        Row: {
+          answers: Json
+          created_at: string
+          duration_s: number
+          id: string
+          question_ids: string[]
+          score: number
+          total: number
+          used_s: number
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          duration_s: number
+          id?: string
+          question_ids: string[]
+          score: number
+          total: number
+          used_s: number
+          user_id?: string
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          duration_s?: number
+          id?: string
+          question_ids?: string[]
+          score?: number
+          total?: number
+          used_s?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      study_goals: {
+        Row: {
+          daily_minutes: number
+          study_days: number[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          daily_minutes?: number
+          study_days?: number[]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          daily_minutes?: number
+          study_days?: number[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      study_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          minutes: number
+          studied_on: string
+          subject: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          minutes: number
+          studied_on?: string
+          subject?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          minutes?: number
+          studied_on?: string
+          subject?: string | null
           user_id?: string
         }
         Relationships: []
