@@ -34,9 +34,9 @@ function Page() {
   void tick;
 
   async function log(minutes: number) {
-    if (minutes < 1) return toast.error("Mínimo de 1 minuto.");
+    if (minutes < 1) { toast.error("Mínimo de 1 minuto."); return; }
     const { error } = await supabase.from("study_sessions").insert({ subject, minutes, studied_on: localIso() });
-    if (error) return toast.error("Não foi possível salvar.");
+    if (error) { toast.error("Não foi possível salvar."); return; }
     toast.success(`${minutes} min registrados em ${subjectName(subject)}.`);
     qc.invalidateQueries({ queryKey: ["sessions"] });
   }
