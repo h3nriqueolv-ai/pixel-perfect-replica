@@ -29,7 +29,7 @@ function Page() {
   const [manual, setManual] = useState("");
   const [running, setRunning] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
-  useEffect(() => { if (!running) return; const t = setInterval(() => setTick((x) => x + 1), 1000); return () => clearInterval(t); }, [running]);
+  useEffect(() => { if (!running) return undefined; const t = setInterval(() => setTick((x) => x + 1), 1000); return () => clearInterval(t); }, [running]);
   const elapsed = running ? Math.floor((Date.now() - running) / 1000) : 0;
   void tick;
 
