@@ -29,14 +29,14 @@ function Page() {
   const [manual, setManual] = useState("");
   const [running, setRunning] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
-  useEffect(() => { if (!running) return; const t = setInterval(() => setTick((x) => x + 1), 1000); return () => clearInterval(t); }, [running]);
+  useEffect(() => { if (!running) return undefined; const t = setInterval(() => setTick((x) => x + 1), 1000); return () => clearInterval(t); }, [running]);
   const elapsed = running ? Math.floor((Date.now() - running) / 1000) : 0;
   void tick;
 
   async function log(minutes: number) {
-    if (minutes < 1) return toast.error("Mínimo de 1 minuto.");
+    if (minutes < 1) { toast.error("Mínimo de 1 minuto."); return; }
     const { error } = await supabase.from("study_sessions").insert({ subject, minutes, studied_on: localIso() });
-    if (error) return toast.error("Não foi possível salvar.");
+    if (error) { toast.error("Não foi possível salvar."); return; }
     toast.success(`${minutes} min registrados em ${subjectName(subject)}.`);
     qc.invalidateQueries({ queryKey: ["sessions"] });
   }

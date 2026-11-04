@@ -5,7 +5,8 @@
 - [x] Painel de desempenho por disciplina
 - [ ] Mais provas oficiais (PMERJ anteriores, outras PMs) — cada uma com fonte verificada
 - [ ] Aulas/teoria por disciplina
-- [ ] Simulados cronometrados com folha de respostas
+- [x] Simulados cronometrados com folha de respostas
 - [ ] Flashcards
-- [ ] Planejamento diário/semanal, horas líquidas, alertas de atraso
-- [ ] Chat livre com professor IA
+- [x] Planejamento diário/semanal, horas líquidas, alertas de atraso
+- [x] Chat livre com professor IA
+- [x] Data oficial da prova no painel (indefinida até sair o edital)

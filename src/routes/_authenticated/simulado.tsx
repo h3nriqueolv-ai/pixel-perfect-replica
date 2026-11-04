@@ -27,7 +27,7 @@ function Page() {
   const pool = subject === "all" ? QUESTIONS : QUESTIONS.filter((q) => q.subject === subject);
 
   useEffect(() => {
-    if (phase.kind !== "run") return;
+    if (phase.kind !== "run") return undefined;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [phase.kind]);
