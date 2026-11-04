@@ -90,3 +90,23 @@ export function planSummary(
   const debt = late.reduce((a, w) => a + (w.planned - w.minutes), 0);
   return { week, weekMinutes, weekGoal, lateDays: late.length, debtMinutes: debt };
 }
+
+/** Net study minutes today / this week (Sun-start) / this month, from logged sessions. `today` is a YYYY-MM-DD local date. */
+export function studyTotals(sessions: { minutes: number; studied_on: string }[], today: string) {
+  const d = new Date(today + "T12:00:00Z");
+  const ws = new Date(d); ws.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  const weekStart = ws.toISOString().slice(0, 10);
+  const month = today.slice(0, 7);
+  const sum = (f: (s: string) => boolean) => sessions.filter((s) => f(s.studied_on)).reduce((a, s) => a + s.minutes, 0);
+  return { today: sum((s) => s === today), week: sum((s) => s >= weekStart && s <= today), month: sum((s) => s.startsWith(month) && s <= today) };
+}
+
+/** Consecutive days with activity ending today (or yesterday, if today has nothing yet). */
+export function studyStreak(activeDays: Iterable<string>, today: string) {
+  const set = new Set(activeDays);
+  const d = new Date(today + "T12:00:00Z");
+  if (!set.has(today)) d.setUTCDate(d.getUTCDate() - 1);
+  let n = 0;
+  while (set.has(d.toISOString().slice(0, 10))) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+  return n;
+}
