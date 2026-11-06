@@ -137,3 +137,14 @@
     *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
   }
 }
+
+/* Page transitions: native View Transitions (router defaultViewTransition). Old page exits, new page enters, in sync with the real content swap. */
+@utility page-transition { view-transition-name: page; }
+@keyframes page-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(page) { animation: page-out 140ms ease-in both; }
+::view-transition-new(page) { animation: page-in 220ms ease-out 60ms both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(page), ::view-transition-new(page) { animation: none; }
+}
