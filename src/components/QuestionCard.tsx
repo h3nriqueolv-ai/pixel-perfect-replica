@@ -73,7 +73,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
   const correct = submitted && chosen === q.answer;
 
   return (
-    <article className="rounded-md border bg-card">
+    <article className="anim-rise rounded-md border bg-card">
       <header className="flex flex-wrap items-center gap-2 border-b px-6 py-3 text-xs">
         <Badge>Questão oficial</Badge>
         <span className="text-muted-foreground">{EXAM_SOURCE.banca} · {EXAM_SOURCE.ano} · PMERJ · Soldado · Q{q.number}</span>
@@ -99,8 +99,8 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
                     "flex w-full gap-3 rounded border px-4 py-3 text-left transition-colors",
                     !submitted && chosen === k && "border-primary bg-secondary",
                     !submitted && "hover:bg-muted",
-                    isAns && "border-success bg-success/10",
-                    isWrongPick && "border-destructive bg-destructive/10",
+                    isAns && "anim-pop border-success bg-success/10",
+                    isWrongPick && "anim-shake border-destructive bg-destructive/10",
                   )}
                 >
                   <span className="font-display font-bold">{k}</span>
@@ -115,7 +115,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
             <Button onClick={submit} disabled={!chosen}>Responder</Button>
           ) : (
             <>
-              <span className={cn("font-display font-bold", correct ? "text-success" : "text-destructive")}>
+              <span className={cn("anim-rise font-display font-bold", correct ? "text-success" : "text-destructive")}>
                 {correct ? "Você acertou." : `Você errou. Gabarito oficial: ${q.answer}`}
               </span>
               <Button variant="outline" onClick={explain} disabled={loadingExp}>
@@ -127,7 +127,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
         </div>
         {!correct && submitted && <p className="mt-2 text-xs text-muted-foreground">Questão adicionada ao caderno de erros — revisão em 24 horas.</p>}
         {explanation && (
-          <section className="mt-8 rounded border-l-4 border-accent bg-muted/50 p-5">
+          <section className="anim-rise mt-8 rounded border-l-4 border-accent bg-muted/50 p-5">
             <p className="eyebrow mb-3 text-muted-foreground">Resolução comentada · gerada por IA · gabarito oficial {EXAM_SOURCE.banca}</p>
             <div className="prose-sm space-y-3 [&_h2]:mt-5 [&_h2]:text-base [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold">
               <ReactMarkdown>{explanation}</ReactMarkdown>
