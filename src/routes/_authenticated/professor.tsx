@@ -22,7 +22,9 @@ function Page() {
   useEffect(() => {
     supabase.from("chat_messages").select("role,content").order("created_at").limit(200).then(({ data }) => setMsgs((data ?? []) as Msg[]));
   }, []);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs]);
 
   async function send() {
     const message = input.trim();
