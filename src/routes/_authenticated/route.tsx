@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { FloatingTutor } from "@/components/FloatingTutor";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -50,6 +51,7 @@ function Layout() {
       <main className="page-transition mx-auto max-w-6xl px-6 py-10">
         <Outlet />
       </main>
+      <FloatingTutor />
     </div>
   );
 }
