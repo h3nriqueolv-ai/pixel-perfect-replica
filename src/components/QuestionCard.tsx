@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { EXAM_SOURCE, subjectName, type Question } from "@/lib/content";
 import { recordAttempt, toggleFavorite, useFavorites, useInvalidateStudy } from "@/lib/study";
+import { useRegisterTutorQuestion } from "@/lib/tutor-context";
 
 export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }) {
   const [chosen, setChosen] = useState<string | null>(null);
@@ -17,6 +18,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
   const favs = useFavorites();
   const invalidate = useInvalidateStudy();
   const isFav = favs.data?.has(q.id) ?? false;
+  useRegisterTutorQuestion(q.id);
 
   useEffect(() => {
     setChosen(null);

@@ -1,0 +1,138 @@
+import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { questionById } from "@/lib/content";
+import { useTutorQuestion } from "@/lib/tutor-context";
+import { cn } from "@/lib/utils";
+
+type Msg = { role: "user" | "assistant"; content: string };
+
+// Conversation memory per question, kept while the student is in the session.
+const threads = new Map<string, Msg[]>();
+
+const QUICK = ["Me explique o conteúdo do zero", "Como começo a resolver?", "Me dá uma dica", "Qual é a resposta?"];
+
+export function FloatingTutor() {
+  const qid = useTutorQuestion();
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    abort.current?.abort();
+    setMsgs(qid ? threads.get(qid) ?? [] : []);
+    setErr(null);
+  }, [qid]);
+  useEffect(() => {
+    if (open) end.current?.scrollIntoView({ block: "end" });
+  }, [msgs, open]);
+  useEffect(() => () => abort.current?.abort(), []);
+
+  if (!qid) return null;
+  const q = questionById(qid);
+
+  async function send(text: string) {
+    const message = text.trim();
+    if (!message || busy || !qid) return;
+    setInput("");
+    setErr(null);
+    setBusy(true);
+    const history: Msg[] = [...msgs, { role: "user", content: message }];
+    setMsgs([...history, { role: "assistant", content: "" }]);
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch("/api/tutor", {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
+        body: JSON.stringify({ questionId: qid, messages: history }),
+      });
+      if (!res.ok || !res.body) throw new Error((await res.text()) || "Falha");
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let acc = "";
+      let last = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        acc += dec.decode(value, { stream: true });
+        const now = performance.now();
+        if (now - last > 50) { last = now; setMsgs([...history, { role: "assistant", content: acc }]); }
+      }
+      const final = [...history, { role: "assistant" as const, content: acc }];
+      setMsgs(final);
+      threads.set(qid, final);
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
+      setErr("O professor não conseguiu responder agora. Tente de novo.");
+      setMsgs(history.slice(0, -1));
+      setInput(message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function reset() {
+    abort.current?.abort();
+    threads.delete(qid!);
+    setMsgs([]);
+  }
+
+  return (
+    <>
+      {open && (
+        <section
+          aria-label="Professor IA"
+          className="anim-rise fixed inset-x-2 bottom-20 z-40 flex max-h-[70vh] flex-col rounded-md border bg-card shadow-xl sm:inset-x-auto sm:right-5 sm:w-[380px]"
+        >
+          <header className="flex items-center gap-2 border-b bg-sidebar px-3 py-2 text-sidebar-foreground">
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-bold">Professor IA</p>
+              <p className="truncate text-[11px] opacity-75">Q{q?.number} · {q?.topic}</p>
+            </div>
+            {msgs.length > 0 && <button onClick={reset} className="rounded px-2 py-1 text-xs hover:bg-sidebar-accent">Recomeçar</button>}
+            <button onClick={() => setOpen(false)} aria-label="Minimizar" className="rounded px-2 py-1 text-sm hover:bg-sidebar-accent">—</button>
+          </header>
+          <div className="flex-1 space-y-3 overflow-y-auto p-3 text-sm">
+            {msgs.length === 0 && (
+              <div className="space-y-2">
+                <p className="text-muted-foreground">Estou vendo esta questão com você. Eu ensino o caminho — a resposta só se você pedir.</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK.map((s) => <button key={s} onClick={() => send(s)} className="rounded-full border px-3 py-1 text-xs hover:bg-muted">{s}</button>)}
+                </div>
+              </div>
+            )}
+            {msgs.map((m, i) => (
+              <div key={i} className={m.role === "user" ? "ml-auto max-w-[85%] rounded-md bg-primary px-3 py-2 text-primary-foreground" : "space-y-2 [&_li]:ml-4 [&_li]:list-disc [&_ol>li]:list-decimal [&_strong]:font-semibold"}>
+                {m.role === "user" ? <p className="whitespace-pre-wrap">{m.content}</p> : m.content ? <ReactMarkdown>{m.content}</ReactMarkdown> : <span className="text-muted-foreground">Pensando…</span>}
+              </div>
+            ))}
+            {err && <p className="text-xs text-destructive">{err}</p>}
+            <div ref={end} />
+          </div>
+          <form className="flex gap-2 border-t p-2" onSubmit={(e) => { e.preventDefault(); send(input); }}>
+            <Textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} placeholder="Pergunte sobre esta questão…" className="min-h-9 resize-none text-sm"
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }} />
+            <Button type="submit" size="sm" disabled={busy || !input.trim()}>Enviar</Button>
+          </form>
+          <p className="px-3 pb-2 text-[10px] text-muted-foreground">Gerado por IA. Exercícios criados aqui são inéditos (não oficiais).</p>
+        </section>
+      )}
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-label={open ? "Minimizar professor" : "Abrir professor IA"}
+        className={cn("fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-sidebar font-display text-sm font-extrabold text-sidebar-primary shadow-lg hover:scale-105", busy && "animate-pulse")}
+      >
+        {open ? "×" : "Prof"}
+      </button>
+    </>
+  );
+}
