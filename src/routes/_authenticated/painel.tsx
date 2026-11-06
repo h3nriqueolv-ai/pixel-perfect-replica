@@ -99,7 +99,7 @@ function Page() {
             <span className="text-sm text-muted-foreground">{h(totals.today)} de {h(goal.daily_minutes)}</span>
           </div>
           <Progress className="mt-3" value={goalPct} />
-          <p className="mt-2 text-sm">{goalPct}% concluído{goalPct < 100 && goal.daily_minutes > totals.today ? ` — faltam ${h(goal.daily_minutes - totals.today)}` : " ✓"}</p>
+          <p className="mt-2 text-sm">{goalPct}% concluído{goalPct < 100 && goal.daily_minutes > totals.today ? ` — faltam ${h(goal.daily_minutes - totals.today)}` : ""}{goalPct >= 100 && <span className="anim-pop ml-2 inline-block rounded bg-success px-2 py-0.5 text-xs font-bold text-success-foreground">Meta batida ✓</span>}</p>
           <div className="mt-4 grid grid-cols-3 gap-3 text-center">
             {[["Hoje", totals.today], ["Semana", totals.week], ["Mês", totals.month]].map(([l, m]) => (
               <div key={l as string} className="rounded bg-muted p-3">
@@ -113,7 +113,7 @@ function Page() {
         <div className="flex flex-col gap-4">
           <div className="rounded-md border bg-card p-5">
             <div className="text-xs text-muted-foreground">Sequência de dias estudados</div>
-            <div className="font-display text-4xl font-extrabold">{streak} {streak === 1 ? "dia" : "dias"}</div>
+            <div key={streak} className="anim-pop font-display text-4xl font-extrabold">{streak} {streak === 1 ? "dia" : "dias"}</div>
             {streak === 0 && <p className="text-xs text-muted-foreground">Estude hoje para começar uma sequência.</p>}
           </div>
           <div className="rounded-md border bg-card p-5 text-sm">

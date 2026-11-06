@@ -3,9 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { nextReview, questionById } from "@/lib/content";
 
 async function uid() {
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) throw new Error("Não autenticado");
-  return data.user.id;
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new Error("Não autenticado");
+  return id;
 }
 
 export type TopicStatus = "pendente" | "concluido" | "revisao";

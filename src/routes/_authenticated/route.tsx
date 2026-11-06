@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ const NAV = [
 function Layout() {
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const path = useLocation({ select: (l) => l.pathname });
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
@@ -39,7 +40,7 @@ function Layout() {
           <Link to="/painel" className="font-display font-extrabold tracking-tight">PRONTIDÃO <span className="text-sidebar-primary">PMERJ</span></Link>
           <nav className="flex gap-1 overflow-x-auto">
             {NAV.map((n) => (
-              <Link key={n.to} to={n.to} className="rounded px-3 py-1.5 text-sm hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-primary font-semibold" }}>
+              <Link key={n.to} to={n.to} className="rounded px-3 py-1.5 text-sm transition-colors duration-150 hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-primary font-semibold" }}>
                 {n.label}
               </Link>
             ))}
@@ -47,7 +48,7 @@ function Layout() {
           <Button size="sm" variant="ghost" className="ml-auto hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={signOut}>Sair</Button>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main key={path} className="anim-page mx-auto max-w-6xl px-6 py-10">
         <Outlet />
       </main>
     </div>

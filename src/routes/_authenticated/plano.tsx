@@ -21,7 +21,7 @@ const localIso = () => { const d = new Date(); return new Date(d.getTime() - d.g
 function Page() {
   const qc = useQueryClient();
   const goal = useQuery({ queryKey: ["goal"], queryFn: async () => (await supabase.from("study_goals").select("daily_minutes,study_days").maybeSingle()).data ?? DEFAULT_GOAL }).data ?? DEFAULT_GOAL;
-  const sessions = useQuery({ queryKey: ["sessions"], queryFn: async () => (await supabase.from("study_sessions").select("id,subject,minutes,studied_on").order("created_at", { ascending: false }).limit(500)).data ?? [] }).data ?? [];
+  const sessions = useQuery({ queryKey: ["sessions"], queryFn: async () => (await supabase.from("study_sessions").select("id,subject,minutes,studied_on,created_at").order("created_at", { ascending: false }).limit(500)).data ?? [] }).data ?? [];
   const sum = planSummary(sessions, goal, new Date(localIso() + "T12:00:00Z"));
   const today = sum.week.find((w) => w.day === localIso());
 
