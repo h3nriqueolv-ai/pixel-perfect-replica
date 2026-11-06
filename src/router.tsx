@@ -11,6 +11,7 @@ export const getRouter = () => {
     scrollRestoration: true,
     defaultPreloadStaleTime: 30_000,
     defaultPreload: "intent",
+    defaultViewTransition: true,
   });
 
   return router;
