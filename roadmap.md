@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Otimizar navegação, consultas e streaming sem remover recursos; comparar e testar fluxos autenticados.
 - [x] Edital verticalizado com progresso (pendente/revisão/concluído)
 - [x] Banco de questões reais FGV 2024 (gabarito definitivo) + resolução comentada por IA
 - [x] Revisão espaçada 24h/7d/30d, caderno de erros, favoritas
