@@ -1,17 +1,23 @@
+import { useStudyUserId } from "@/lib/study";
+import { attemptsOptions, progressOptions, reviewsOptions, goalOptions, sessionsOptions } from "@/lib/study-queries";
+import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { SUBJECTS, QUESTIONS, NEXT_EXAM, questionById, studyTotals, studyStreak, subjectName } from "@/lib/content";
 import { useAttempts, useProgress, useReviews } from "@/lib/study";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/painel")({
-  head: () => ({ meta: [{ title: "Painel — Prontidão PMERJ" }, { name: "description", content: "Horas líquidas, acertos, evolução, metas e sequência de estudos." }] }),
+  head: () => ({ meta: [{ title: "Painel — Prontidão PMERJ" }, { name: "description", content: "Horas líquidas, acertos, evolução, metas e sequência de estudos." }, { property: "og:title", content: "Painel — Prontidão PMERJ" }, { property: "og:description", content: "Horas líquidas, acertos, evolução, metas e sequência de estudos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(attemptsOptions(context.user.id)), context.queryClient.ensureQueryData(progressOptions(context.user.id)), context.queryClient.ensureQueryData(reviewsOptions(context.user.id)), context.queryClient.ensureQueryData(goalOptions(context.user.id)), context.queryClient.ensureQueryData(sessionsOptions(context.user.id))]);
+  },
+  errorComponent: StudyRouteError,
+  notFoundComponent: StudyRouteNotFound,
   component: Page,
 });
 
-const DEFAULT_GOAL = { daily_minutes: 120, study_days: [1, 2, 3, 4, 5, 6] };
 const toLocal = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
 const pct = (r: number | null) => (r === null ? "—" : `${Math.round(r * 100)}%`);
@@ -20,8 +26,9 @@ function Page() {
   const attempts = useAttempts().data ?? [];
   const progress = useProgress().data ?? {};
   const reviews = useReviews().data ?? [];
-  const goal = useQuery({ queryKey: ["goal"], queryFn: async () => (await supabase.from("study_goals").select("daily_minutes,study_days").maybeSingle()).data ?? DEFAULT_GOAL }).data ?? DEFAULT_GOAL;
-  const sessions = useQuery({ queryKey: ["sessions"], queryFn: async () => (await supabase.from("study_sessions").select("id,subject,minutes,studied_on,created_at").order("created_at", { ascending: false }).limit(500)).data ?? [] }).data ?? [];
+  const userId = useStudyUserId();
+  const goal = useSuspenseQuery(goalOptions(userId)).data;
+  const sessions = useSuspenseQuery(sessionsOptions(userId)).data;
 
   const today = toLocal(new Date());
   const totals = studyTotals(sessions, today);

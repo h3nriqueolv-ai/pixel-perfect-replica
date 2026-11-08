@@ -12,3 +12,6 @@
 - Official exam content (edital tree, questions + gabarito) lives as static JSON in src/data, imported via src/lib/content.ts — keeps provenance auditable and versioned.
 - Per-user study state (progress, attempts, favorites, review schedule) lives in Cloud tables with owner-only RLS; client writes via src/lib/study.ts.
 - AI explanations stream from src/routes/api/explain.ts (bearer-verified) and are cached per question in question_explanations — one generation shared by all users.
+- Study route loaders prime shared user-scoped Query options and views subscribe with suspense; this deduplicates navigation reads and prevents cross-account cache reuse.
+- Client navigation guards read the managed session locally; authorization remains enforced by owner-only RLS and bearer-verified AI handlers, avoiding a remote identity lookup on every page change.
+- Text streams use the shared decoder with batched UI updates and final flushing; cancellable question streams fence stale requests to prevent cross-question content contamination.

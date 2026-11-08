@@ -33,8 +33,10 @@ export const EXAM_SOURCE = {
 
 export const SUBJECTS = editalJson as Subject[];
 export const QUESTIONS = (questionsJson as Question[]).filter((q) => !q.annulled && q.answer);
-export const subjectName = (id: string) => SUBJECTS.find((s) => s.id === id)?.name ?? id;
-export const questionById = (id: string) => QUESTIONS.find((q) => q.id === id);
+const subjectIndex = new Map(SUBJECTS.map((s) => [s.id, s.name]));
+const questionIndex = new Map(QUESTIONS.map((q) => [q.id, q]));
+export const subjectName = (id: string) => subjectIndex.get(id) ?? id;
+export const questionById = (id: string) => questionIndex.get(id);
 
 export const ALL_TOPIC_IDS = SUBJECTS.flatMap((s) => s.topics.map((t) => t.id));
 

@@ -1,3 +1,5 @@
+import { attemptsOptions, favoritesOptions, reviewsOptions } from "@/lib/study-queries";
+import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { questionById, REVIEW_INTERVALS_DAYS } from "@/lib/content";
@@ -6,7 +8,12 @@ import { useAttempts, useFavorites, useReviews } from "@/lib/study";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/revisao")({
-  head: () => ({ meta: [{ title: "Revisão — Prontidão PMERJ" }, { name: "description", content: "Revisão espaçada, caderno de erros e favoritas." }] }),
+  head: () => ({ meta: [{ title: "Revisão — Prontidão PMERJ" }, { name: "description", content: "Revisão espaçada, caderno de erros e favoritas." }, { property: "og:title", content: "Revisão — Prontidão PMERJ" }, { property: "og:description", content: "Revisão espaçada, caderno de erros e favoritas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(attemptsOptions(context.user.id)), context.queryClient.ensureQueryData(favoritesOptions(context.user.id)), context.queryClient.ensureQueryData(reviewsOptions(context.user.id))]);
+  },
+  errorComponent: StudyRouteError,
+  notFoundComponent: StudyRouteNotFound,
   component: Page,
 });
 

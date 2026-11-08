@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { consumeTextStream } from "@/lib/text-stream";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
@@ -15,20 +17,29 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
   const [explanation, setExplanation] = useState("");
   const [loadingExp, setLoadingExp] = useState(false);
   const start = useRef(Date.now());
+  const request = useRef<AbortController | null>(null);
+  const completed = useRef(false);
+  const favoriteBusy = useRef(false);
+  const qc = useQueryClient();
   const favs = useFavorites();
   const invalidate = useInvalidateStudy();
   const isFav = favs.data?.has(q.id) ?? false;
   useRegisterTutorQuestion(q.id);
 
   useEffect(() => {
+    request.current?.abort();
+    request.current = null;
+    completed.current = false;
+    setLoadingExp(false);
     setChosen(null);
     setSubmitted(false);
     setExplanation("");
     start.current = Date.now();
+    return () => { request.current?.abort(); };
   }, [q.id]);
 
   async function submit() {
-    if (!chosen) return;
+    if (!chosen || submitted) return;
     setSubmitted(true);
     try {
       await recordAttempt(q.id, chosen, Date.now() - start.current);
@@ -39,37 +50,45 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
   }
 
   async function explain() {
+    if (request.current || completed.current) return;
+    const cached = qc.getQueryData<string>(["explanation", q.id]);
+    if (cached) { setExplanation(cached); completed.current = true; return; }
+    const ctrl = new AbortController();
+    request.current = ctrl;
     setLoadingExp(true);
     setExplanation("");
     try {
       const { data } = await supabase.auth.getSession();
       const res = await fetch("/api/explain", {
         method: "POST",
+        signal: ctrl.signal,
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
         body: JSON.stringify({ questionId: q.id }),
       });
       if (!res.ok || !res.body) throw new Error((await res.text()) || "Falha ao gerar explicação");
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        setExplanation((p) => p + dec.decode(value, { stream: true }));
+      const text = await consumeTextStream(res.body, (value) => {
+        if (request.current === ctrl) setExplanation(value);
+      }, ctrl.signal);
+      if (request.current === ctrl) {
+        completed.current = true;
+        qc.setQueryData(["explanation", q.id], text);
       }
     } catch (e) {
-      toast.error((e as Error).message);
+      if (!ctrl.signal.aborted) toast.error((e as Error).message);
     } finally {
-      setLoadingExp(false);
+      if (request.current === ctrl) { request.current = null; setLoadingExp(false); }
     }
   }
 
   async function fav() {
+    if (favoriteBusy.current) return;
+    favoriteBusy.current = true;
     try {
       await toggleFavorite(q.id, !isFav);
-      invalidate();
+      invalidate(["favorites"]);
     } catch (e) {
       toast.error((e as Error).message);
-    }
+    } finally { favoriteBusy.current = false; }
   }
 
   const correct = submitted && chosen === q.answer;

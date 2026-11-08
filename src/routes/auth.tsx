@@ -15,6 +15,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Acesse sua conta para salvar progresso, erros e revisões." },
       { property: "og:title", content: "Entrar — Prontidão PMERJ" },
       { property: "og:description", content: "Acesse sua conta de estudos PMERJ." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,

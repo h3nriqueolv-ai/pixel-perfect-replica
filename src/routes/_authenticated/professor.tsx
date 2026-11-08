@@ -1,3 +1,8 @@
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useStudyUserId } from "@/lib/study";
+import { consumeTextStream } from "@/lib/text-stream";
+import { chatOptions } from "@/lib/study-queries";
+import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -7,28 +12,44 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/professor")({
-  head: () => ({ meta: [{ title: "Professor IA — Prontidão PMERJ" }, { name: "description", content: "Tire dúvidas de qualquer matéria do edital com o professor IA." }] }),
+  head: () => ({ meta: [{ title: "Professor IA — Prontidão PMERJ" }, { name: "description", content: "Tire dúvidas de qualquer matéria do edital com o professor IA." }, { property: "og:title", content: "Professor IA — Prontidão PMERJ" }, { property: "og:description", content: "Tire dúvidas de qualquer matéria do edital com o professor IA." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(chatOptions(context.user.id))]);
+  },
+  errorComponent: StudyRouteError,
+  notFoundComponent: StudyRouteNotFound,
   component: Page,
 });
 
 type Msg = { role: "user" | "assistant"; content: string };
 
 function Page() {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const userId = useStudyUserId();
+  const qc = useQueryClient();
+  const initial = useSuspenseQuery(chatOptions(userId)).data;
+  const [msgs, setMsgs] = useState<Msg[]>(initial);
+  const generation = useRef(0);
+  const mounted = useRef(true);
+  const sending = useRef(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    supabase.from("chat_messages").select("role,content").order("created_at").limit(200).then(({ data }) => setMsgs((data ?? []) as Msg[]));
+    mounted.current = true;
+    return () => { mounted.current = false; };
   }, []);
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth" });
+    const frame = requestAnimationFrame(() => end.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }));
+    return () => cancelAnimationFrame(frame);
   }, [msgs]);
 
   async function send() {
     const message = input.trim();
-    if (!message || busy) return;
+    if (!message || sending.current) return;
+    sending.current = true;
+    const run = ++generation.current;
+    const active = () => mounted.current && generation.current === run;
     setInput("");
     setBusy(true);
     setMsgs((m) => [...m, { role: "user", content: message }, { role: "assistant", content: "" }]);
@@ -40,28 +61,27 @@ function Page() {
         body: JSON.stringify({ message }),
       });
       if (!res.ok || !res.body) throw new Error(await res.text());
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let acc = "";
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        acc += dec.decode(value, { stream: true });
-        setMsgs((m) => [...m.slice(0, -1), { role: "assistant", content: acc }]);
-      }
+      await consumeTextStream(res.body, (content) => {
+        if (active()) setMsgs((m) => [...m.slice(0, -1), { role: "assistant", content }]);
+      });
+      await qc.invalidateQueries({ queryKey: chatOptions(userId).queryKey });
     } catch (e) {
-      toast.error("Não foi possível falar com o professor agora.");
-      setMsgs((m) => m.slice(0, -1));
+      if (active()) {
+        toast.error("Não foi possível falar com o professor agora.");
+        setMsgs((m) => m.slice(0, -1));
+      }
     } finally {
-      setBusy(false);
+      sending.current = false;
+      if (active()) setBusy(false);
     }
   }
 
   async function clear() {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return;
-    await supabase.from("chat_messages").delete().eq("user_id", data.user.id);
+    const { error } = await supabase.from("chat_messages").delete().eq("user_id", userId);
+    if (error) { toast.error("Não foi possível limpar a conversa."); return; }
+    ++generation.current;
     setMsgs([]);
+    qc.setQueryData(chatOptions(userId).queryKey, []);
   }
 
   return (

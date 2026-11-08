@@ -1,6 +1,9 @@
+import { useStudyUserId } from "@/lib/study";
+import { goalOptions, sessionsOptions, DEFAULT_GOAL, studyKey } from "@/lib/study-queries";
+import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,19 +13,25 @@ import { SUBJECTS, planSummary, subjectName } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/plano")({
-  head: () => ({ meta: [{ title: "Plano de estudos — Prontidão PMERJ" }, { name: "description", content: "Meta diária, horas líquidas, cronômetro e alertas de atraso." }] }),
+  head: () => ({ meta: [{ title: "Plano de estudos — Prontidão PMERJ" }, { name: "description", content: "Meta diária, horas líquidas, cronômetro e alertas de atraso." }, { property: "og:title", content: "Plano de estudos — Prontidão PMERJ" }, { property: "og:description", content: "Meta diária, horas líquidas, cronômetro e alertas de atraso." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(goalOptions(context.user.id)), context.queryClient.ensureQueryData(sessionsOptions(context.user.id))]);
+  },
+  errorComponent: StudyRouteError,
+  notFoundComponent: StudyRouteNotFound,
   component: Page,
 });
 
 const DAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const DEFAULT_GOAL = { daily_minutes: 120, study_days: [1, 2, 3, 4, 5, 6] };
 const localIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 function Page() {
   const qc = useQueryClient();
-  const goal = useQuery({ queryKey: ["goal"], queryFn: async () => (await supabase.from("study_goals").select("daily_minutes,study_days").maybeSingle()).data ?? DEFAULT_GOAL }).data ?? DEFAULT_GOAL;
-  const sessions = useQuery({ queryKey: ["sessions"], queryFn: async () => (await supabase.from("study_sessions").select("id,subject,minutes,studied_on,created_at").order("created_at", { ascending: false }).limit(500)).data ?? [] }).data ?? [];
-  const sum = planSummary(sessions, goal, new Date(localIso() + "T12:00:00Z"));
+  const userId = useStudyUserId();
+  const goal = useSuspenseQuery(goalOptions(userId)).data;
+  const sessions = useSuspenseQuery(sessionsOptions(userId)).data;
+  const date = localIso();
+  const sum = useMemo(() => planSummary(sessions, goal, new Date(date + "T12:00:00Z")), [sessions, goal, date]);
   const today = sum.week.find((w) => w.day === localIso());
 
   const [subject, setSubject] = useState(SUBJECTS[0]?.id ?? "");
@@ -38,15 +47,15 @@ function Page() {
     const { error } = await supabase.from("study_sessions").insert({ subject, minutes, studied_on: localIso() });
     if (error) { toast.error("Não foi possível salvar."); return; }
     toast.success(`${minutes} min registrados em ${subjectName(subject)}.`);
-    qc.invalidateQueries({ queryKey: ["sessions"] });
+    qc.invalidateQueries({ queryKey: studyKey("sessions", userId) });
   }
   async function saveGoal(g: typeof DEFAULT_GOAL) {
-    const { data } = await supabase.auth.getUser();
-    await supabase.from("study_goals").upsert({ user_id: data.user!.id, ...g, updated_at: new Date().toISOString() });
-    qc.invalidateQueries({ queryKey: ["goal"] });
+    const { error } = await supabase.from("study_goals").upsert({ user_id: userId, ...g, updated_at: new Date().toISOString() });
+    if (error) { toast.error("Não foi possível salvar a meta."); return; }
+    qc.invalidateQueries({ queryKey: studyKey("goal", userId) });
   }
 
-  const bySubject = SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) }));
+  const bySubject = useMemo(() => SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) })), [sessions, sum]);
   const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
 
   return (

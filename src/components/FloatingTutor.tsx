@@ -1,3 +1,5 @@
+import { consumeTextStream } from "@/lib/text-stream";
+import { useStudyUserId } from "@/lib/study";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +18,8 @@ const QUICK = ["Me explique o conteúdo do zero", "Como começo a resolver?", "M
 
 export function FloatingTutor() {
   const qid = useTutorQuestion();
+  const userId = useStudyUserId();
+  const threadKey = qid ? `${userId}:${qid}` : null;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -26,20 +30,28 @@ export function FloatingTutor() {
 
   useEffect(() => {
     abort.current?.abort();
-    setMsgs(qid ? threads.get(qid) ?? [] : []);
+    abort.current = null;
+    setBusy(false);
+    setMsgs(threadKey ? threads.get(threadKey) ?? [] : []);
     setErr(null);
-  }, [qid]);
+  }, [threadKey]);
   useEffect(() => {
     if (open) end.current?.scrollIntoView({ block: "end" });
   }, [msgs, open]);
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => () => { abort.current?.abort(); abort.current = null; }, []);
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") threads.clear();
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   if (!qid) return null;
   const q = questionById(qid);
 
   async function send(text: string) {
     const message = text.trim();
-    if (!message || busy || !qid) return;
+    if (!message || abort.current || !qid || !threadKey) return;
     setInput("");
     setErr(null);
     setBusy(true);
@@ -53,36 +65,31 @@ export function FloatingTutor() {
         method: "POST",
         signal: ctrl.signal,
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
-        body: JSON.stringify({ questionId: qid, messages: history }),
+        body: JSON.stringify({ questionId: qid, messages: history.filter((m) => m.content.length <= 8000).slice(-16) }),
       });
       if (!res.ok || !res.body) throw new Error((await res.text()) || "Falha");
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let acc = "";
-      let last = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        acc += dec.decode(value, { stream: true });
-        const now = performance.now();
-        if (now - last > 50) { last = now; setMsgs([...history, { role: "assistant", content: acc }]); }
-      }
+      const acc = await consumeTextStream(res.body, (content) => {
+        if (abort.current === ctrl) setMsgs([...history, { role: "assistant", content }]);
+      }, ctrl.signal);
+      if (abort.current !== ctrl) return;
       const final = [...history, { role: "assistant" as const, content: acc }];
       setMsgs(final);
-      threads.set(qid, final);
+      threads.set(threadKey, final);
     } catch (e) {
-      if ((e as Error).name === "AbortError") return;
+      if (ctrl.signal.aborted || abort.current !== ctrl) return;
       setErr("O professor não conseguiu responder agora. Tente de novo.");
       setMsgs(history.slice(0, -1));
       setInput(message);
     } finally {
-      setBusy(false);
+      if (abort.current === ctrl) { abort.current = null; setBusy(false); }
     }
   }
 
   function reset() {
     abort.current?.abort();
-    threads.delete(qid!);
+    abort.current = null;
+    setBusy(false);
+    if (threadKey) threads.delete(threadKey);
     setMsgs([]);
   }
 

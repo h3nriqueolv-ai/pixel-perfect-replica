@@ -1,5 +1,9 @@
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useStudyUserId } from "@/lib/study";
+import { historyOptions } from "@/lib/study-queries";
+import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,7 +12,12 @@ import { recordAttempt, useInvalidateStudy } from "@/lib/study";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/simulado")({
-  head: () => ({ meta: [{ title: "Simulado cronometrado — Prontidão PMERJ" }, { name: "description", content: "Simulados com questões oficiais, tempo de prova e folha de respostas." }] }),
+  head: () => ({ meta: [{ title: "Simulado cronometrado — Prontidão PMERJ" }, { name: "description", content: "Simulados com questões oficiais, tempo de prova e folha de respostas." }, { property: "og:title", content: "Simulado cronometrado — Prontidão PMERJ" }, { property: "og:description", content: "Simulados com questões oficiais, tempo de prova e folha de respostas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(historyOptions(context.user.id))]);
+  },
+  errorComponent: StudyRouteError,
+  notFoundComponent: StudyRouteNotFound,
   component: Page,
 });
 
@@ -24,6 +33,9 @@ function Page() {
   const [idx, setIdx] = useState(0);
   const [now, setNow] = useState(Date.now());
   const invalidate = useInvalidateStudy();
+  const qc = useQueryClient();
+  const userId = useStudyUserId();
+  const finishing = useRef(false);
   const pool = subject === "all" ? QUESTIONS : QUESTIONS.filter((q) => q.subject === subject);
 
   useEffect(() => {
@@ -37,6 +49,7 @@ function Page() {
   }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function start() {
+    finishing.current = false;
     const qs = shuffle(pool).slice(0, Math.min(count, pool.length));
     const t = Date.now();
     setAnswers({}); setIdx(0); setNow(t);
@@ -44,16 +57,27 @@ function Page() {
   }
 
   async function finish() {
-    if (phase.kind !== "run") return;
+    if (phase.kind !== "run" || finishing.current) return;
+    finishing.current = true;
     const usedS = Math.round((Math.min(Date.now(), phase.endsAt) - phase.startedAt) / 1000);
     const qs = phase.qs;
     setPhase({ kind: "done", qs, answers, usedS });
     const per = Math.round((usedS * 1000) / qs.length);
     try {
-      for (const q of qs) if (answers[q.id]) await recordAttempt(q.id, answers[q.id]!, per);
+      const answered = qs.filter((q) => answers[q.id]);
+      for (let i = 0; i < answered.length; i += 4) {
+        const results = await Promise.allSettled(answered.slice(i, i + 4).map((q) => {
+          const chosen = answers[q.id];
+          return chosen ? recordAttempt(q.id, chosen, per) : Promise.resolve();
+        }));
+        const failure = results.find((r) => r.status === "rejected");
+        if (failure?.status === "rejected") throw failure.reason;
+      }
       const score = qs.filter((q) => answers[q.id] === q.answer).length;
-      await supabase.from("simulados").insert({ question_ids: qs.map((q) => q.id), answers, score, total: qs.length, duration_s: qs.length * SIMULADO_MIN_PER_QUESTION * 60, used_s: usedS });
+      const { error } = await supabase.from("simulados").insert({ question_ids: qs.map((q) => q.id), answers, score, total: qs.length, duration_s: qs.length * SIMULADO_MIN_PER_QUESTION * 60, used_s: usedS });
+      if (error) throw error;
       invalidate();
+      void qc.invalidateQueries({ queryKey: historyOptions(userId).queryKey });
     } catch { toast.error("Não foi possível salvar o resultado."); }
   }
 
@@ -149,8 +173,7 @@ function Result({ qs, answers, usedS, onAgain }: { qs: Question[]; answers: Reco
 }
 
 function History() {
-  const [rows, setRows] = useState<{ created_at: string; score: number; total: number; used_s: number }[]>([]);
-  useEffect(() => { supabase.from("simulados").select("created_at,score,total,used_s").order("created_at", { ascending: false }).limit(10).then(({ data }) => setRows(data ?? [])); }, []);
+  const rows = useSuspenseQuery(historyOptions(useStudyUserId())).data;
   if (!rows.length) return null;
   return (
     <section className="mt-8">

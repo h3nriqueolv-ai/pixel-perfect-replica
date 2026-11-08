@@ -1,3 +1,5 @@
+import { attemptsOptions, favoritesOptions } from "@/lib/study-queries";
+import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { QUESTIONS, SUBJECTS, EXAM_SOURCE } from "@/lib/content";
@@ -6,7 +8,12 @@ import { useAttempts } from "@/lib/study";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/questoes")({
-  head: () => ({ meta: [{ title: "Banco de questões — Prontidão PMERJ" }, { name: "description", content: "Questões reais da PMERJ com gabarito oficial." }] }),
+  head: () => ({ meta: [{ title: "Banco de questões — Prontidão PMERJ" }, { name: "description", content: "Questões reais da PMERJ com gabarito oficial." }, { property: "og:title", content: "Banco de questões — Prontidão PMERJ" }, { property: "og:description", content: "Questões reais da PMERJ com gabarito oficial." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(attemptsOptions(context.user.id)), context.queryClient.ensureQueryData(favoritesOptions(context.user.id))]);
+  },
+  errorComponent: StudyRouteError,
+  notFoundComponent: StudyRouteNotFound,
   component: Page,
 });
 
