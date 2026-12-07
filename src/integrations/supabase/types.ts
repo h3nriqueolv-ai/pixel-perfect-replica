@@ -22,6 +22,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -44,6 +45,7 @@ export type Database = {
           question_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           question_id: string
@@ -67,6 +69,7 @@ export type Database = {
           time_ms: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chosen: string
           correct: boolean
@@ -96,6 +99,7 @@ export type Database = {
           model: string
           question_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -118,6 +122,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           due_at: string
           question_id: string
@@ -136,7 +141,7 @@ export type Database = {
       }
       simulados: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           created_at: string
           duration_s: number
           id: string
@@ -146,8 +151,9 @@ export type Database = {
           used_s: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           created_at?: string
           duration_s: number
           id?: string
@@ -158,7 +164,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           created_at?: string
           duration_s?: number
           id?: string
@@ -177,6 +183,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           daily_minutes?: number
           study_days?: number[]
@@ -200,6 +207,7 @@ export type Database = {
           subject: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -225,6 +233,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           status?: string
           topic_id: string
