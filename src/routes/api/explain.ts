@@ -49,7 +49,8 @@ export const Route = createFileRoute("/api/explain")({
         const q = body?.questionId ? questionById(body.questionId) : undefined;
         if (!q) return new Response("Questão não encontrada", { status: 400 });
 
-        const { data: cached } = await sb
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: cached } = await supabaseAdmin
           .from("question_explanations")
           .select("content")
           .eq("question_id", q.id)
@@ -94,7 +95,6 @@ Gabarito oficial: ${q.answer}`;
           },
           onFinish: async ({ text }) => {
             if (!text || text.length < 200) return;
-            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
             await supabaseAdmin
               .from("question_explanations")
               .upsert({ question_id: q.id, content: text, model: MODEL });
