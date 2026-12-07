@@ -1,0 +1,1929 @@
+[
+ {
+  "id": "mat",
+  "name": "Matemática",
+  "areas": [
+   "geral",
+   "musica",
+   "saude"
+  ],
+  "notes": [
+   "Obs.: Todos os assuntos da Matemática do Ensino Fundamental são pré-requisitos para a prova."
+  ],
+  "topics": [
+   {
+    "id": "esa-mat-1",
+    "code": "1",
+    "title": "Noções de Conjuntos",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-1.1",
+      "code": "1.1",
+      "title": "Representação de conjuntos, subconjuntos, operações: união, interseção, diferença e complementar. Conjunto universo e conjunto vazio"
+     },
+     {
+      "id": "esa-mat-1.2",
+      "code": "1.2",
+      "title": "Conjunto dos números naturais e inteiros: operações fundamentais, números primos, fatoração, número de divisores, máximo divisor comum e mínimo múltiplo comum"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-2",
+    "code": "2",
+    "title": "Conjunto dos Números",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-2.1",
+      "code": "2.1",
+      "title": "Conjunto dos Números Naturais"
+     },
+     {
+      "id": "esa-mat-2.2",
+      "code": "2.2",
+      "title": "Conjunto dos Números Inteiros; representação na reta numérica, módulo, simétrico e oposto, representação decimal, operações com intervalos reais"
+     },
+     {
+      "id": "esa-mat-2.3",
+      "code": "2.3",
+      "title": "Conjunto dos números racionais: operações fundamentais"
+     },
+     {
+      "id": "esa-mat-2.4",
+      "code": "2.4",
+      "title": "Razões e proporções, grandezas diretamente e indiretamente proporcionais"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-3",
+    "code": "3",
+    "title": "Funções",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-3.1",
+      "code": "3.1",
+      "title": "Conceito de relação"
+     },
+     {
+      "id": "esa-mat-3.2",
+      "code": "3.2",
+      "title": "Conceito de Função, domínio, contradomínio e imagem de uma função"
+     },
+     {
+      "id": "esa-mat-3.3",
+      "code": "3.3",
+      "title": "Funções, injetoras, sobrejetora, bijetora e funções pares e ímpares, funções periódicas, e funções compostas"
+     },
+     {
+      "id": "esa-mat-3.4",
+      "code": "3.4",
+      "title": "Zeros ou Raiz de uma função"
+     },
+     {
+      "id": "esa-mat-3.5",
+      "code": "3.5",
+      "title": "Função constante, função crescente, função decrescente"
+     },
+     {
+      "id": "esa-mat-3.6",
+      "code": "3.6",
+      "title": "Função definida por mais de uma sentença"
+     },
+     {
+      "id": "esa-mat-3.7",
+      "code": "3.7",
+      "title": "Função inversa"
+     },
+     {
+      "id": "esa-mat-3.8",
+      "code": "3.8",
+      "title": "Gráfico de funções"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-4",
+    "code": "4",
+    "title": "Função Linear, Função Afim e Função Quadrática",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-4.1",
+      "code": "4.1",
+      "title": "Gráficos, domínio, imagem e características"
+     },
+     {
+      "id": "esa-mat-4.2",
+      "code": "4.2",
+      "title": "Variações de sinal"
+     },
+     {
+      "id": "esa-mat-4.3",
+      "code": "4.3",
+      "title": "Máximos e mínimos"
+     },
+     {
+      "id": "esa-mat-4.4",
+      "code": "4.4",
+      "title": "Inequação produto e inequação quocient"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-5",
+    "code": "5",
+    "title": "Função Modular",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-5.1",
+      "code": "5.1",
+      "title": "Definição, gráfico, domínio e imagem da função modular"
+     },
+     {
+      "id": "esa-mat-5.2",
+      "code": "5.2",
+      "title": "Equações modulares"
+     },
+     {
+      "id": "esa-mat-5.3",
+      "code": "5.3",
+      "title": "Inequações modulares"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-6",
+    "code": "6",
+    "title": "Função Exponencial",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-6.1",
+      "code": "6.1",
+      "title": "Gráficos, domínio, imagem e características da função exponencial, logaritmos decimais"
+     },
+     {
+      "id": "esa-mat-6.2",
+      "code": "6.2",
+      "title": "Equações e inequações exponenciais"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-7",
+    "code": "7",
+    "title": "Função Logarítmica",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-7.1",
+      "code": "7.1",
+      "title": "Definição de logaritmo e propriedades operatórias"
+     },
+     {
+      "id": "esa-mat-7.2",
+      "code": "7.2",
+      "title": "Gráficos, domínio, imagem e características da função logarítmica"
+     },
+     {
+      "id": "esa-mat-7.3",
+      "code": "7.3",
+      "title": "Equações e inequações logarítmicas"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-8",
+    "code": "8",
+    "title": "Trigonometria",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-8.1",
+      "code": "8.1",
+      "title": "Arcos notáveis"
+     },
+     {
+      "id": "esa-mat-8.2",
+      "code": "8.2",
+      "title": "Trigonometria no triângulo (retângulo e qualquer)"
+     },
+     {
+      "id": "esa-mat-8.3",
+      "code": "8.3",
+      "title": "Lei dos senos e Lei dos cossenos"
+     },
+     {
+      "id": "esa-mat-8.4",
+      "code": "8.4",
+      "title": "Unidades de medidas de arcos e ângulos: o grau e o radiano"
+     },
+     {
+      "id": "esa-mat-8.5",
+      "code": "8.5",
+      "title": "Círculo trigonométrico, razões trigonométricas e redução ao 1ºquadrante"
+     },
+     {
+      "id": "esa-mat-8.6",
+      "code": "8.6",
+      "title": "Funções trigonométricas, transformações, identidades trigonométricas fundamentais, equações e inequações trigonométricas no conjunto dos números reais"
+     },
+     {
+      "id": "esa-mat-8.7",
+      "code": "8.7",
+      "title": "Fórmulas de adição de arcos, arcos duplos, arco metade e transformação em produto"
+     },
+     {
+      "id": "esa-mat-8.8",
+      "code": "8.8",
+      "title": "Sistemas de equações e inequações trigonométricas e resolução de triângulos"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-9",
+    "code": "9",
+    "title": "Contagem e Análise Combinatória",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-9.1",
+      "code": "9.1",
+      "title": "Fatorial, definição e operações"
+     },
+     {
+      "id": "esa-mat-9.2",
+      "code": "9.2",
+      "title": "Princípios multiplicativo e aditivo da contagem"
+     },
+     {
+      "id": "esa-mat-9.3",
+      "code": "9.3",
+      "title": "Arranjos, combinações e permutações"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-10",
+    "code": "10",
+    "title": "Probabilidad",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-10.1",
+      "code": "10.1",
+      "title": "Experimento aleatório, experimento amostral, espaço amostral e evento"
+     },
+     {
+      "id": "esa-mat-10.2",
+      "code": "10.2",
+      "title": "Probabilidade em espaços amostrais equiprováveis"
+     },
+     {
+      "id": "esa-mat-10.3",
+      "code": "10.3",
+      "title": "Probabilidade da união de dois eventos"
+     },
+     {
+      "id": "esa-mat-10.4",
+      "code": "10.4",
+      "title": "Probabilidade condicional"
+     },
+     {
+      "id": "esa-mat-10.5",
+      "code": "10.5",
+      "title": "Propriedade das probabilidades"
+     },
+     {
+      "id": "esa-mat-10.6",
+      "code": "10.6",
+      "title": "Probabilidade de dois eventos sucessivos e experimentos binomiais"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-11",
+    "code": "11",
+    "title": "Matrizes, Determinantes e Sistemas Lineares",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-11.1",
+      "code": "11.1",
+      "title": "Definições"
+     },
+     {
+      "id": "esa-mat-11.2",
+      "code": "11.2",
+      "title": "Operações com matrizes (adição, multiplicação por escalar, transposição e produto)"
+     },
+     {
+      "id": "esa-mat-11.3",
+      "code": "11.3",
+      "title": "Matriz inversa"
+     },
+     {
+      "id": "esa-mat-11.4",
+      "code": "11.4",
+      "title": "Determinante de uma matriz: definição e propriedades"
+     },
+     {
+      "id": "esa-mat-11.5",
+      "code": "11.5",
+      "title": "Sistemas de equações lineares"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-12",
+    "code": "12",
+    "title": "Sequências Numéricas e Progressões",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-12.1",
+      "code": "12.1",
+      "title": "Sequências numéricas"
+     },
+     {
+      "id": "esa-mat-12.2",
+      "code": "12.2",
+      "title": "Progressões aritméticas: termo geral, soma dos termos e propriedades"
+     },
+     {
+      "id": "esa-mat-12.3",
+      "code": "12.3",
+      "title": "Progressões geométricas (finitas e infinitas):termo geral, somados termos e propriedades"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-13",
+    "code": "13",
+    "title": "Geometria Espacial de Posição",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-13.1",
+      "code": "13.1",
+      "title": "Posições relativas entre duas retas"
+     },
+     {
+      "id": "esa-mat-13.2",
+      "code": "13.2",
+      "title": "Posições relativas entre dois planos"
+     },
+     {
+      "id": "esa-mat-13.3",
+      "code": "13.3",
+      "title": "Posições relativas entre reta e plano"
+     },
+     {
+      "id": "esa-mat-13.4",
+      "code": "13.4",
+      "title": "Perpendicularidade entre duas retas, entre dois planos e entre reta e plano"
+     },
+     {
+      "id": "esa-mat-13.5",
+      "code": "13.5",
+      "title": "Projeção ortogonal"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-14",
+    "code": "14",
+    "title": "Geometria Espacial Métrica",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-14.1",
+      "code": "14.1",
+      "title": "Prismas: conceito, elementos, classificação, áreas e volumes e troncos"
+     },
+     {
+      "id": "esa-mat-14.2",
+      "code": "14.2",
+      "title": "Pirâmide: conceito, elementos, classificação, áreas e volumes e troncos"
+     },
+     {
+      "id": "esa-mat-14.3",
+      "code": "14.3",
+      "title": "Cilindro: conceito, elementos, classificação, áreas e volumes e troncos"
+     },
+     {
+      "id": "esa-mat-14.4",
+      "code": "14.4",
+      "title": "Cone: conceito, elementos, classificação, áreas e volumes e troncos"
+     },
+     {
+      "id": "esa-mat-14.5",
+      "code": "14.5",
+      "title": "Esfera: elementos, seção da esfera, área, volumes e partes da esfera"
+     },
+     {
+      "id": "esa-mat-14.6",
+      "code": "14.6",
+      "title": "Inscrição e circunscrição de sólidos"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-15",
+    "code": "15",
+    "title": "Geometria Analítica Plana",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-15.1",
+      "code": "15.1",
+      "title": "Ponto: o plano cartesiano, distância entre dois pontos, ponto médio de segmento e condição de alinhamento de três pontos"
+     },
+     {
+      "id": "esa-mat-15.2",
+      "code": "15.2",
+      "title": "Reta: equações geral e reduzida, interseção de retas, paralelismo e perpendicularidade e ângulo entre duas retas, distância entre ponto e reta e distância entre duas retas, bissetrizes do ângulo entre duas retas, área de um triângulo e inequações do primeiro grau com duas variáveis"
+     },
+     {
+      "id": "esa-mat-15.3",
+      "code": "15.3",
+      "title": "Circunferência: equações geral e reduzida, posições relativas entre ponto e circunferência, reta e circunferência e duas circunferências; problemas de tangência; e equações e inequações do segundo grau com duas variáveis"
+     },
+     {
+      "id": "esa-mat-15.4",
+      "code": "15.4",
+      "title": "Elipse: definição, equação, posições relativas entre ponto e elipse, posições relativas entre reta e elipse"
+     },
+     {
+      "id": "esa-mat-15.5",
+      "code": "15.5",
+      "title": "Hipérbole: definição, equação da hipérbole, posições relativas entre ponto e hipérbole, posições relativas entre reta e hipérbole e equações das assíntotas da hipérbole"
+     },
+     {
+      "id": "esa-mat-15.6",
+      "code": "15.6",
+      "title": "Parábola: definição, equação, posições relativas entre ponto e parábola, posições relativas entre reta e parábola"
+     },
+     {
+      "id": "esa-mat-15.7",
+      "code": "15.7",
+      "title": "Reconhecimento de cônicas a partir de sua equação geral"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-16",
+    "code": "16",
+    "title": "Geometria Plana",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-16.1",
+      "code": "16.1",
+      "title": "Ângulo: definição, elementos e propriedades"
+     },
+     {
+      "id": "esa-mat-16.2",
+      "code": "16.2",
+      "title": "Ângulos na circunferência"
+     },
+     {
+      "id": "esa-mat-16.3",
+      "code": "16.3",
+      "title": "Paralelismo e perpendicularidade"
+     },
+     {
+      "id": "esa-mat-16.4",
+      "code": "16.4",
+      "title": "Semelhança de triângulos"
+     },
+     {
+      "id": "esa-mat-16.5",
+      "code": "16.5",
+      "title": "Pontos notáveis do triângulo"
+     },
+     {
+      "id": "esa-mat-16.6",
+      "code": "16.6",
+      "title": "Relações métricas nos triângulos (retângulos e quaisquer)"
+     },
+     {
+      "id": "esa-mat-16.7",
+      "code": "16.7",
+      "title": "Triângulos retângulos, Teorema de Pitágoras"
+     },
+     {
+      "id": "esa-mat-16.8",
+      "code": "16.8",
+      "title": "Congruência de figuras planas"
+     },
+     {
+      "id": "esa-mat-16.9",
+      "code": "16.9",
+      "title": "Feixe de retas paralelas e transversais, Teorema de Tales"
+     },
+     {
+      "id": "esa-mat-16.10",
+      "code": "16.10",
+      "title": "Teorema das bissetrizes internas e externas de um triângulo"
+     },
+     {
+      "id": "esa-mat-16.11",
+      "code": "16.11",
+      "title": "Quadriláteros notáveis; Polígonos, polígonos regulares, circunferências, círculos e seus elementos"
+     },
+     {
+      "id": "esa-mat-16.12",
+      "code": "16.12",
+      "title": "Perímetro e área de polígonos, polígonos regulares, circunferências, círculos e seus elementos"
+     },
+     {
+      "id": "esa-mat-16.13",
+      "code": "16.13",
+      "title": "Fórmula de Heron"
+     },
+     {
+      "id": "esa-mat-16.14",
+      "code": "16.14",
+      "title": "Razão entre áreas"
+     },
+     {
+      "id": "esa-mat-16.15",
+      "code": "16.15",
+      "title": "Inscrição e circunscrição"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-17",
+    "code": "17",
+    "title": "Polinômios",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-17.1",
+      "code": "17.1",
+      "title": "Função polinomial, polinômio identicamente nulo, grau de um polinômio, identidade de um polinômio, raiz de um polinômio, operações com polinômios e valor numérico de um polinômio"
+     },
+     {
+      "id": "esa-mat-17.2",
+      "code": "17.2",
+      "title": "Divisão de polinômios, Teorema do resto, Teorema de D'Alembert e dispositivo de Briot- Ruffini"
+     },
+     {
+      "id": "esa-mat-17.3",
+      "code": "17.3",
+      "title": "Relação entre coeficientes e raízes. Fatoração e multiplicidade de raízes e produtos notáveis. Máximo divisor comum de polinômios"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-18",
+    "code": "18",
+    "title": "Equações Polinomiais",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-18.1",
+      "code": "18.1",
+      "title": "Teorema fundamental da álgebra, teorema da decomposição, raízes imaginárias, raízes racionais, relações de Girard e teorema de Bolzano"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-19",
+    "code": "19",
+    "title": "Conjunto dos números complexos",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-19.1",
+      "code": "19.1",
+      "title": "Operações, módulo, conjugado de um número complexo, representações algébrica e trigonométrica; Representação no plano de Argand Gauss, Potencialização e radiciação; Extração de raízes; e Fórmulas de Moivr"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-20",
+    "code": "20",
+    "title": "Binômio de Newton",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-20.1",
+      "code": "20.1",
+      "title": "Desenvolvimento, coeficientes binomiais e termo geral"
+     },
+     {
+      "id": "esa-mat-20.2",
+      "code": "20.2",
+      "title": "Resolução de equações binomiais e trinomiais"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-21",
+    "code": "21",
+    "title": "Noções de Estatística",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-21.1",
+      "code": "21.1",
+      "title": "Termos de uma pesquisa estatística"
+     },
+     {
+      "id": "esa-mat-21.2",
+      "code": "21.2",
+      "title": "Representação gráfica"
+     },
+     {
+      "id": "esa-mat-21.3",
+      "code": "21.3",
+      "title": "Medidas de tendência central"
+     },
+     {
+      "id": "esa-mat-21.4",
+      "code": "21.4",
+      "title": "Medidas de dispersão"
+     },
+     {
+      "id": "esa-mat-21.5",
+      "code": "21.5",
+      "title": "Estatística e probabilidad"
+     }
+    ]
+   },
+   {
+    "id": "esa-mat-22",
+    "code": "22",
+    "title": "Noções de Lógica",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-mat-22.1",
+      "code": "22.1",
+      "title": "Proposição"
+     },
+     {
+      "id": "esa-mat-22.2",
+      "code": "22.2",
+      "title": "Negação"
+     },
+     {
+      "id": "esa-mat-22.3",
+      "code": "22.3",
+      "title": "Proposição composta - conectivos lógicos"
+     },
+     {
+      "id": "esa-mat-22.4",
+      "code": "22.4",
+      "title": "Condicionais"
+     },
+     {
+      "id": "esa-mat-22.5",
+      "code": "22.5",
+      "title": "Tautologias"
+     },
+     {
+      "id": "esa-mat-22.6",
+      "code": "22.6",
+      "title": "Proposições logicamente falsas"
+     },
+     {
+      "id": "esa-mat-22.7",
+      "code": "22.7",
+      "title": "Relação de implicação"
+     },
+     {
+      "id": "esa-mat-22.8",
+      "code": "22.8",
+      "title": "Relação de equivalência"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "por",
+  "name": "Português",
+  "areas": [
+   "geral",
+   "musica",
+   "saude"
+  ],
+  "notes": [],
+  "topics": [
+   {
+    "id": "esa-por-1",
+    "code": "1",
+    "title": "Leitura, interpretação e análise de textos",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-1.1",
+      "code": "1.1",
+      "title": "Leitura, interpretação e análise dos significados presentes em um texto e o respectivo relacionamento com o universo em que o texto foi produzido"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-2",
+    "code": "2",
+    "title": "Fonética, ortografia e pontuação",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-2.1",
+      "code": "2.1",
+      "title": "Correta escrita das palavras da língua portuguesa, acentuação gráfica, partição silábica e pontuação"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-3",
+    "code": "3",
+    "title": "Morfologia",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-3.1",
+      "code": "3.1",
+      "title": "Estrutura e formação das palavras e classes de palavras"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-4",
+    "code": "4",
+    "title": "Morfossintax",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-4.1",
+      "code": "4.1",
+      "title": "Frase, oração e período, termos da oração, orações do período (desenvolvidas e reduzidas), funções sintáticas do pronome relativo, sintaxe de regência (verbal e nominal), sintaxe de concordância (verbal e nominal) e sintaxe de colocação"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-5",
+    "code": "5",
+    "title": "Noções de versificação",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-5.1",
+      "code": "5.1",
+      "title": "Estrutura do verso, tipos de verso, rima, estrofação e poemas de forma fixa"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-6",
+    "code": "6",
+    "title": "Teoria da linguagem e semântica",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-6.1",
+      "code": "6.1",
+      "title": "História da Língua Portuguesa; linguagem, língua, discurso e estilo; níveis de linguagem, funções da linguagem; figuras de linguagem e significado das palavras"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-7",
+    "code": "7",
+    "title": "Introdução à literatura",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-7.1",
+      "code": "7.1",
+      "title": "A arte literária, os gêneros literários e a evolução da arte literária, em Portugal e no Brasil"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-8",
+    "code": "8",
+    "title": "Literatura brasileira",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-8.1",
+      "code": "8.1",
+      "title": "Contexto histórico, características, principais autores e obras do Quinhentismo, Barroco, Arcadismo, Romantismo, Realismo, Naturalismo, Impressionismo, Parnasianismo, Simbolismo, Pré- modernismo e Modernismo"
+     }
+    ]
+   },
+   {
+    "id": "esa-por-9",
+    "code": "9",
+    "title": "Redação",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-por-9.1",
+      "code": "9.1",
+      "title": "Gênero textual; textualidade e estilo (funções da linguagem; coesão e coerência textual; tipos de discurso; intertextualidade; denotação e conotação; figuras de linguagem; mecanismos de coesão; a ambiguidade; a não-contradição; paralelismos sintáticos e semânticos; continuidade e progressão textual); texto e contexto; o texto narrativo: o enredo, o tempo e o espaço; a técnica da descrição; o narrador; o texto argumentativo; o tema; a impessoalidade; a carta argumentativa; a crônica argumentativa; a argumentação e a persuasão; o texto dissertativo-argumentativo; a consistência dos argumentos; a contra argumentação; o parágrafo; a informatividade e o senso comum; formas de desenvolvimento do texto dissertativo-argumentativo; a introdução; e a conclusão"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "his",
+  "name": "História do Brasil",
+  "areas": [
+   "geral",
+   "musica",
+   "saude"
+  ],
+  "notes": [],
+  "topics": [
+   {
+    "id": "esa-his-1",
+    "code": "1",
+    "title": "Os povos indígenas brasileiros",
+    "group": "Brasil Colônia",
+    "subtopics": [
+     {
+      "id": "esa-his-1.1",
+      "code": "1.1",
+      "title": "O Brasil antes da chegada dos europeus"
+     },
+     {
+      "id": "esa-his-1.2",
+      "code": "1.2",
+      "title": "As principais nações indígenas do Brasil antes da chegada dos portugueses"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-2",
+    "code": "2",
+    "title": "Período pré-colonial",
+    "group": "Brasil Colônia",
+    "subtopics": [
+     {
+      "id": "esa-his-2.1",
+      "code": "2.1",
+      "title": "Expedições de reconhecimento e guarda costa"
+     },
+     {
+      "id": "esa-his-2.2",
+      "code": "2.2",
+      "title": "Economia do pau-brasil"
+     },
+     {
+      "id": "esa-his-2.3",
+      "code": "2.3",
+      "title": "Expedição colonizadora de Martim Afonso de Souza"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-3",
+    "code": "3",
+    "title": "Período Colonial - administração, economia e sociedade colonial",
+    "group": "Brasil Colônia",
+    "subtopics": [
+     {
+      "id": "esa-his-3.1",
+      "code": "3.1",
+      "title": "A organização administrativa colonial portuguesa no Brasil - Capitanias Hereditárias; O Governo Geral e órgãos administrativos; as Câmaras Municipais"
+     },
+     {
+      "id": "esa-his-3.2",
+      "code": "3.2",
+      "title": "A Economia e Sociedade Açucareira"
+     },
+     {
+      "id": "esa-his-3.3",
+      "code": "3.3",
+      "title": "Escravidão africana"
+     },
+     {
+      "id": "esa-his-3.4",
+      "code": "3.4",
+      "title": "A Economia e Sociedade Mineradora"
+     },
+     {
+      "id": "esa-his-3.5",
+      "code": "3.5",
+      "title": "Economias Complementares"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-4",
+    "code": "4",
+    "title": "Consolidação territorial",
+    "group": "Brasil Colônia",
+    "subtopics": [
+     {
+      "id": "esa-his-4.1",
+      "code": "4.1",
+      "title": "Entradas e Bandeiras"
+     },
+     {
+      "id": "esa-his-4.2",
+      "code": "4.2",
+      "title": "Invasões Estrangeiras - Invasões francesas; a invasão holandesa; A Insurreição Pernambucana: a luta contra o invasor e a gênese do Exército Brasileiro"
+     },
+     {
+      "id": "esa-his-4.3",
+      "code": "4.3",
+      "title": "As questões de Limites entre Portugal e Espanha e a formação das atuais fronteiras do Brasil: Tratados de Madri, El Pardo, Santo Ildefonso e Badajoz"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-5",
+    "code": "5",
+    "title": "As Rebeliões Nativistas",
+    "group": "Brasil Colônia",
+    "subtopics": [
+     {
+      "id": "esa-his-5.1",
+      "code": "5.1",
+      "title": "Características"
+     },
+     {
+      "id": "esa-his-5.2",
+      "code": "5.2",
+      "title": "A Crise do Sistema Colonial Português"
+     },
+     {
+      "id": "esa-his-5.3",
+      "code": "5.3",
+      "title": "Principais Rebeliões Nativistas - Revolta de Beckman, Guerra dos Emboabas, Guerra dos Mascates e a Revolta de Vila Rica"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-6",
+    "code": "6",
+    "title": "Movimentos pró-independência no Brasil",
+    "group": "Brasil Colônia",
+    "subtopics": [
+     {
+      "id": "esa-his-6.1",
+      "code": "6.1",
+      "title": "Caracterização"
+     },
+     {
+      "id": "esa-his-6.2",
+      "code": "6.2",
+      "title": "Influência Iluminista"
+     },
+     {
+      "id": "esa-his-6.3",
+      "code": "6.3",
+      "title": "Crise econômica"
+     },
+     {
+      "id": "esa-his-6.4",
+      "code": "6.4",
+      "title": "Principais Movimentos pró-independência: Inconfidência Mineira e Conjuração Baiana"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-7",
+    "code": "7",
+    "title": "O Período Joanino",
+    "group": "Brasil Império",
+    "subtopics": [
+     {
+      "id": "esa-his-7.1",
+      "code": "7.1",
+      "title": "A transferência da Corte Portuguesa para o Brasil"
+     },
+     {
+      "id": "esa-his-7.2",
+      "code": "7.2",
+      "title": "O governo de D. João VI no Brasil: política interna e externa"
+     },
+     {
+      "id": "esa-his-7.3",
+      "code": "7.3",
+      "title": "A Revolução do Porto e partida da Família Real"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-8",
+    "code": "8",
+    "title": "A Independência do Brasil",
+    "group": "Brasil Império",
+    "subtopics": [
+     {
+      "id": "esa-his-8.1",
+      "code": "8.1",
+      "title": "Fatores que levaram à independência do Brasil"
+     },
+     {
+      "id": "esa-his-8.2",
+      "code": "8.2",
+      "title": "Revolução Pernambucana (1817)"
+     },
+     {
+      "id": "esa-his-8.3",
+      "code": "8.3",
+      "title": "A Regência de D. Pedro"
+     },
+     {
+      "id": "esa-his-8.4",
+      "code": "8.4",
+      "title": "O Grito do Ipiranga"
+     },
+     {
+      "id": "esa-his-8.5",
+      "code": "8.5",
+      "title": "A Guerra de Independência"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-9",
+    "code": "9",
+    "title": "O Primeiro Reinado",
+    "group": "Brasil Império",
+    "subtopics": [
+     {
+      "id": "esa-his-9.1",
+      "code": "9.1",
+      "title": "Panorama político-partidário"
+     },
+     {
+      "id": "esa-his-9.2",
+      "code": "9.2",
+      "title": "A Constituição de 1824"
+     },
+     {
+      "id": "esa-his-9.3",
+      "code": "9.3",
+      "title": "Panorama interno: autoritarismo do Imperador, crise econômica"
+     },
+     {
+      "id": "esa-his-9.4",
+      "code": "9.4",
+      "title": "Panorama externo: a Guerra da Cisplatina"
+     },
+     {
+      "id": "esa-his-9.5",
+      "code": "9.5",
+      "title": "A Abdicação de D. Pedro I"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-10",
+    "code": "10",
+    "title": "Período Regencial",
+    "group": "Brasil Império",
+    "subtopics": [
+     {
+      "id": "esa-his-10.1",
+      "code": "10.1",
+      "title": "Panorama político-partidário conflituoso: restauradores, liberais moderados e republicanos"
+     },
+     {
+      "id": "esa-his-10.2",
+      "code": "10.2",
+      "title": "A Regência Trina Provisória"
+     },
+     {
+      "id": "esa-his-10.3",
+      "code": "10.3",
+      "title": "A Regência Trina Permanente"
+     },
+     {
+      "id": "esa-his-10.4",
+      "code": "10.4",
+      "title": "O Ato Adicional de 1834"
+     },
+     {
+      "id": "esa-his-10.5",
+      "code": "10.5",
+      "title": "As Regências Unas"
+     },
+     {
+      "id": "esa-his-10.6",
+      "code": "10.6",
+      "title": "As Revoltas Regenciais: Cabanagem, Balaiada, Malês, Sabinada e Farroupilha"
+     },
+     {
+      "id": "esa-his-10.7",
+      "code": "10.7",
+      "title": "A ação pacificadora de Caxias: Balaiada, Farroupilha e Revoltas Liberais de 1842"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-11",
+    "code": "11",
+    "title": "O Segundo Reinado",
+    "group": "Brasil Império",
+    "subtopics": [
+     {
+      "id": "esa-his-11.1",
+      "code": "11.1",
+      "title": "Antecipação da Maioridade de D. Pedro II"
+     },
+     {
+      "id": "esa-his-11.2",
+      "code": "11.2",
+      "title": "Panorama político-partidário do II Império: conservadores e liberais; rivalidades iniciais; as Revoltas Liberais de 1842; Conciliação"
+     },
+     {
+      "id": "esa-his-11.3",
+      "code": "11.3",
+      "title": "O Parlamentarismo Brasileiro"
+     },
+     {
+      "id": "esa-his-11.4",
+      "code": "11.4",
+      "title": "A economia e sociedade Cafeeiras"
+     },
+     {
+      "id": "esa-his-11.5",
+      "code": "11.5",
+      "title": "A breve era Mauá"
+     },
+     {
+      "id": "esa-his-11.6",
+      "code": "11.6",
+      "title": "Política externa: Campanha contra Oribe e Rosas; A questão Christie; A Campanha contra Aguirre; A Guerra da Tríplice Aliança; O comando vitorioso de Caxias na Guerra da Tríplice Aliança"
+     },
+     {
+      "id": "esa-his-11.7",
+      "code": "11.7",
+      "title": "A imigração europeia"
+     },
+     {
+      "id": "esa-his-11.8",
+      "code": "11.8",
+      "title": "A abolição da Escravatura"
+     },
+     {
+      "id": "esa-his-11.9",
+      "code": "11.9",
+      "title": "A crise do Império: Questão Religiosa; Republicanismo; Questão Militar; Positivismo; a Proclamação da República"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-12",
+    "code": "12",
+    "title": "A Primeira República",
+    "group": "Brasil República",
+    "subtopics": [
+     {
+      "id": "esa-his-12.1",
+      "code": "12.1",
+      "title": "A República da Espada: os governos de Deodoro e de Floriano Peixoto"
+     },
+     {
+      "id": "esa-his-12.2",
+      "code": "12.2",
+      "title": "A Constituição de 1891"
+     },
+     {
+      "id": "esa-his-12.3",
+      "code": "12.3",
+      "title": "Guerras de Canudos (1896 - 1898) e Contestado (1912 - 1916)"
+     },
+     {
+      "id": "esa-his-12.4",
+      "code": "12.4",
+      "title": "As Revoltas da Armada"
+     },
+     {
+      "id": "esa-his-12.5",
+      "code": "12.5",
+      "title": "O Tenentismo, as revoltas de 1922 - 1924 e a \"Coluna Prestes\""
+     },
+     {
+      "id": "esa-his-12.6",
+      "code": "12.6",
+      "title": "A Revolução Federalista"
+     },
+     {
+      "id": "esa-his-12.7",
+      "code": "12.7",
+      "title": "A República oligárquica: caracterização: \"coronelismo\", \"voto de cabresto\", política do \"café com leite\", política de valorização do café, \"política dos governadores\""
+     },
+     {
+      "id": "esa-his-12.8",
+      "code": "12.8",
+      "title": "Algumas revoltas sociais da República Velha: Revolta da Chibata, Revolta da Vacina, o fenômeno do Cangaço"
+     },
+     {
+      "id": "esa-his-12.9",
+      "code": "12.9",
+      "title": "A ruptura oligárquica e a Revolução de 1930"
+     },
+     {
+      "id": "esa-his-12.10",
+      "code": "12.10",
+      "title": "O processo de industrialização brasileiro"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-13",
+    "code": "13",
+    "title": "A Era Vargas",
+    "group": "Brasil República",
+    "subtopics": [
+     {
+      "id": "esa-his-13.1",
+      "code": "13.1",
+      "title": "O Governo Provisório"
+     },
+     {
+      "id": "esa-his-13.2",
+      "code": "13.2",
+      "title": "A Revolução Constitucionalista de 1932"
+     },
+     {
+      "id": "esa-his-13.3",
+      "code": "13.3",
+      "title": "Governo Constitucional de Vargas"
+     },
+     {
+      "id": "esa-his-13.4",
+      "code": "13.4",
+      "title": "A Constituição de 1934 e a CLT"
+     },
+     {
+      "id": "esa-his-13.5",
+      "code": "13.5",
+      "title": "Radicalização ideológica: comunistas versus integralistas; A Intentona Comunista de 1935; a Revolta Integralista de 1938"
+     },
+     {
+      "id": "esa-his-13.6",
+      "code": "13.6",
+      "title": "O Estado Novo (1937 - 1945)"
+     },
+     {
+      "id": "esa-his-13.7",
+      "code": "13.7",
+      "title": "O Brasil na II Guerra Mundial: fatores que levaram o Brasil a participar do conflito; a campanha da FEB"
+     },
+     {
+      "id": "esa-his-13.8",
+      "code": "13.8",
+      "title": "A saída de Vargas do poder"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-14",
+    "code": "14",
+    "title": "A República Brasileira entre 1945 e 1985",
+    "group": "Brasil República",
+    "subtopics": [
+     {
+      "id": "esa-his-14.1",
+      "code": "14.1",
+      "title": "Governo Dutra"
+     },
+     {
+      "id": "esa-his-14.2",
+      "code": "14.2",
+      "title": "Segundo Governo Vargas"
+     },
+     {
+      "id": "esa-his-14.3",
+      "code": "14.3",
+      "title": "Governo JK"
+     },
+     {
+      "id": "esa-his-14.4",
+      "code": "14.4",
+      "title": "Governo Jânio"
+     },
+     {
+      "id": "esa-his-14.5",
+      "code": "14.5",
+      "title": "Governo \"Jango\""
+     },
+     {
+      "id": "esa-his-14.6",
+      "code": "14.6",
+      "title": "Governo Castello Branco"
+     },
+     {
+      "id": "esa-his-14.7",
+      "code": "14.7",
+      "title": "Governo Costa e Silva"
+     },
+     {
+      "id": "esa-his-14.8",
+      "code": "14.8",
+      "title": "Governo Médici"
+     },
+     {
+      "id": "esa-his-14.9",
+      "code": "14.9",
+      "title": "Governo Geisel"
+     },
+     {
+      "id": "esa-his-14.10",
+      "code": "14.10",
+      "title": "Governo Figueiredo"
+     }
+    ]
+   },
+   {
+    "id": "esa-his-15",
+    "code": "15",
+    "title": "A Nova República (de 1985 até os dias atuais)",
+    "group": "Brasil República",
+    "subtopics": [
+     {
+      "id": "esa-his-15.1",
+      "code": "15.1",
+      "title": "O Governo Sarney"
+     },
+     {
+      "id": "esa-his-15.2",
+      "code": "15.2",
+      "title": "Crise e Hiperinflação da década de 80"
+     },
+     {
+      "id": "esa-his-15.3",
+      "code": "15.3",
+      "title": "Os Planos Cruzado, Bresser e Verão - caracterização e razões do insucesso"
+     },
+     {
+      "id": "esa-his-15.4",
+      "code": "15.4",
+      "title": "A Constituição de 1988"
+     },
+     {
+      "id": "esa-his-15.5",
+      "code": "15.5",
+      "title": "O Governo Collor"
+     },
+     {
+      "id": "esa-his-15.6",
+      "code": "15.6",
+      "title": "O Plano Collor"
+     },
+     {
+      "id": "esa-his-15.7",
+      "code": "15.7",
+      "title": "O impeachment de Collor"
+     },
+     {
+      "id": "esa-his-15.8",
+      "code": "15.8",
+      "title": "O Governo Itamar Franco"
+     },
+     {
+      "id": "esa-his-15.9",
+      "code": "15.9",
+      "title": "O Plano Real"
+     },
+     {
+      "id": "esa-his-15.10",
+      "code": "15.10",
+      "title": "Os Governos de Fernando Henrique Cardoso até os dias atuais"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "geo",
+  "name": "Geografia do Brasil",
+  "areas": [
+   "geral",
+   "musica",
+   "saude"
+  ],
+  "notes": [],
+  "topics": [
+   {
+    "id": "esa-geo-1",
+    "code": "1",
+    "title": "O Espaço Natural, Recursos Estratégicos e Impactos Ambientais",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-geo-1.1",
+      "code": "1.1",
+      "title": "Características gerais do território brasileiro: posição geográfica, limites e fusos horários"
+     },
+     {
+      "id": "esa-geo-1.2",
+      "code": "1.2",
+      "title": "Estrutura geológica, geomorfologia: origem, formas e classificações do relevo"
+     },
+     {
+      "id": "esa-geo-1.3",
+      "code": "1.3",
+      "title": "Tipos de solos brasileiros"
+     },
+     {
+      "id": "esa-geo-1.4",
+      "code": "1.4",
+      "title": "A atmosfera e os climas: fenômenos climáticos e os climas no Brasil"
+     },
+     {
+      "id": "esa-geo-1.5",
+      "code": "1.5",
+      "title": "Biomas, hotspots e biodiversidade: distribuição da vegetação, características gerais dos domínios morfoclimáticos"
+     },
+     {
+      "id": "esa-geo-1.6",
+      "code": "1.6",
+      "title": "Recursos hídricos: bacias hidrográficas, aquíferos, hidrovias"
+     },
+     {
+      "id": "esa-geo-1.7",
+      "code": "1.7",
+      "title": "Degradação ambiental, o aproveitamento econômico dos recursos naturais e as atividades econômicas: os recursos minerais, fontes de energia, matriz energética brasileira e meio ambiente, o setor mineral e os grandes projetos de mineração"
+     }
+    ]
+   },
+   {
+    "id": "esa-geo-2",
+    "code": "2",
+    "title": "O Espaço Econômico",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-geo-2.1",
+      "code": "2.1",
+      "title": "A formação do território nacional: ciclos econômicos e a expansão do território - da cafeicultura ao Brasil urbano industrial e integração territorial"
+     },
+     {
+      "id": "esa-geo-2.2",
+      "code": "2.2",
+      "title": "A industrialização pós-Segunda Guerra Mundial: modelo de substituição das importações, abertura para investimentos estrangeiros, dinâmica espacial da indústria, polos industriais, a indústria nas diferentes regiões brasileiras e a reestruturação produtiva"
+     },
+     {
+      "id": "esa-geo-2.3",
+      "code": "2.3",
+      "title": "Agricultura brasileira: dinâmicas territoriais da economia rural, a modernização da agricultura, êxodo rural, agronegócio e a produção agropecuária brasileira"
+     },
+     {
+      "id": "esa-geo-2.4",
+      "code": "2.4",
+      "title": "Comércio: globalização e economia nacional, comércio exterior, integração regional (Mercosul e principais parceiros econômicos), eixos de circulação e custos de deslocamento"
+     }
+    ]
+   },
+   {
+    "id": "esa-geo-3",
+    "code": "3",
+    "title": "O Espaço Político",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-geo-3.1",
+      "code": "3.1",
+      "title": "Formação territorial - território, fronteiras, faixa de fronteiras, mar territorial e ZEE"
+     },
+     {
+      "id": "esa-geo-3.2",
+      "code": "3.2",
+      "title": "Estrutura político-administrativa, estados, municípios, distrito federal e territórios federais"
+     },
+     {
+      "id": "esa-geo-3.3",
+      "code": "3.3",
+      "title": "A divisão regional, segundo o IBGE, e os complexos regionais"
+     },
+     {
+      "id": "esa-geo-3.4",
+      "code": "3.4",
+      "title": "Políticas públicas"
+     }
+    ]
+   },
+   {
+    "id": "esa-geo-4",
+    "code": "4",
+    "title": "O Espaço Humano",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-geo-4.1",
+      "code": "4.1",
+      "title": "Demografia: transição demográfica, crescimento populacional, estrutura etária, política demográfica e mobilidade espacial (migrações internas e externas)"
+     },
+     {
+      "id": "esa-geo-4.2",
+      "code": "4.2",
+      "title": "Mercado de trabalho: estrutura ocupacional"
+     },
+     {
+      "id": "esa-geo-4.3",
+      "code": "4.3",
+      "title": "Desenvolvimento humano: os indicadores socioeconômicos"
+     },
+     {
+      "id": "esa-geo-4.4",
+      "code": "4.4",
+      "title": "Urbanização brasileira: processo de urbanização, rede urbana, hierarquia urbana, regiões metropolitanas"
+     },
+     {
+      "id": "esa-geo-4.5",
+      "code": "4.5",
+      "title": "Regiões Integradas de Desenvolvimento (RIDE), espaço urbano e problemas urbanos"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ing",
+  "name": "Inglês",
+  "areas": [
+   "geral",
+   "musica",
+   "saude"
+  ],
+  "notes": [
+   "A prova de Inglês avaliará a Compreensão Leitora no idioma estrangeiro por meio de textos em gêneros diversos, além de expressões, orações, frases e vocábulos; bem como exigirá o conhecimento dos seguintes tópicos gramaticais:"
+  ],
+  "topics": [
+   {
+    "id": "esa-ing-1",
+    "code": "1",
+    "title": "Substantivos (Nouns)",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-ing-1.1",
+      "code": "1.1",
+      "title": "gênero"
+     },
+     {
+      "id": "esa-ing-1.2",
+      "code": "1.2",
+      "title": "substantivos contáveis e incontáveis"
+     },
+     {
+      "id": "esa-ing-1.3",
+      "code": "1.3",
+      "title": "número dos substantivos contáveis no singular e no plural"
+     },
+     {
+      "id": "esa-ing-1.4",
+      "code": "1.4",
+      "title": "caso genitivo/possessivo com o genitivo saxão's e com a preposição of"
+     }
+    ]
+   },
+   {
+    "id": "esa-ing-2",
+    "code": "2",
+    "title": "Pronomes (Pronouns)",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-ing-2.1",
+      "code": "2.1",
+      "title": "pronomes pessoais"
+     },
+     {
+      "id": "esa-ing-2.2",
+      "code": "2.2",
+      "title": "pronomes reflexivos"
+     },
+     {
+      "id": "esa-ing-2.3",
+      "code": "2.3",
+      "title": "pronomes e adjetivos demonstrativos"
+     },
+     {
+      "id": "esa-ing-2.4",
+      "code": "2.4",
+      "title": "pronomes e adjetivos possessivos"
+     },
+     {
+      "id": "esa-ing-2.5",
+      "code": "2.5",
+      "title": "pronomes e adjetivos interrogativos (question words)"
+     },
+     {
+      "id": "esa-ing-2.6",
+      "code": "2.6",
+      "title": "pronomes adjetivos indefinidos"
+     },
+     {
+      "id": "esa-ing-2.7",
+      "code": "2.7",
+      "title": "pronomes substantivos indefinidos"
+     },
+     {
+      "id": "esa-ing-2.8",
+      "code": "2.8",
+      "title": "quantificadores"
+     }
+    ]
+   },
+   {
+    "id": "esa-ing-3",
+    "code": "3",
+    "title": "Artigos (Articles)",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-ing-3.1",
+      "code": "3.1",
+      "title": "artigo definido the"
+     },
+     {
+      "id": "esa-ing-3.2",
+      "code": "3.2",
+      "title": "artigo indefinido a/an"
+     }
+    ]
+   },
+   {
+    "id": "esa-ing-4",
+    "code": "4",
+    "title": "Adjetivos e Advérbios (Adjectives and Adverbs)",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-ing-4.1",
+      "code": "4.1",
+      "title": "formas e usos"
+     },
+     {
+      "id": "esa-ing-4.2",
+      "code": "4.2",
+      "title": "posição dos adjetivos e advérbios"
+     },
+     {
+      "id": "esa-ing-4.3",
+      "code": "4.3",
+      "title": "graus do adjetivo e do advérbio"
+     }
+    ]
+   },
+   {
+    "id": "esa-ing-5",
+    "code": "5",
+    "title": "Verbos (Verbs)",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-ing-5.1",
+      "code": "5.1",
+      "title": "Verbos no tempo Presente Simples (Simple Present)"
+     },
+     {
+      "id": "esa-ing-5.2",
+      "code": "5.2",
+      "title": "Verbos no Presente Contínuo (Present Continuous)"
+     },
+     {
+      "id": "esa-ing-5.3",
+      "code": "5.3",
+      "title": "Verbos no Passado Simples (Past Simple )"
+     },
+     {
+      "id": "esa-ing-5.4",
+      "code": "5.4",
+      "title": "Verbos no Passado Contínuo (Past Continuous)"
+     },
+     {
+      "id": "esa-ing-5.5",
+      "code": "5.5",
+      "title": "Verbos no Futuro Imediato (Future with Going to)"
+     },
+     {
+      "id": "esa-ing-5.6",
+      "code": "5.6",
+      "title": "Verbos no Futuro com shall/will (Simple Future)"
+     },
+     {
+      "id": "esa-ing-5.7",
+      "code": "5.7",
+      "title": "Verbos no Presente Perfeito (Present Perfect)"
+     },
+     {
+      "id": "esa-ing-5.8",
+      "code": "5.8",
+      "title": "Verbos Modais can, could, must, may, might, would, should e ought to"
+     },
+     {
+      "id": "esa-ing-5.9",
+      "code": "5.9",
+      "title": "Verbos no modo imperativo (Imperative)"
+     },
+     {
+      "id": "esa-ing-5.10",
+      "code": "5.10",
+      "title": "Formas do infinitivo e gerúndio (Infintive and Gerund)"
+     },
+     {
+      "id": "esa-ing-5.11",
+      "code": "5.11",
+      "title": "Verbos frasais (Phrasal verbs)"
+     },
+     {
+      "id": "esa-ing-5.12",
+      "code": "5.12",
+      "title": "Tag Questions"
+     }
+    ]
+   },
+   {
+    "id": "esa-ing-6",
+    "code": "6",
+    "title": "Preposições (Prepositions)",
+    "group": null,
+    "subtopics": [
+     {
+      "id": "esa-ing-6.1",
+      "code": "6.1",
+      "title": "Preposições de tempo, lugar, movimento e formas de transporte"
+     },
+     {
+      "id": "esa-ing-6.2",
+      "code": "6.2",
+      "title": "Colocação de verbos com preposições"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tmu",
+  "name": "Teoria Musical",
+  "areas": [
+   "musica"
+  ],
+  "notes": [],
+  "topics": [
+   {
+    "id": "esa-tmu-1",
+    "code": "1",
+    "title": "Compassos em geral (simples, composto, misto e alternado); Unidade de tempo e Unidade de compasso; Marcar compasso; Análise de compasso; Compassos correspondentes; e Fórmula de compasso e transformação do compasso simples em composto e vice-versa",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-2",
+    "code": "2",
+    "title": "Acento Métrico; Tempos fortes e fracos; Partes fortes e fracas de tempo; e Tempo meio-forte",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-3",
+    "code": "3",
+    "title": "Sincopas regulares e irregulares; Contratempo; e Quiálteras (aumentativas e diminutivas, regular e irregular)",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-4",
+    "code": "4",
+    "title": "Sinais de alteração: sustenidos; bemóis; dobrado sustenido; dobrado bemol e bequadro; suas finalidades; e Armaduras de claves e acidentes",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-5",
+    "code": "5",
+    "title": "Sinais de intensidade; Metrônomo; e Palavras e expressões que modificam os andamentos",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-6",
+    "code": "6",
+    "title": "Tetracórdio; e Formação e reprodução das escalas maiores, com sustenidos e bemóis",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-7",
+    "code": "7",
+    "title": "Escalas cromáticas ascendentes e descendentes, maiores e menores, com sustenidos e bemóis",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-8",
+    "code": "8",
+    "title": "Escalas diatônicas ascendentes e descendentes, maiores e menores, com sustenidos e bemóis; e Graus da Escala",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-9",
+    "code": "9",
+    "title": "Tons vizinhos e afastados; Tons relativos; Afinidade tonal; e Tons homônimos, notas comuns e diferenciais entre dois tons diferentes",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-10",
+    "code": "10",
+    "title": "Intervalos em geral: simples e composto; intervalos justos, maiores, menores, aumentados e diminutos, suas classificações e inversões; intervalos melódicos e harmônicos; e ascendentes e descendentes; e Tons e semitons naturais; e semitons diatônicos e cromáticos",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-11",
+    "code": "11",
+    "title": "Formação do Som; Série Harmônica; e Intervalos consonantes e dissonantes, suas origens, classificações e inversões",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-12",
+    "code": "12",
+    "title": "Ornamentos em geral: portamento, apogiatura superior e inferior, simples e dupla; floreio de duas notas superiores e inferiores; mordente superior e inferior; trinado; grupeto superior e inferior; cadência melódica; glissando; e arpejo",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-tmu-13",
+    "code": "13",
+    "title": "Acordes de 3 (três) sons, suas classificações, estados e inversões",
+    "group": null,
+    "subtopics": []
+   }
+  ]
+ },
+ {
+  "id": "enf",
+  "name": "Técnico Em Enfermagem",
+  "areas": [
+   "saude"
+  ],
+  "notes": [],
+  "topics": [
+   {
+    "id": "esa-enf-1",
+    "code": "1",
+    "title": "Deontologia e Exercício Profissional Responsabilidade do Técnico de Enfermagem em relação ao paciente, à família e à comunidade; Sigilo profissional; Relações interpessoais, o papel do Técnico de Enfermagem na equipe de Enfermagem; Código de Deontologia de Enfermagem; Lei nº 7.498/86, do Exercício Profissional da Enfermagem: Dimensões ético-legais na Enfermagem; Remoção de órgãos, tecidos e partes do corpo humano para fins de transplante e terapêuticos: aspectos legais e deontológicos; Estatuto do Idoso, Estatuto da criança e do adolescente. Resolução do Cofen nº 311/2007. Resolução do Cofen nº 0554/2001",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-enf-2",
+    "code": "2",
+    "title": "Fundamentos de Enfermagem Tipos de unidades de saúde, a equipe de saúde e a equipe de Enfermagem; normatização do Sistema Único de Saúde do Brasil; necessidades básicas do paciente; Primeiros socorros; princípios básicos de Enfermagem; fundamentos de anatomia e fisiologia humanas, microbiologia, parasitologia, nutrição e higiene; princípios e métodos de desinfecção e esterilização; admissão e alta do paciente; a participação do Técnico de Enfermagem no plano de cuidados de Enfermagem; verificação de sinais vitais, peso e mensuração; alimentação, conforto, higiene e segurança do paciente, meios e métodos; Preparo e manutenção da unidade do paciente; administração e cálculo de medicamentos; noções de farmacologia; registro e anotações dos cuidados prestados ao paciente; aplicação de calor e frio; terapia intravenosa; o paciente terminal e cuidados pós-morte; oxigenioterapia e curativos",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-enf-3",
+    "code": "3",
+    "title": "Enfermagem Médico-Cirúrgica Assistência e cuidados de Enfermagem a pacientes com patologias dos aparelhos e sistemas: urinário, cardiovascular, respiratório, digestivo, endócrino, hematopoético e nervoso; procedimentos técnicos de Enfermagem para realização de exames e tratamentos: preparo do material, preparo do paciente e preparo do ambiente; posições para exames; Exames de laboratório: técnica para coleta de material (fezes, escarro, urina e sangue); necessidades do paciente cirúrgico: pré, trans e pós-operatório; papel da Enfermagem na central de material esterilizado (CME): conceitos, preparo, uso e cuidado com materiais esterilizados; atendimento de Enfermagem na unidade de recuperação anestésica e de cuidado intensivo; tipos de lesões cutâneas e curativos; Assistência e cuidados de Enfermagem em socorros de emergência em casos de queimadura, intoxicações, desidratação, choques, traumas, corpo estranho e hemorragia; acidentes ofídicos e com animais peçonhentos (ofídios, escorpiões, aracnídeos, lonomia e outras lagartas); infecção hospitalar: participação do técnico de Enfermagem na prevenção da infecção hospitalar; convulsões; reanimação cardiopulmonar; assistência de Enfermagem na profilaxia e tratamento das doenças infecciosas, parasitária e sexualmente transmissíveis: malária, Aids, hanseníase, sarampo, tuberculose, hepatites, meningite, doenças parasitárias; infecções entéricas; NPP (Nutrição Parenteral Prolongada) e NE (Nutrição Enteral): indicações, preparo e cuidados de Enfermagem para administração. Assistência e cuidados de Enfermagem a pacientes com neoplasias",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-enf-4",
+    "code": "4",
+    "title": "Enfermagem Materno-Infantil Assistência e cuidados de Enfermagem à gestante, à parturiente e à puérpera nos programas de prevenção e de tratamento; complicações e intercorrências clínicas na gestação; patologias obstétricas; métodos contraceptivos; assistência ao recém-nascido e à criança em estado normal e patológico; aleitamento materno; cuidados com a criança enferma ou hospitalizada; avaliação física pediátrica; assistência de Enfermagem nos distúrbios pediátricos: respiratórios, neurológicos, cardiovasculares, afecções auditivas e oculares, gastrointestinais e nutricionais, renais e geniturinários, endócrinos e metabólicos, oncologia pediátrica, hematológicos, imunológicos, ortopédicos e da pele; e o papel do técnico de Enfermagem na equipe materno-infantil",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-enf-5",
+    "code": "5",
+    "title": "Enfermagem em Saúde Pública O papel da Enfermagem na assistência à saúde: da mulher, da criança, do idoso, do hipertenso, do diabético, na Hanseníase, na tuberculose, nas doenças sexualmente transmissíveis e AIDS (DST-AIDS), na saúde ocupacional e na saúde mental; imunizações; doenças infecciosas virais e bacterianas; e técnicas de isolamento (precauções universais)",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-enf-6",
+    "code": "6",
+    "title": "Programa Nacional de Imunização Imunização da criança, do adolescente, do adulto e idoso, da mulher e da população indígena: calendários de vacinação do Ministério da Saúde; conceitos básicos de vacinação; conservação e validade; contraindicações gerais; contraindicações específicas; adiamento de vacinação; falsas contraindicações; associação de vacinas; eventos adversos após as vacinações; vacina oral contra poliomielite (VOP); vacina tríplice DTP contra difteria, tétano e coqueluche; vacina contra Haemophilus influenzae do tipo b; vacina contra hepatite B; vacina contra difteria e tétano (dT - dupla bacteriana tipo adulto); vacina contra difteria, tétano e coqueluche (vacina tríplice DTP - Tríplice bacteriana); vacina contra sarampo; vacina tríplice viral contra sarampo, rubéola e caxumba; vacina contra rubéola e sarampo (dupla viral); vacina contra rubéola; vacina contra tuberculose; vacina contra febre amarela; vacina contra gripe (influenza); vacina contra pneumococo (antipneumocócica); e vacina contra varicela (catapora); vacina poliomielite 1, 2 e 3 (inativada) (VIP); vacina adsorvida difteria, tétano, pertussis, hepatite B (recombinante) e Haemophilus influenzae b (conjugada) (Penta); vacina BCG, vacina papilomavírus humano 6, 11, 16 e 18 (recombinante) (HPV); vacina raiva (inativada); vacina rotavírus humano G1P1[8] (atenuada) (VORH). Rede de frio",
+    "group": null,
+    "subtopics": []
+   },
+   {
+    "id": "esa-enf-7",
+    "code": "7",
+    "title": "Enfermagem Psiquiátrica e Saúde Mental Assistência do técnico de Enfermagem na promoção e recuperação da saúde mental; assistência de Enfermagem nas doenças mentais e nas emergências psiquiátricas: transtornos do pensamento, transtornos de ansiedade, esquizofrenia, transtornos do humor, deficiência mental, retardo e autismo, transtornos de personalidade e dependência química; confusão e demência; Doença de Alzheimer; e o papel do técnico de Enfermagem nos métodos de tratamento das doenças mentais: psicoterapia, psicofarmacoterapia e reabilitação psicossocial",
+    "group": null,
+    "subtopics": []
+   }
+  ]
+ }
+]
