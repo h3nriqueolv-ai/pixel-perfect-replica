@@ -36,7 +36,7 @@ for l in lines:
     if l.startswith("Obs"): subj["notes"].append(l); last = None; continue
     if last is not None: last["title"] += " " + l
     elif topic is None: subj["notes"].append(l) if not subj["notes"] else subj["notes"].__setitem__(-1, subj["notes"][-1] + " " + l)
-clean = lambda t: re.sub(r"[;,]?\s*(e|e\.)?\s*$", "", re.sub(r"\s+", " ", t)).rstrip(".;")
+clean = lambda t: re.sub(r"[;,]\s+e\.?$", "", re.sub(r"\s+", " ", t).strip()).rstrip(".;")
 for s in subjects:
     s.pop("_bib", None)
     for t in s["topics"]:

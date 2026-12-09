@@ -15,3 +15,4 @@
 - Study route loaders prime shared user-scoped Query options and views subscribe with suspense; this deduplicates navigation reads and prevents cross-account cache reuse.
 - Client navigation guards read the managed session locally; authorization remains enforced by owner-only RLS and bearer-verified AI handlers, avoiding a remote identity lookup on every page change.
 - Text streams use the shared decoder with batched UI updates and final flushing; cancellable question streams fence stale requests to prevent cross-question content contamination.
+- Store future ESA syllabus editions as separate versioned data with explicit formation-area applicability; review extracted text against the source before activation and preserve topic identifiers across revisions to retain progress.

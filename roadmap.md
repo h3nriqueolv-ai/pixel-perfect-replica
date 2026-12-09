@@ -11,4 +11,4 @@
 - [x] Planejamento diário/semanal, horas líquidas, alertas de atraso
 - [x] Chat livre com professor IA
 - [x] Data oficial da prova no painel (indefinida até sair o edital)
-- [ ] Expansão ESA + PMERJ: tela de escolha, ambientes separados, gerador de questões por concurso (aguarda aprovação do plano e edital oficial da ESA)
+- [ ] Expansão ESA + PMERJ: tela de escolha, ambientes separados, gerador por concurso (editais recebidos; aguarda aprovação do plano e prioridade de área)
