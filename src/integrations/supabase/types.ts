@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          exam: string
           id: string
           role: string
           user_id: string
@@ -26,6 +27,7 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string
+          exam?: string
           id?: string
           role: string
           user_id?: string
@@ -33,8 +35,34 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string
+          exam?: string
           id?: string
           role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      exam_study_goals: {
+        Row: {
+          daily_minutes: number
+          exam: string
+          study_days: number[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          daily_minutes?: number
+          exam: string
+          study_days?: number[]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          daily_minutes?: number
+          exam?: string
+          study_days?: number[]
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -42,27 +70,31 @@ export type Database = {
       favorites: {
         Row: {
           created_at: string
+          exam: string
           question_id: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          exam?: string
           question_id: string
           user_id: string
         }
         Update: {
           created_at?: string
+          exam?: string
           question_id?: string
           user_id?: string
         }
         Relationships: []
       }
-      question_attempts: {
+      generated_attempts: {
         Row: {
           chosen: string
           correct: boolean
           created_at: string
+          exam: string
           id: string
           question_id: string
           subject: string
@@ -74,6 +106,84 @@ export type Database = {
           chosen: string
           correct: boolean
           created_at?: string
+          exam: string
+          id?: string
+          question_id: string
+          subject: string
+          time_ms?: number | null
+          user_id?: string
+        }
+        Update: {
+          chosen?: string
+          correct?: boolean
+          created_at?: string
+          exam?: string
+          id?: string
+          question_id?: string
+          subject?: string
+          time_ms?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      generated_questions: {
+        Row: {
+          created_at: string
+          difficulty: string
+          exam: string
+          explanation: string
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          subject: string
+          topic_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          difficulty: string
+          exam: string
+          explanation: string
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          subject: string
+          topic_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          difficulty?: string
+          exam?: string
+          explanation?: string
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          subject?: string
+          topic_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      question_attempts: {
+        Row: {
+          chosen: string
+          correct: boolean
+          created_at: string
+          exam: string
+          id: string
+          question_id: string
+          subject: string
+          time_ms: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chosen: string
+          correct: boolean
+          created_at?: string
+          exam?: string
           id?: string
           question_id: string
           subject: string
@@ -84,6 +194,7 @@ export type Database = {
           chosen?: string
           correct?: boolean
           created_at?: string
+          exam?: string
           id?: string
           question_id?: string
           subject?: string
@@ -117,6 +228,7 @@ export type Database = {
       review_items: {
         Row: {
           due_at: string
+          exam: string
           question_id: string
           stage: number
           updated_at: string
@@ -125,6 +237,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           due_at: string
+          exam?: string
           question_id: string
           stage?: number
           updated_at?: string
@@ -132,6 +245,7 @@ export type Database = {
         }
         Update: {
           due_at?: string
+          exam?: string
           question_id?: string
           stage?: number
           updated_at?: string
@@ -144,9 +258,11 @@ export type Database = {
           answers: NonNullable<Json>
           created_at: string
           duration_s: number
+          exam: string
           id: string
           question_ids: string[]
           score: number
+          source: string
           total: number
           used_s: number
           user_id: string
@@ -156,9 +272,11 @@ export type Database = {
           answers?: NonNullable<Json>
           created_at?: string
           duration_s: number
+          exam?: string
           id?: string
           question_ids: string[]
           score: number
+          source?: string
           total: number
           used_s: number
           user_id?: string
@@ -167,9 +285,11 @@ export type Database = {
           answers?: NonNullable<Json>
           created_at?: string
           duration_s?: number
+          exam?: string
           id?: string
           question_ids?: string[]
           score?: number
+          source?: string
           total?: number
           used_s?: number
           user_id?: string
@@ -201,6 +321,7 @@ export type Database = {
       study_sessions: {
         Row: {
           created_at: string
+          exam: string
           id: string
           minutes: number
           studied_on: string
@@ -210,6 +331,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          exam?: string
           id?: string
           minutes: number
           studied_on?: string
@@ -218,6 +340,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          exam?: string
           id?: string
           minutes?: number
           studied_on?: string
@@ -228,6 +351,7 @@ export type Database = {
       }
       topic_progress: {
         Row: {
+          exam: string
           status: string
           topic_id: string
           updated_at: string
@@ -235,12 +359,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          exam?: string
           status?: string
           topic_id: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          exam?: string
           status?: string
           topic_id?: string
           updated_at?: string

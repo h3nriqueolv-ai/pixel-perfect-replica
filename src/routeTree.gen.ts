@@ -21,6 +21,7 @@ import { Route as AuthenticatedRevisaoRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedSimuladoRouteImport } from './routes/_authenticated/simulado'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiExplainRouteImport } from './routes/api/explain'
+import { Route as ApiGenerateRouteImport } from './routes/api/generate'
 import { Route as ApiTutorRouteImport } from './routes/api/tutor'
 
 const IndexRoute = IndexRouteImport.update({
@@ -82,6 +83,11 @@ const ApiExplainRoute = ApiExplainRouteImport.update({
   path: '/api/explain',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGenerateRoute = ApiGenerateRouteImport.update({
+  id: '/api/generate',
+  path: '/api/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTutorRoute = ApiTutorRouteImport.update({
   id: '/api/tutor',
   path: '/api/tutor',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/simulado': typeof AuthenticatedSimuladoRoute
   '/api/chat': typeof ApiChatRoute
   '/api/explain': typeof ApiExplainRoute
+  '/api/generate': typeof ApiGenerateRoute
   '/api/tutor': typeof ApiTutorRoute
 }
 export interface FileRoutesByTo {
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/simulado': typeof AuthenticatedSimuladoRoute
   '/api/chat': typeof ApiChatRoute
   '/api/explain': typeof ApiExplainRoute
+  '/api/generate': typeof ApiGenerateRoute
   '/api/tutor': typeof ApiTutorRoute
 }
 export interface FileRoutesById {
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/simulado': typeof AuthenticatedSimuladoRoute
   '/api/chat': typeof ApiChatRoute
   '/api/explain': typeof ApiExplainRoute
+  '/api/generate': typeof ApiGenerateRoute
   '/api/tutor': typeof ApiTutorRoute
 }
 export interface FileRouteTypes {
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/simulado'
     | '/api/chat'
     | '/api/explain'
+    | '/api/generate'
     | '/api/tutor'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/simulado'
     | '/api/chat'
     | '/api/explain'
+    | '/api/generate'
     | '/api/tutor'
   id:
     | '__root__'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/simulado'
     | '/api/chat'
     | '/api/explain'
+    | '/api/generate'
     | '/api/tutor'
   fileRoutesById: FileRoutesById
 }
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiExplainRoute: typeof ApiExplainRoute
+  ApiGenerateRoute: typeof ApiGenerateRoute
   ApiTutorRoute: typeof ApiTutorRoute
 }
 
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiExplainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/generate': {
+      id: '/api/generate'
+      path: '/api/generate'
+      fullPath: '/api/generate'
+      preLoaderRoute: typeof ApiGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/tutor': {
       id: '/api/tutor'
       path: '/api/tutor'
@@ -312,6 +332,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ApiChatRoute: ApiChatRoute,
   ApiExplainRoute: ApiExplainRoute,
+  ApiGenerateRoute: ApiGenerateRoute,
   ApiTutorRoute: ApiTutorRoute,
 }
 export const routeTree = rootRouteImport
