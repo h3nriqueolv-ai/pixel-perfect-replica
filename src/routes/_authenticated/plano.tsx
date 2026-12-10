@@ -1,3 +1,4 @@
+import { useExam } from "@/lib/exam-context";
 import { useStudyUserId } from "@/lib/study";
 import { goalOptions, sessionsOptions, DEFAULT_GOAL, studyKey } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
@@ -9,13 +10,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { SUBJECTS, planSummary, subjectName } from "@/lib/content";
+import { planSummary } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/plano")({
-  head: () => ({ meta: [{ title: "Plano de estudos — Prontidão PMERJ" }, { name: "description", content: "Meta diária, horas líquidas, cronômetro e alertas de atraso." }, { property: "og:title", content: "Plano de estudos — Prontidão PMERJ" }, { property: "og:description", content: "Meta diária, horas líquidas, cronômetro e alertas de atraso." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Plano de estudos — Prontidão ESA e PMERJ" }, { name: "description", content: "Meta diária, horas líquidas, cronômetro e alertas de atraso." }, { property: "og:title", content: "Plano de estudos — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Meta diária, horas líquidas, cronômetro e alertas de atraso." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loaderDeps: ({ search }) => search,
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(goalOptions(context.user.id)), context.queryClient.ensureQueryData(sessionsOptions(context.user.id))]);
+    await Promise.all([context.queryClient.ensureQueryData(goalOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(sessionsOptions(context.user.id, context.exam))]);
   },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
@@ -26,10 +28,12 @@ const DAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const localIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 function Page() {
+  const exam = useExam();
+  const { subjects: SUBJECTS, questions: QUESTIONS, nextExam: NEXT_EXAM, source: EDITAL_SOURCE, subjectName } = exam;
   const qc = useQueryClient();
   const userId = useStudyUserId();
-  const goal = useSuspenseQuery(goalOptions(userId)).data;
-  const sessions = useSuspenseQuery(sessionsOptions(userId)).data;
+  const goal = useSuspenseQuery(goalOptions(userId, exam.scope)).data;
+  const sessions = useSuspenseQuery(sessionsOptions(userId, exam.scope)).data;
   const date = localIso();
   const sum = useMemo(() => planSummary(sessions, goal, new Date(date + "T12:00:00Z")), [sessions, goal, date]);
   const today = sum.week.find((w) => w.day === localIso());
@@ -44,15 +48,17 @@ function Page() {
 
   async function log(minutes: number) {
     if (minutes < 1) { toast.error("Mínimo de 1 minuto."); return; }
-    const { error } = await supabase.from("study_sessions").insert({ subject, minutes, studied_on: localIso() });
+    const { error } = await supabase.from("study_sessions").insert({ subject, minutes, exam: exam.scope, studied_on: localIso() });
     if (error) { toast.error("Não foi possível salvar."); return; }
     toast.success(`${minutes} min registrados em ${subjectName(subject)}.`);
-    qc.invalidateQueries({ queryKey: studyKey("sessions", userId) });
+    qc.invalidateQueries({ queryKey: studyKey("sessions", userId, exam.scope) });
   }
   async function saveGoal(g: typeof DEFAULT_GOAL) {
-    const { error } = await supabase.from("study_goals").upsert({ user_id: userId, ...g, updated_at: new Date().toISOString() });
+    const { error } = exam.scope === "pmerj"
+      ? await supabase.from("study_goals").upsert({ user_id: userId, ...g, updated_at: new Date().toISOString() })
+      : await supabase.from("exam_study_goals").upsert({ user_id: userId, exam: exam.scope, ...g, updated_at: new Date().toISOString() });
     if (error) { toast.error("Não foi possível salvar a meta."); return; }
-    qc.invalidateQueries({ queryKey: studyKey("goal", userId) });
+    qc.invalidateQueries({ queryKey: studyKey("goal", userId, exam.scope) });
   }
 
   const bySubject = useMemo(() => SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) })), [sessions, sum]);
@@ -106,7 +112,7 @@ function Page() {
 
       <section className="mt-8">
         <h2 className="text-lg font-bold">Semana atual</h2>
-        <div className="mt-3 grid grid-cols-7 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {sum.week.map((w) => (
             <div key={w.day} className={cn("rounded-md border bg-card p-3 text-center", w.day === localIso() && "ring-2 ring-primary")}>
               <div className="text-xs text-muted-foreground">{DAYS[w.weekday]}</div>

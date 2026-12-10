@@ -1,3 +1,5 @@
+import { useGeneratedBank } from "@/lib/generated-queries";
+import { useExam } from "@/lib/exam-context";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useStudyUserId } from "@/lib/study";
 import { historyOptions } from "@/lib/study-queries";
@@ -7,14 +9,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { QUESTIONS, SUBJECTS, EXAM_SOURCE, SIMULADO_MIN_PER_QUESTION, subjectName, questionById, type Question } from "@/lib/content";
+import { EXAM_SOURCE, SIMULADO_MIN_PER_QUESTION, questionById, type Question } from "@/lib/content";
 import { recordAttempt, useInvalidateStudy } from "@/lib/study";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/simulado")({
-  head: () => ({ meta: [{ title: "Simulado cronometrado — Prontidão PMERJ" }, { name: "description", content: "Simulados com questões oficiais, tempo de prova e folha de respostas." }, { property: "og:title", content: "Simulado cronometrado — Prontidão PMERJ" }, { property: "og:description", content: "Simulados com questões oficiais, tempo de prova e folha de respostas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Simulado cronometrado — Prontidão ESA e PMERJ" }, { name: "description", content: "Simulados com questões oficiais, tempo de prova e folha de respostas." }, { property: "og:title", content: "Simulado cronometrado — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Simulados com questões oficiais, tempo de prova e folha de respostas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loaderDeps: ({ search }) => search,
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(historyOptions(context.user.id))]);
+    await Promise.all([context.queryClient.ensureQueryData(historyOptions(context.user.id, context.exam))]);
   },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
@@ -26,6 +29,8 @@ type Phase = { kind: "setup" } | { kind: "run"; qs: Question[]; endsAt: number; 
 function shuffle<T>(a: T[]) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j]!, b[i]!]; } return b; }
 
 function Page() {
+  const exam = useExam();
+  const { subjects: SUBJECTS, questions: QUESTIONS, nextExam: NEXT_EXAM, source: EDITAL_SOURCE, subjectName } = exam;
   const [phase, setPhase] = useState<Phase>({ kind: "setup" });
   const [count, setCount] = useState(20);
   const [subject, setSubject] = useState("all");
@@ -36,7 +41,10 @@ function Page() {
   const qc = useQueryClient();
   const userId = useStudyUserId();
   const finishing = useRef(false);
-  const pool = subject === "all" ? QUESTIONS : QUESTIONS.filter((q) => q.subject === subject);
+  const generated = useGeneratedBank();
+  const [source, setSource] = useState(exam.concurso === "esa" ? "generated" : "official");
+  const bank = source === "official" ? QUESTIONS : generated;
+  const pool = subject === "all" ? bank : bank.filter((q) => q.subject === subject);
 
   useEffect(() => {
     if (phase.kind !== "run") return undefined;
@@ -68,16 +76,18 @@ function Page() {
       for (let i = 0; i < answered.length; i += 4) {
         const results = await Promise.allSettled(answered.slice(i, i + 4).map((q) => {
           const chosen = answers[q.id];
-          return chosen ? recordAttempt(q.id, chosen, per) : Promise.resolve();
+          return chosen ? recordAttempt(q.id, chosen, per, exam.scope) : Promise.resolve();
         }));
         const failure = results.find((r) => r.status === "rejected");
         if (failure?.status === "rejected") throw failure.reason;
       }
-      const score = qs.filter((q) => answers[q.id] === q.answer).length;
-      const { error } = await supabase.from("simulados").insert({ question_ids: qs.map((q) => q.id), answers, score, total: qs.length, duration_s: qs.length * SIMULADO_MIN_PER_QUESTION * 60, used_s: usedS });
+      const { subjects: SUBJECTS } = useExam();
+  const generated = qs.some((q) => q.id.startsWith("gen-"));
+  const score = qs.filter((q) => answers[q.id] === q.answer).length;
+      const { error } = await supabase.from("simulados").insert({ exam: exam.scope, source, question_ids: qs.map((q) => q.id), answers, score, total: qs.length, duration_s: qs.length * SIMULADO_MIN_PER_QUESTION * 60, used_s: usedS });
       if (error) throw error;
       invalidate();
-      void qc.invalidateQueries({ queryKey: historyOptions(userId).queryKey });
+      void qc.invalidateQueries({ queryKey: historyOptions(userId, exam.scope).queryKey });
     } catch { toast.error("Não foi possível salvar o resultado."); }
   }
 
@@ -85,8 +95,8 @@ function Page() {
     <div className="max-w-2xl">
       <p className="eyebrow text-muted-foreground">Treino de prova</p>
       <h1 className="mt-1 text-3xl font-extrabold">Simulado cronometrado</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Somente questões oficiais ({EXAM_SOURCE.banca} {EXAM_SOURCE.ano}). Tempo: {SIMULADO_MIN_PER_QUESTION} min por questão. O gabarito só aparece no final.</p>
-      <div className="mt-6 space-y-4 rounded-md border bg-card p-5">
+      <p className="mt-2 text-sm text-muted-foreground">{source === "official" ? `Somente questões oficiais (${EXAM_SOURCE.banca} ${EXAM_SOURCE.ano}).` : "Exercícios inéditos (não oficiais), gerados por IA; não equivalem a uma prova oficial."} Tempo: {SIMULADO_MIN_PER_QUESTION} min por questão. O gabarito só aparece no final.</p>
+      <div className="mt-6 space-y-4 rounded-md border bg-card p-5"><label className="block text-sm">Origem<select aria-label="Origem do simulado" className="mt-1 block w-full rounded border bg-background p-2" value={source} onChange={(e) => setSource(e.target.value)}><option value="official">Questões oficiais</option><option value="generated">Inédito (não oficial)</option></select></label>
         <label className="block text-sm font-medium">Matéria
           <select className="mt-1 block w-full rounded border bg-background p-2" value={subject} onChange={(e) => setSubject(e.target.value)}>
             <option value="all">Todas (prova completa)</option>
@@ -116,7 +126,7 @@ function Page() {
           <span className={cn("font-display text-2xl font-extrabold tabular-nums", left < 300 && "text-destructive")}>{fmt(left)}</span>
         </div>
         <div className="mt-3 rounded-md border bg-card p-5">
-          <p className="text-xs text-muted-foreground">{EXAM_SOURCE.banca} · {EXAM_SOURCE.ano} · PMERJ · Q{q.number}</p>
+          <p className="text-xs text-muted-foreground">{source === "official" ? `${EXAM_SOURCE.banca} · ${EXAM_SOURCE.ano} · PMERJ` : `${exam.name} · inédito (não oficial)`} · Q{q.number}</p>
           <p className="font-reading mt-2 whitespace-pre-wrap">{q.statement}</p>
           <div className="mt-4 space-y-2">
             {Object.entries(q.options).map(([k, v]) => (
@@ -149,6 +159,8 @@ function Page() {
 }
 
 function Result({ qs, answers, usedS, onAgain }: { qs: Question[]; answers: Record<string, string>; usedS: number; onAgain: () => void }) {
+  const { subjects: SUBJECTS } = useExam();
+  const generated = qs.some((q) => q.id.startsWith("gen-"));
   const score = qs.filter((q) => answers[q.id] === q.answer).length;
   const bySub = useMemo(() => SUBJECTS.map((s) => { const l = qs.filter((q) => q.subject === s.id); return { s, n: l.length, ok: l.filter((q) => answers[q.id] === q.answer).length }; }).filter((x) => x.n), [qs, answers]);
   return (
@@ -158,7 +170,7 @@ function Result({ qs, answers, usedS, onAgain }: { qs: Question[]; answers: Reco
       <table className="mt-4 w-full rounded-md border bg-card text-sm">
         <tbody className="divide-y">{bySub.map((x) => <tr key={x.s.id}><td className="px-3 py-2">{x.s.name}</td><td className="px-3 py-2 tabular-nums">{x.ok}/{x.n}</td></tr>)}</tbody>
       </table>
-      <h2 className="mt-6 font-bold">Gabarito oficial ({EXAM_SOURCE.answerKey})</h2>
+      <h2 className="mt-6 font-bold">{generated ? "Gabarito gerado por IA · inédito (não oficial)" : `Gabarito oficial (${EXAM_SOURCE.answerKey})`}</h2>
       <div className="mt-2 grid grid-cols-4 gap-2 text-sm sm:grid-cols-8">
         {qs.map((q, i) => { const ok = answers[q.id] === q.answer; return (
           <div key={q.id} className={cn("rounded border p-2 text-center", ok ? "border-primary" : "border-destructive")}>
@@ -173,13 +185,13 @@ function Result({ qs, answers, usedS, onAgain }: { qs: Question[]; answers: Reco
 }
 
 function History() {
-  const rows = useSuspenseQuery(historyOptions(useStudyUserId())).data;
+  const rows = useSuspenseQuery(historyOptions(useStudyUserId(), useExam().scope)).data;
   if (!rows.length) return null;
   return (
     <section className="mt-8">
       <h2 className="font-bold">Últimos simulados</h2>
       <ul className="mt-2 divide-y rounded-md border bg-card text-sm">
-        {rows.map((r) => <li key={r.created_at} className="flex justify-between px-4 py-2"><span>{new Date(r.created_at).toLocaleDateString("pt-BR")}</span><span className="tabular-nums">{r.score}/{r.total} · {fmt(r.used_s)}</span></li>)}
+        {rows.map((r) => <li key={r.created_at} className="flex justify-between px-4 py-2"><span>{new Date(r.created_at).toLocaleDateString("pt-BR")} · {r.source === "official" ? "Oficial" : "Inédito (não oficial)"}</span><span className="tabular-nums">{r.score}/{r.total} · {fmt(r.used_s)}</span></li>)}
       </ul>
     </section>
   );

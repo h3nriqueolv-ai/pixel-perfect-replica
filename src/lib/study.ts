@@ -1,3 +1,4 @@
+import { generatedAttemptsOptions } from "./generated-queries";
 import type { ExamScope } from "./exams";
 import { useExam } from "./exam-context";
 import { answerGenerated } from "./generated.functions";
@@ -79,6 +80,7 @@ export function useInvalidateStudy() {
   const id = useStudyUserId();
   const exam = useExam().scope;
   return (resources: string[] = ["attempts", "reviews"]) => {
+    if (resources.includes("attempts")) void qc.invalidateQueries({ queryKey: generatedAttemptsOptions(id, exam).queryKey });
     for (const resource of resources) void qc.invalidateQueries({ queryKey: studyKey(resource, id, exam) });
   };
 }

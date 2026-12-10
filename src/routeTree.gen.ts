@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedEditalRouteImport } from './routes/_authenticated/edital'
+import { Route as AuthenticatedGeradorRouteImport } from './routes/_authenticated/gerador'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
 import { Route as AuthenticatedProfessorRouteImport } from './routes/_authenticated/professor'
@@ -41,6 +42,11 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedEditalRoute = AuthenticatedEditalRouteImport.update({
   id: '/edital',
   path: '/edital',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGeradorRoute = AuthenticatedGeradorRouteImport.update({
+  id: '/gerador',
+  path: '/gerador',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/edital': typeof AuthenticatedEditalRoute
+  '/gerador': typeof AuthenticatedGeradorRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/professor': typeof AuthenticatedProfessorRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/edital': typeof AuthenticatedEditalRoute
+  '/gerador': typeof AuthenticatedGeradorRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/professor': typeof AuthenticatedProfessorRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/edital': typeof AuthenticatedEditalRoute
+  '/_authenticated/gerador': typeof AuthenticatedGeradorRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/plano': typeof AuthenticatedPlanoRoute
   '/_authenticated/professor': typeof AuthenticatedProfessorRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/edital'
+    | '/gerador'
     | '/painel'
     | '/plano'
     | '/professor'
@@ -162,6 +172,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/edital'
+    | '/gerador'
     | '/painel'
     | '/plano'
     | '/professor'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/edital'
+    | '/_authenticated/gerador'
     | '/_authenticated/painel'
     | '/_authenticated/plano'
     | '/_authenticated/professor'
@@ -228,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/edital'
       fullPath: '/edital'
       preLoaderRoute: typeof AuthenticatedEditalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gerador': {
+      id: '/_authenticated/gerador'
+      path: '/gerador'
+      fullPath: '/gerador'
+      preLoaderRoute: typeof AuthenticatedGeradorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/painel': {
@@ -305,6 +324,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedEditalRoute: typeof AuthenticatedEditalRoute
+  AuthenticatedGeradorRoute: typeof AuthenticatedGeradorRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedProfessorRoute: typeof AuthenticatedProfessorRoute
@@ -315,6 +335,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEditalRoute: AuthenticatedEditalRoute,
+  AuthenticatedGeradorRoute: AuthenticatedGeradorRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedProfessorRoute: AuthenticatedProfessorRoute,

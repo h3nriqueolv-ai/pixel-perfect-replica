@@ -1,5 +1,5 @@
 import { parseExamSearch, examScope, rememberExam, AREA_NAMES } from "@/lib/exams";
-import { generatedOptions } from "@/lib/generated-queries";
+import { generatedOptions, generatedAttemptsOptions } from "@/lib/generated-queries";
 import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +14,8 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.session) throw redirect({ to: "/auth" });
     return { user: data.session.user, exam: examScope(search) };
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(generatedOptions(context.user.id, context.exam)),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(generatedOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(generatedAttemptsOptions(context.user.id, context.exam))]),
   component: Layout,
 });
 

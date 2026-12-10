@@ -1,18 +1,20 @@
+import { useExam } from "@/lib/exam-context";
 import { progressOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { SUBJECTS, EDITAL_SOURCE, QUESTIONS } from "@/lib/content";
+import { EDITAL_SOURCE } from "@/lib/content";
 import { setTopicStatus, useProgress, useStudyUserId, type TopicStatus } from "@/lib/study";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/edital")({
-  head: () => ({ meta: [{ title: "Edital verticalizado — Prontidão PMERJ" }, { name: "description", content: "Conteúdo programático oficial com controle de progresso." }, { property: "og:title", content: "Edital verticalizado — Prontidão PMERJ" }, { property: "og:description", content: "Conteúdo programático oficial com controle de progresso." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Edital verticalizado — Prontidão ESA e PMERJ" }, { name: "description", content: "Conteúdo programático oficial com controle de progresso." }, { property: "og:title", content: "Edital verticalizado — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Conteúdo programático oficial com controle de progresso." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loaderDeps: ({ search }) => search,
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(progressOptions(context.user.id))]);
+    await Promise.all([context.queryClient.ensureQueryData(progressOptions(context.user.id, context.exam))]);
   },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
@@ -26,6 +28,8 @@ const STATUSES: { v: TopicStatus; l: string; cls: string }[] = [
 ];
 
 function Page() {
+  const exam = useExam();
+  const { subjects: SUBJECTS, questions: QUESTIONS, nextExam: NEXT_EXAM, source: EDITAL_SOURCE, subjectName } = exam;
   const progress = useProgress();
   const qc = useQueryClient();
   const [open, setOpen] = useState<string | null>(SUBJECTS[0]?.id ?? null);
@@ -33,8 +37,8 @@ function Page() {
   const userId = useStudyUserId();
 
   async function set(id: string, s: TopicStatus) {
-    qc.setQueryData(progressOptions(userId).queryKey, (old) => ({ ...old, [id]: s }));
-    try { await setTopicStatus(id, s); } catch (e) { toast.error((e as Error).message); qc.invalidateQueries({ queryKey: progressOptions(userId).queryKey }); }
+    qc.setQueryData(progressOptions(userId, exam.scope).queryKey, (old) => ({ ...old, [id]: s }));
+    try { await setTopicStatus(id, s, exam.scope); } catch (e) { toast.error((e as Error).message); qc.invalidateQueries({ queryKey: progressOptions(userId, exam.scope).queryKey }); }
   }
 
   return (
@@ -44,6 +48,7 @@ function Page() {
       <p className="mt-2 text-sm text-muted-foreground">
         Fonte: <a className="underline" href={EDITAL_SOURCE.url} target="_blank" rel="noreferrer">{EDITAL_SOURCE.title}</a>. Confira sempre retificações e o próximo edital publicado.
       </p>
+      {exam.concurso === "esa" && <div className="mt-4 space-y-2 text-sm text-muted-foreground"><p>Área: {exam.area === "geral" ? "Geral · Combatente/Logística" : exam.area === "musica" ? "Música" : "Saúde"} · edição para matrícula em 2027.</p><p>Retificação nº 2/SCA: inscrições prorrogadas até 18/05/2026; conteúdo programático mantido.</p>{exam.area === "musica" && <p>Exame de Habilitação Musical: prova prática com estudo de método e peça de confronto do naipe escolhido. É uma exigência separada da prova objetiva; consulte o edital para repertório e calendário.</p>}</div>}
       <div className="mt-8 space-y-3">
         {SUBJECTS.map((s) => {
           const done = s.topics.filter((t) => p[t.id] === "concluido").length;

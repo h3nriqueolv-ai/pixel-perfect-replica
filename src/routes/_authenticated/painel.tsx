@@ -1,17 +1,20 @@
+import { useQuestionLookup, useGeneratedAttempts } from "@/lib/generated-queries";
+import { useExam } from "@/lib/exam-context";
 import { useStudyUserId } from "@/lib/study";
 import { attemptsOptions, progressOptions, reviewsOptions, goalOptions, sessionsOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { SUBJECTS, QUESTIONS, NEXT_EXAM, questionById, studyTotals, studyStreak, subjectName } from "@/lib/content";
+import { studyTotals, studyStreak } from "@/lib/content";
 import { useAttempts, useProgress, useReviews } from "@/lib/study";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/painel")({
-  head: () => ({ meta: [{ title: "Painel — Prontidão PMERJ" }, { name: "description", content: "Horas líquidas, acertos, evolução, metas e sequência de estudos." }, { property: "og:title", content: "Painel — Prontidão PMERJ" }, { property: "og:description", content: "Horas líquidas, acertos, evolução, metas e sequência de estudos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Painel — Prontidão ESA e PMERJ" }, { name: "description", content: "Horas líquidas, acertos, evolução, metas e sequência de estudos." }, { property: "og:title", content: "Painel — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Horas líquidas, acertos, evolução, metas e sequência de estudos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loaderDeps: ({ search }) => search,
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(attemptsOptions(context.user.id)), context.queryClient.ensureQueryData(progressOptions(context.user.id)), context.queryClient.ensureQueryData(reviewsOptions(context.user.id)), context.queryClient.ensureQueryData(goalOptions(context.user.id)), context.queryClient.ensureQueryData(sessionsOptions(context.user.id))]);
+    await Promise.all([context.queryClient.ensureQueryData(attemptsOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(progressOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(reviewsOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(goalOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(sessionsOptions(context.user.id, context.exam))]);
   },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
@@ -23,12 +26,16 @@ const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0"
 const pct = (r: number | null) => (r === null ? "—" : `${Math.round(r * 100)}%`);
 
 function Page() {
+  const exam = useExam();
+  const { subjects: SUBJECTS, questions: QUESTIONS, nextExam: NEXT_EXAM, source: EDITAL_SOURCE, subjectName } = exam;
+  const questionById = useQuestionLookup();
+  const generatedAttempts = useGeneratedAttempts();
   const attempts = useAttempts().data ?? [];
   const progress = useProgress().data ?? {};
   const reviews = useReviews().data ?? [];
   const userId = useStudyUserId();
-  const goal = useSuspenseQuery(goalOptions(userId)).data;
-  const sessions = useSuspenseQuery(sessionsOptions(userId)).data;
+  const goal = useSuspenseQuery(goalOptions(userId, exam.scope)).data;
+  const sessions = useSuspenseQuery(sessionsOptions(userId, exam.scope)).data;
 
   const today = toLocal(new Date());
   const totals = studyTotals(sessions, today);
@@ -115,7 +122,7 @@ function Page() {
               </div>
             ))}
           </div>
-          <Link to="/plano" className="mt-3 inline-block text-sm underline">Registrar estudo / ajustar meta</Link>
+          <Link to="/plano" search={{ concurso: exam.concurso, area: exam.area }} className="mt-3 inline-block text-sm underline">Registrar estudo / ajustar meta</Link>
         </div>
         <div className="flex flex-col gap-4">
           <div className="rounded-md border bg-card p-5">
@@ -132,7 +139,7 @@ function Page() {
 
       <div className="mt-6 grid gap-px overflow-hidden rounded-md border bg-border md:grid-cols-4">
         {[
-          ["Questões resolvidas", String(total)],
+          ["Questões oficiais resolvidas", String(total)],
           ["Acerto geral", total ? pct(right / total) : "—"],
           ["Revisões para hoje", String(due)],
           ["Tempo médio / questão", avgSec ? `${avgSec}s` : "—"],
@@ -145,11 +152,12 @@ function Page() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        {due > 0 && <Button asChild><Link to="/revisao">Fazer {due} revisões</Link></Button>}
-        <Button asChild variant={due > 0 ? "outline" : "default"}><Link to="/questoes">Resolver questões</Link></Button>
-        <Button asChild variant="outline"><Link to="/edital">Edital ({topicsDone}/{topicsTotal})</Link></Button>
+        {due > 0 && <Button asChild><Link to="/revisao" search={{ concurso: exam.concurso, area: exam.area }}>Fazer {due} revisões</Link></Button>}
+        <Button asChild variant={due > 0 ? "outline" : "default"}><Link to="/questoes" search={{ concurso: exam.concurso, area: exam.area }}>Resolver questões</Link></Button>
+        <Button asChild variant="outline"><Link to="/edital" search={{ concurso: exam.concurso, area: exam.area }}>Edital ({topicsDone}/{topicsTotal})</Link></Button>
       </div>
 
+      <section className="mt-8"><h2 className="text-lg font-bold">Treino inédito (não oficial)</h2><p className="mt-2 text-sm">{generatedAttempts.length} exercícios respondidos · {generatedAttempts.length ? Math.round(100 * generatedAttempts.filter((a) => a.correct).length / generatedAttempts.length) : 0}% de acerto. Separados dos indicadores de questões oficiais.</p></section>
       <section className="mt-8">
         <h2 className="text-lg font-bold">Evolução do desempenho (últimas 8 semanas)</h2>
         <div className="mt-3 flex h-48 items-end gap-2 rounded-md border bg-card p-4">

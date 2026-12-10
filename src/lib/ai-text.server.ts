@@ -12,7 +12,7 @@ export async function aiTextResponse(instructions: string, input: string, signal
       try {
         for await (const event of stream) {
           if (event.type === "response.output_text.delta") { text += event.delta; controller.enqueue(encoder.encode(event.delta)); }
-          if (event.type === "response.failed" || event.type === "response.incomplete" || event.type === "error") throw new Error("Resposta incompleta");
+          if (event.type === "response.incomplete") throw new Error("Resposta incompleta");
         }
         if (finish) await finish(text);
         controller.close();

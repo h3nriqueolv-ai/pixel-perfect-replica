@@ -1,3 +1,4 @@
+import { useExam } from "@/lib/exam-context";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useStudyUserId } from "@/lib/study";
 import { consumeTextStream } from "@/lib/text-stream";
@@ -12,9 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/professor")({
-  head: () => ({ meta: [{ title: "Professor IA — Prontidão PMERJ" }, { name: "description", content: "Tire dúvidas de qualquer matéria do edital com o professor IA." }, { property: "og:title", content: "Professor IA — Prontidão PMERJ" }, { property: "og:description", content: "Tire dúvidas de qualquer matéria do edital com o professor IA." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Professor IA — Prontidão ESA e PMERJ" }, { name: "description", content: "Tire dúvidas de qualquer matéria do edital com o professor IA." }, { property: "og:title", content: "Professor IA — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Tire dúvidas de qualquer matéria do edital com o professor IA." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loaderDeps: ({ search }) => search,
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(chatOptions(context.user.id))]);
+    await Promise.all([context.queryClient.ensureQueryData(chatOptions(context.user.id, context.exam))]);
   },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
@@ -24,9 +26,10 @@ export const Route = createFileRoute("/_authenticated/professor")({
 type Msg = { role: "user" | "assistant"; content: string };
 
 function Page() {
+  const exam = useExam();
   const userId = useStudyUserId();
   const qc = useQueryClient();
-  const initial = useSuspenseQuery(chatOptions(userId)).data;
+  const initial = useSuspenseQuery(chatOptions(userId, exam.scope)).data;
   const [msgs, setMsgs] = useState<Msg[]>(initial);
   const generation = useRef(0);
   const mounted = useRef(true);
@@ -58,13 +61,13 @@ function Page() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, exam: exam.scope }),
       });
       if (!res.ok || !res.body) throw new Error(await res.text());
       await consumeTextStream(res.body, (content) => {
         if (active()) setMsgs((m) => [...m.slice(0, -1), { role: "assistant", content }]);
       });
-      await qc.invalidateQueries({ queryKey: chatOptions(userId).queryKey });
+      await qc.invalidateQueries({ queryKey: chatOptions(userId, exam.scope).queryKey });
     } catch (e) {
       if (active()) {
         toast.error("Não foi possível falar com o professor agora.");
@@ -77,11 +80,11 @@ function Page() {
   }
 
   async function clear() {
-    const { error } = await supabase.from("chat_messages").delete().eq("user_id", userId);
+    const { error } = await supabase.from("chat_messages").delete().eq("user_id", userId).eq("exam", exam.scope);
     if (error) { toast.error("Não foi possível limpar a conversa."); return; }
     ++generation.current;
     setMsgs([]);
-    qc.setQueryData(chatOptions(userId).queryKey, []);
+    qc.setQueryData(chatOptions(userId, exam.scope).queryKey, []);
   }
 
   return (
@@ -98,7 +101,7 @@ function Page() {
       <div className="mt-6 space-y-4">
         {msgs.length === 0 && (
           <div className="rounded-md border bg-card p-5 text-sm text-muted-foreground">
-            Exemplos: “Explique crase com exemplos”, “Qual a diferença entre crime e contravenção?”, “Me ensine regra de três composta passo a passo”.
+            {exam.concurso === "pmerj" ? "Exemplos: Explique crase com exemplos; qual a diferença entre crime e contravenção?" : "Exemplos: Explique funções quadráticas; me ensine a Independência do Brasil; como interpretar textos em inglês?"}
           </div>
         )}
         {msgs.map((m, i) => (

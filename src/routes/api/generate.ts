@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/generate")({ server: { handlers: { PO
         text = "";
         for await (const event of stream) {
           if (event.type === "response.output_text.delta") text += event.delta;
-          if (event.type === "response.failed" || event.type === "response.incomplete" || event.type === "error") throw new Error("Geração incompleta");
+          if (event.type === "response.incomplete") throw new Error("Geração incompleta");
         }
         validateGeneratedBatch(JSON.parse(text), data.count, data.kind);
       }

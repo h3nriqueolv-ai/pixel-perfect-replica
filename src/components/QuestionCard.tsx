@@ -1,3 +1,4 @@
+import { useExam } from "@/lib/exam-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { consumeTextStream } from "@/lib/text-stream";
 import { useEffect, useRef, useState } from "react";
@@ -7,11 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
-import { EXAM_SOURCE, subjectName, type Question } from "@/lib/content";
+import { EXAM_SOURCE, type Question } from "@/lib/content";
 import { recordAttempt, toggleFavorite, useFavorites, useInvalidateStudy } from "@/lib/study";
 import { useRegisterTutorQuestion } from "@/lib/tutor-context";
 
-export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }) {
+export function QuestionCard({ q, onNext, showComments = true }: { q: Question; onNext?: () => void; showComments?: boolean }) {
+  const exam = useExam();
+  const subjectName = exam.subjectName;
+  const generated = q.id.startsWith("gen-");
   const [chosen, setChosen] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [explanation, setExplanation] = useState("");
@@ -42,7 +46,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
     if (!chosen || submitted) return;
     setSubmitted(true);
     try {
-      await recordAttempt(q.id, chosen, Date.now() - start.current);
+      await recordAttempt(q.id, chosen, Date.now() - start.current, exam.scope);
       invalidate();
     } catch (e) {
       toast.error((e as Error).message);
@@ -63,7 +67,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
         method: "POST",
         signal: ctrl.signal,
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
-        body: JSON.stringify({ questionId: q.id }),
+        body: JSON.stringify({ questionId: q.id, exam: exam.scope }),
       });
       if (!res.ok || !res.body) throw new Error((await res.text()) || "Falha ao gerar explicação");
       const text = await consumeTextStream(res.body, (value) => {
@@ -84,7 +88,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
     if (favoriteBusy.current) return;
     favoriteBusy.current = true;
     try {
-      await toggleFavorite(q.id, !isFav);
+      await toggleFavorite(q.id, !isFav, exam.scope);
       invalidate(["favorites"]);
     } catch (e) {
       toast.error((e as Error).message);
@@ -96,8 +100,8 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
   return (
     <article className="anim-rise rounded-md border bg-card">
       <header className="flex flex-wrap items-center gap-2 border-b px-6 py-3 text-xs">
-        <Badge>Questão oficial</Badge>
-        <span className="text-muted-foreground">{EXAM_SOURCE.banca} · {EXAM_SOURCE.ano} · PMERJ · Soldado · Q{q.number}</span>
+        <Badge>{generated ? "Inédito (não oficial)" : "Questão oficial"}</Badge>
+        <span className="text-muted-foreground">{generated ? `${exam.name} · gerado por IA` : `${EXAM_SOURCE.banca} · ${EXAM_SOURCE.ano} · PMERJ · Soldado`} · Q{q.number}</span>
         <span className="text-muted-foreground">·</span>
         <span className="font-medium">{subjectName(q.subject)}</span>
         <span className="text-muted-foreground">— {q.topic}</span>
@@ -137,11 +141,11 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
           ) : (
             <>
               <span className={cn("anim-rise font-display font-bold", correct ? "text-success" : "text-destructive")}>
-                {correct ? "Você acertou." : `Você errou. Gabarito oficial: ${q.answer}`}
+                {correct ? "Você acertou." : `Você errou. Gabarito ${generated ? "da IA" : "oficial"}: ${q.answer}`}
               </span>
-              <Button variant="outline" onClick={explain} disabled={loadingExp}>
+              {showComments && <Button variant="outline" onClick={explain} disabled={loadingExp}>
                 {loadingExp ? "Professor explicando…" : explanation ? "Explicação abaixo" : "Ver resolução comentada"}
-              </Button>
+              </Button>}
               {onNext && <Button onClick={onNext}>Próxima questão</Button>}
             </>
           )}
@@ -149,7 +153,7 @@ export function QuestionCard({ q, onNext }: { q: Question; onNext?: () => void }
         {!correct && submitted && <p className="mt-2 text-xs text-muted-foreground">Questão adicionada ao caderno de erros — revisão em 24 horas.</p>}
         {explanation && (
           <section className="anim-rise mt-8 rounded border-l-4 border-accent bg-muted/50 p-5">
-            <p className="eyebrow mb-3 text-muted-foreground">Resolução comentada · gerada por IA · gabarito oficial {EXAM_SOURCE.banca}</p>
+            <p className="eyebrow mb-3 text-muted-foreground">Resolução comentada · gerada por IA · {generated ? "inédito (não oficial)" : `gabarito oficial ${EXAM_SOURCE.banca}`}</p>
             <div className="prose-sm space-y-3 [&_h2]:mt-5 [&_h2]:text-base [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold">
               <ReactMarkdown>{explanation}</ReactMarkdown>
             </div>

@@ -1,74 +1,40 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Shield, BookOpen, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { QUESTIONS, SUBJECTS, EDITAL_SOURCE, EXAM_SOURCE } from "@/lib/content";
+import { rememberedExam, rememberExam, type ExamSearch } from "@/lib/exams";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Prontidão PMERJ — preparação para Soldado da PMERJ" },
-      { name: "description", content: "Edital verticalizado, questões reais da FGV/PMERJ com gabarito oficial, professor IA e revisão espaçada." },
-      { property: "og:title", content: "Prontidão PMERJ — preparação para Soldado da PMERJ" },
-      { property: "og:description", content: "Edital, questões reais com gabarito oficial, explicações e revisão espaçada." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: "Escolha seus estudos — Prontidão ESA e PMERJ" },
+    { name: "description", content: "Escolha ESA ou PMERJ e continue seus estudos com progresso independente para cada concurso." },
+    { property: "og:title", content: "Escolha seus estudos — Prontidão ESA e PMERJ" },
+    { property: "og:description", content: "Preparação para ESA e PMERJ com edital oficial, questões, professor IA e metas individuais." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Index,
 });
-
 function Index() {
+  const navigate = useNavigate();
   const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-  }, []);
-  const topics = SUBJECTS.reduce((n, s) => n + s.topics.length, 0);
-
-  return (
-    <div className="min-h-screen">
-      <header className="border-b bg-sidebar text-sidebar-foreground">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <span className="font-display text-lg font-extrabold tracking-tight">PRONTIDÃO <span className="text-sidebar-primary">PMERJ</span></span>
-          <Button asChild variant="secondary" size="sm">
-            <Link to={signedIn ? "/painel" : "/auth"}>{signedIn ? "Ir para o painel" : "Entrar"}</Link>
-          </Button>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-6 py-16">
-        <p className="eyebrow text-accent-foreground/70">Curso de Formação de Soldados · PMERJ</p>
-        <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight md:text-5xl">
-          Estude o que a banca cobra. Revise o que você errou. Todos os dias.
-        </h1>
-        <p className="font-reading mt-6 max-w-2xl text-lg text-muted-foreground">
-          Edital oficial organizado por matéria, questões reais da prova com gabarito definitivo da banca,
-          explicações de professor para cada alternativa e revisões em 24 horas, 7 e 30 dias.
-        </p>
-        <div className="mt-8 flex gap-3">
-          <Button asChild size="lg"><Link to={signedIn ? "/painel" : "/auth"}>Começar a estudar</Link></Button>
-        </div>
-
-        <div className="mt-16 grid gap-px overflow-hidden rounded-md border bg-border md:grid-cols-3">
-          {[
-            [String(SUBJECTS.length), "matérias do edital", `${topics} tópicos com acompanhamento`],
-            [String(QUESTIONS.length), "questões oficiais", "FGV 2024 · gabarito definitivo"],
-            ["24h · 7d · 30d", "revisão espaçada", "caderno de erros automático"],
-          ].map(([n, l, d]) => (
-            <div key={l} className="bg-card p-6">
-              <div className="font-display text-3xl font-extrabold text-primary">{n}</div>
-              <div className="mt-1 font-semibold">{l}</div>
-              <div className="text-sm text-muted-foreground">{d}</div>
-            </div>
-          ))}
-        </div>
-
-        <section className="mt-16 border-l-4 border-accent pl-5 text-sm text-muted-foreground">
-          <p className="font-semibold text-foreground">Procedência dos materiais</p>
-          <p className="mt-1">Conteúdo programático: <a className="underline" href={EDITAL_SOURCE.url} target="_blank" rel="noreferrer">{EDITAL_SOURCE.title}</a>.</p>
-          <p>Questões: {EXAM_SOURCE.label}. Gabarito: <a className="underline" href={EXAM_SOURCE.answerKeyUrl} target="_blank" rel="noreferrer">{EXAM_SOURCE.answerKey}</a>.</p>
-          <p>Explicações são geradas por IA e identificadas como tal; o gabarito exibido é sempre o oficial.</p>
-        </section>
-      </main>
-    </div>
-  );
+  const [last, setLast] = useState<ExamSearch | null>(null);
+  useEffect(() => { setLast(rememberedExam()); void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session)); }, []);
+  function choose(search: ExamSearch) {
+    rememberExam(search);
+    if (signedIn) void navigate({ to: "/painel", search });
+    else void navigate({ to: "/auth" });
+  }
+  return <div className="min-h-screen">
+    <header className="border-b bg-sidebar text-sidebar-foreground"><div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4"><span className="font-display text-lg font-extrabold">PRONTIDÃO <span className="text-sidebar-primary">ESA · PMERJ</span></span><Button asChild variant="secondary" size="sm"><Link to="/auth">{signedIn ? "Minha conta" : "Entrar"}</Link></Button></div></header>
+    <main className="mx-auto max-w-5xl px-6 py-12 md:py-20">
+      <p className="eyebrow text-muted-foreground">Seu ambiente de estudos</p>
+      <h1 className="mt-3 text-3xl font-extrabold md:text-4xl">O que vamos estudar hoje?</h1>
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <section className="rounded-md border bg-card p-6"><BookOpen className="h-10 w-10 text-primary" aria-hidden="true" /><h2 className="mt-5 text-3xl font-extrabold">ESA</h2><p className="mt-2 font-medium">Escola de Sargentos das Armas</p><p className="mt-3 text-sm text-muted-foreground">Área Geral · Combatente/Logística<br />Edital de admissão para matrícula em 2027</p><Button className="mt-6 w-full justify-between" onClick={() => choose({ concurso: "esa", area: last?.concurso === "esa" ? last.area : "geral" })}>Estudar ESA<ArrowRight className="h-4 w-4" /></Button></section>
+        <section className="rounded-md border bg-card p-6"><Shield className="h-10 w-10 text-primary" aria-hidden="true" /><h2 className="mt-5 text-3xl font-extrabold">PMERJ</h2><p className="mt-2 font-medium">Polícia Militar do Estado do Rio de Janeiro</p><p className="mt-3 text-sm text-muted-foreground">Soldado · CFSd/SEPM-2023<br />Questões oficiais FGV 2024</p><Button className="mt-6 w-full justify-between" onClick={() => choose({ concurso: "pmerj", area: "geral" })}>Estudar PMERJ<ArrowRight className="h-4 w-4" /></Button></section>
+      </div>
+      {last && <Button variant="link" className="mt-6 px-0" onClick={() => choose(last)}>Continuar em {last.concurso.toUpperCase()}<ArrowRight className="ml-2 h-4 w-4" /></Button>}
+    </main>
+  </div>;
 }

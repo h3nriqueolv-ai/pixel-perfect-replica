@@ -19,6 +19,18 @@ export function useGeneratedBank() {
   const user = getRouteApi("/_authenticated").useRouteContext().user;
   return useSuspenseQuery(generatedOptions(user.id, useExam().scope)).data;
 }
+export const generatedAttemptsOptions = (id: string, exam: ExamScope) => queryOptions({
+  queryKey: ["generated-attempts", id, exam],
+  queryFn: async ({ signal }) => {
+    const { data, error } = await supabase.from("generated_attempts").select("question_id,subject,correct,time_ms,created_at").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).limit(1000).abortSignal(signal);
+    if (error) throw error;
+    return data;
+  },
+});
+export function useGeneratedAttempts() {
+  const user = getRouteApi("/_authenticated").useRouteContext().user;
+  return useSuspenseQuery(generatedAttemptsOptions(user.id, useExam().scope)).data;
+}
 export function useQuestionLookup() {
   const exam = useExam();
   const generated = useGeneratedBank();

@@ -1,3 +1,5 @@
+import { useExam } from "@/lib/exam-context";
+import { useQuestionLookup } from "@/lib/generated-queries";
 import { consumeTextStream } from "@/lib/text-stream";
 import { useStudyUserId } from "@/lib/study";
 import { useEffect, useRef, useState } from "react";
@@ -5,7 +7,6 @@ import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { questionById } from "@/lib/content";
 import { useTutorQuestion } from "@/lib/tutor-context";
 import { cn } from "@/lib/utils";
 
@@ -17,9 +18,11 @@ const threads = new Map<string, Msg[]>();
 const QUICK = ["Me explique o conteúdo do zero", "Como começo a resolver?", "Me dá uma dica", "Qual é a resposta?"];
 
 export function FloatingTutor() {
+  const exam = useExam();
+  const questionById = useQuestionLookup();
   const qid = useTutorQuestion();
   const userId = useStudyUserId();
-  const threadKey = qid ? `${userId}:${qid}` : null;
+  const threadKey = qid ? `${userId}:${exam.scope}:${qid}` : null;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -65,7 +68,7 @@ export function FloatingTutor() {
         method: "POST",
         signal: ctrl.signal,
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
-        body: JSON.stringify({ questionId: qid, messages: history.filter((m) => m.content.length <= 8000).slice(-16) }),
+        body: JSON.stringify({ questionId: qid, exam: exam.scope, messages: history.filter((m) => m.content.length <= 8000).slice(-16) }),
       });
       if (!res.ok || !res.body) throw new Error((await res.text()) || "Falha");
       const acc = await consumeTextStream(res.body, (content) => {

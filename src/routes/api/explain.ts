@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
-import { createOpenAI } from "@ai-sdk/openai";
-import { streamText } from "ai";
-import { questionById, subjectName, EXAM_SOURCE } from "@/lib/content";
-
+import { z } from "zod";
+import { EXAM_SOURCE, subjectName } from "@/lib/content";
+import { scopeSchema } from "@/lib/generated-schema";
 const MODEL = "openai/gpt-6-astra";
-
 const SYSTEM = `Você é um professor particular especialista em concursos policiais, preparando um aluno para a prova de Soldado da PMERJ.
 Regras:
 - O gabarito informado é OFICIAL (banca FGV). Nunca o contradiga; explique por que ele está correto.
@@ -19,89 +16,28 @@ Regras:
 - Se criar exemplos ou exercícios próprios, marque-os explicitamente como "Exercício inédito (não oficial)".
 - Nunca invente fontes, provas, anos ou bancas.`;
 
-function supabaseFor(token: string) {
-  const url = process.env["SUPABASE_URL"]!;
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
-    global: {
-      fetch: (input, init) => {
-        const h = new Headers(init?.headers);
-        h.set("apikey", key);
-        if (h.get("Authorization") === `Bearer ${key}`) h.set("Authorization", `Bearer ${token}`);
-        return fetch(input, { ...init, headers: h });
-      },
-    },
-  });
-}
 
-export const Route = createFileRoute("/api/explain")({
-  server: {
-    handlers: {
-      POST: async ({ request }) => {
-        const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-        if (!token) return new Response("Não autenticado", { status: 401 });
-        const sb = supabaseFor(token);
-        const { data: userData, error: userErr } = await sb.auth.getUser(token);
-        if (userErr || !userData.user) return new Response("Não autenticado", { status: 401 });
-
-        const body = (await request.json().catch(() => null)) as { questionId?: string } | null;
-        const q = body?.questionId ? questionById(body.questionId) : undefined;
-        if (!q) return new Response("Questão não encontrada", { status: 400 });
-
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: cached } = await supabaseAdmin
-          .from("question_explanations")
-          .select("content")
-          .eq("question_id", q.id)
-          .maybeSingle();
-        if (cached?.content) {
-          return new Response(cached.content, { headers: { "content-type": "text/plain; charset=utf-8", "x-cached": "1" } });
-        }
-
-        const apiKey = process.env["LOVABLE_API_KEY"];
-        if (!apiKey) return new Response("IA não configurada", { status: 500 });
-
-        const provider = createOpenAI({
-          baseURL: "https://ai.gateway.lovable.dev/v1",
-          apiKey,
-          headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-        });
-
-        const prompt = `Fonte: ${EXAM_SOURCE.label}. Questão ${q.number}.
-Matéria do edital: ${subjectName(q.subject)} — assunto: ${q.topic}.
-
-Enunciado:
-${q.statement}
-
-Alternativas:
-${Object.entries(q.options).map(([k, v]) => `${k}) ${v}`).join("\n")}
-
+export const Route = createFileRoute("/api/explain")({ server: { handlers: { POST: async ({ request }) => {
+  const { studyApiUser, apiQuestion } = await import("@/lib/study-api.server");
+  const auth = await studyApiUser(request);
+  if (!auth) return new Response("Não autenticado", { status: 401 });
+  const parsed = z.object({ questionId: z.string().max(160), exam: scopeSchema.default("pmerj") }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return new Response("Questão inválida", { status: 400 });
+  const item = await apiQuestion(auth, parsed.data.exam, parsed.data.questionId);
+  if (!item) return new Response("Questão não encontrada", { status: 400 });
+  if (item.generated) return new Response(item.explanation ?? "", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  const q = item.q;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: cached } = await supabaseAdmin.from("question_explanations").select("content").eq("question_id", q.id).maybeSingle();
+  if (cached?.content) return new Response(cached.content, { headers: { "content-type": "text/plain; charset=utf-8", "x-cached": "1", "cache-control": "no-store" } });
+  const prompt = `Fonte: ${EXAM_SOURCE.label}. Questão ${q.number}. Matéria: ${subjectName(q.subject)} — ${q.topic}.
+Enunciado: ${q.statement}
+Alternativas: ${Object.entries(q.options).map(([k,v]) => `${k}) ${v}`).join("\n")}
 Gabarito oficial: ${q.answer}`;
-
-        const result = streamText({
-          model: provider.responses(MODEL),
-          system: SYSTEM,
-          prompt,
-          abortSignal: request.signal,
-          providerOptions: {
-            openai: {
-              store: false,
-              forceReasoning: true,
-              reasoningEffort: "low",
-              reasoningSummary: "auto",
-              include: ["reasoning.encrypted_content"],
-            },
-          },
-          onFinish: async ({ text }) => {
-            if (!text || text.length < 200) return;
-            await supabaseAdmin
-              .from("question_explanations")
-              .upsert({ question_id: q.id, content: text, model: MODEL });
-          },
-        });
-        return result.toTextStreamResponse();
-      },
-    },
-  },
-});
+  const { aiTextResponse } = await import("@/lib/ai-text.server");
+  return aiTextResponse(SYSTEM, prompt, request.signal, async (text) => {
+    if (text.length < 200) return;
+    const result = await supabaseAdmin.from("question_explanations").upsert({ question_id: q.id, content: text, model: MODEL });
+    if (result.error) throw new Error("Não foi possível guardar a explicação");
+  });
+} } } });
