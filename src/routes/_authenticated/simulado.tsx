@@ -81,9 +81,7 @@ function Page() {
         const failure = results.find((r) => r.status === "rejected");
         if (failure?.status === "rejected") throw failure.reason;
       }
-      const { subjects: SUBJECTS } = useExam();
-  const generated = qs.some((q) => q.id.startsWith("gen-"));
-  const score = qs.filter((q) => answers[q.id] === q.answer).length;
+      const score = qs.filter((q) => answers[q.id] === q.answer).length;
       const { error } = await supabase.from("simulados").insert({ exam: exam.scope, source, question_ids: qs.map((q) => q.id), answers, score, total: qs.length, duration_s: qs.length * SIMULADO_MIN_PER_QUESTION * 60, used_s: usedS });
       if (error) throw error;
       invalidate();
