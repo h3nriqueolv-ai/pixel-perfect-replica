@@ -34,7 +34,7 @@ function Page() {
     for (const question of exam.questions) index.set(question.id, question);
     for (const question of generatedQuery.data ?? []) index.set(question.id, question);
     return (id: string) => index.get(id);
-  }, [exam.questions, generatedQuery.data]);
+  }, [exam, generatedQuery.data]);
   const [tab, setTab] = useState<"due" | "errors" | "favs">("due");
   const [open, setOpen] = useState<string | null>(null);
   const reviews = useReviews();
