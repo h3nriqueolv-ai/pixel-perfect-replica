@@ -622,15 +622,15 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Uma atividade começou às 8h35 e terminou às 11h20. Qual foi sua duração?", "2h45min", ["2h35min", "3h15min", "2h55min"], "De 8h35 a 10h35 decorrem 2 horas; de 10h35 a 11h20 decorrem 45 minutos. Total: 2h45min.");
     add("Quantos segundos existem em 2h15min?", "8.100 segundos", ["7.500 segundos", "8.000 segundos", "9.000 segundos"], "2h15min=135 minutos. 135×60=8.100 segundos.");
     add("Um cronômetro registra 1h48min. Esse intervalo corresponde a quantos minutos?", "108 minutos", ["148 minutos", "98 minutos", "118 minutos"], "Uma hora equivale a 60 minutos. Portanto, 60+48=108 minutos.");
-  } else if (math && /medidas de comprimento/.test(t)) {
+  } else if (math && /comprimento/.test(t)) {
     add("Converta 3,75 km em metros.", "3.750 m", ["375 m", "37.500 m", "3.075 m"], "1 km=1.000 m. Logo, 3,75×1.000=3.750 m.");
     add("Uma fita de 2,4 m é cortada em pedaços de 30 cm. Quantos pedaços completos são obtidos?", "8", ["6", "7", "9"], "2,4 m=240 cm. 240÷30=8 pedaços.");
     add("Quantos centímetros correspondem a 0,08 km?", "8.000 cm", ["800 cm", "80.000 cm", "800.000 cm"], "0,08 km=80 m. Como 1 m=100 cm, são 8.000 cm.");
-  } else if (math && /medidas de superfície/.test(t)) {
+  } else if (math && /superfície/.test(t)) {
     add("Converta 2,5 m² em cm².", "25.000 cm²", ["250 cm²", "2.500 cm²", "250.000 cm²"], "1 m²=(100 cm)²=10.000 cm². Então 2,5×10.000=25.000 cm².");
     add("Um piso retangular mede 4 m por 350 cm. Qual é a área em m²?", "14 m²", ["140 m²", "1,4 m²", "12 m²"], "350 cm=3,5 m. A área é 4×3,5=14 m². As unidades devem ser compatibilizadas antes da multiplicação.");
     add("Ao converter 1 m² para dm², o fator de conversão é:", "100", ["10", "1.000", "1.000.000"], "Como 1 m=10 dm, ao converter área o fator é elevado ao quadrado: 10²=100 dm².");
-  } else if (math && /medidas de capacidade/.test(t)) {
+  } else if (math && /capacidade/.test(t)) {
     add("Uma garrafa contém 1,75 L. Quantos mililitros isso representa?", "1.750 mL", ["175 mL", "17.500 mL", "750 mL"], "1 L=1.000 mL. Portanto, 1,75×1.000=1.750 mL.");
     add("Um recipiente de 2,4 L recebe doses de 150 mL. Quantas doses completas cabem?", "16", ["14", "15", "18"], "2,4 L=2.400 mL. 2.400÷150=16 doses.");
     add("Qual volume é maior?", "0,85 L", ["750 mL", "0,8 L", "800 mL"], "0,85 L=850 mL, maior que 750 mL e 800 mL. Converta para a mesma unidade antes de comparar.");
@@ -730,6 +730,10 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Em “A cidade acordou inquieta”, atribui-se ação própria de ser animado à cidade. A figura é:", "Personificação (prosopopeia).", ["Hipérbole.", "Eufemismo.", "Metonímia."], "A cidade é apresentada como se pudesse acordar. Atribuir comportamento humano a elemento não humano caracteriza personificação.");
     add("Em “Li Clarice Lispector durante as férias”, entendendo-se que foram lidas obras da autora, ocorre:", "Metonímia.", ["Antítese.", "Onomatopeia.", "Hipérbole."], "O nome da autora substitui suas obras por relação de autoria. Essa substituição por proximidade é metonímia.");
     add("“Esperei um século por sua resposta” exemplifica:", "Hipérbole, pelo exagero intencional.", ["Eufemismo, por suavização.", "Ironia, necessariamente.", "Comparação explícita."], "A duração é exagerada para enfatizar a demora. Não se trata de informação temporal literal.");
+  } else if (portuguese && /sinônimo|antônimo/.test(t)) {
+    add("No contexto “O parecer foi conciso”, a substituição de “conciso” que preserva melhor o sentido é:", "Sucinto.", ["Confuso.", "Prolixo.", "Incompleto."], "Conciso significa breve, expresso com poucas palavras. Sucinto preserva a ideia; prolixo é praticamente o oposto.");
+    add("Qual par apresenta relação de antonímia contextual?", "Provisório / definitivo.", ["Rápido / veloz.", "Iniciar / começar.", "Residência / moradia."], "Provisório e definitivo expressam oposição. Os demais pares apresentam sentidos próximos, não oposição.");
+    add("Por que dois sinônimos de dicionário podem não ser intercambiáveis em uma frase?", "Porque podem diferir em regência, intensidade, registro ou combinação habitual.", ["Porque sinônimos nunca compartilham sentido.", "Porque a classe gramatical é sempre diferente.", "Porque a substituição não altera nenhum aspecto do texto."], "Sinonímia é contextual. Uma troca pode preservar o núcleo semântico e ainda alterar nuance, regência, formalidade ou colocação.");
   } else if (portuguese && /sentido próprio|figurado|semântica|ambiguidade|polissemia/.test(t)) {
     add("Em “O argumento do candidato não se sustenta”, a expressão destacada significa que o argumento:", "Não é consistente ou não se mantém diante da análise.", ["Não está fisicamente apoiado.", "Foi escrito em papel inadequado.", "Foi aceito sem questionamento."], "“Sustentar” está em sentido figurado: defender ou manter uma ideia com fundamentos. O contexto elimina a leitura física.");
     add("A frase “Vi o guarda com o binóculo” é ambígua porque:", "Não esclarece se o guarda ou o observador estava com o binóculo.", ["Apresenta erro obrigatório de concordância.", "Não possui verbo.", "Usa uma palavra sem significado."], "O adjunto “com o binóculo” pode se ligar ao verbo ver ou ao nome guarda. A estrutura permite duas leituras.");
@@ -802,6 +806,34 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Choose the correct preposition: “The meeting starts ___ 8 a.m.”", "at", ["in", "on", "for"], "At is used for a specific clock time. In is common for months/years and on for days/dates.");
     add("Complete: “The report is ___ the table.”", "on", ["at", "in", "by"], "On indicates contact with a surface. In indicates enclosure; at often marks a point or location.");
     add("Which phrase is correct?", "interested in music", ["interested on music", "interested at music", "interested for music"], "The adjective interested is conventionally followed by in. Learn prepositions together with the words that govern them.");
+  } else if (english && /past continuous/.test(t)) {
+    add("Complete: “At 9 p.m. yesterday, I ___ a book.”", "was reading", ["read", "am reading", "have read"], "Past Continuous usa was/were + verbo em -ing para uma ação em andamento em um momento passado específico.");
+    add("Choose the sentence that correctly combines an ongoing action and an interrupting event.", "She was cooking when the phone rang.", ["She cooked when the phone was ringing always.", "She is cooking when the phone rang.", "She were cooking when the phone rang."], "A ação em progresso usa Past Continuous (was cooking); o evento pontual que a interrompe usa Past Simple (rang).");
+    add("In “While they were walking, it started to rain”, the verb phrase “were walking” expresses:", "An action in progress in the past.", ["A completed action before another past action.", "A habitual action in the present.", "A future plan."], "Were walking is Past Continuous and presents an action underway when another event occurred.");
+  } else if (english && /future|going to|will|shall/.test(t)) {
+    add("The phone is ringing. You decide at that moment to answer it. Choose the most natural sentence.", "I'll answer it.", ["I'm going to answered it.", "I answering it yesterday.", "I will to answer it."], "Will is commonly used for a spontaneous decision made at the moment of speaking. It is followed by the base verb.");
+    add("Look at those dark clouds! It ___ rain.", "is going to", ["will to", "is", "going"], "Be going to is commonly used for a prediction based on present evidence, such as visible dark clouds.");
+    add("Choose the grammatically correct future form.", "They will arrive tomorrow.", ["They will arrives tomorrow.", "They are will arrive tomorrow.", "They will to arrive tomorrow."], "After will, use the base form of the verb without -s or to.");
+  } else if (english && /gerund|infinitive/.test(t)) {
+    add("Choose the correct completion: “She enjoys ___ novels.”", "reading", ["to read", "read", "reads"], "Enjoy is normally followed by a gerund (-ing): enjoys reading.");
+    add("What is the difference between “stop smoking” and “stop to smoke”?", "The first means quit smoking; the second means interrupt another activity in order to smoke.", ["They always have exactly the same meaning.", "The first expresses future and the second past.", "The first is passive and the second imperative."], "Some verbs change meaning according to the complement. Stop + gerund means cease the activity; stop + infinitive means pause another action for a purpose.");
+    add("Which sentence is correct after the modal verb “must”?", "You must leave now.", ["You must to leave now.", "You must leaving now.", "You must leaves now."], "Modal verbs are normally followed by the bare infinitive, without to and without third-person -s.");
+  } else if (english && /phrasal/.test(t)) {
+    add("Choose the correct sentence using the separable phrasal verb “turn off”.", "Please turn it off.", ["Please turn off it.", "Please off turn it.", "Please turning it off."], "With a separable phrasal verb and an object pronoun, the pronoun normally goes between the verb and particle: turn it off.");
+    add("In “She looks after her younger brother”, “look after” means:", "Take care of.", ["Search for briefly.", "Look at.", "Wait for."], "Look after is a phrasal verb meaning take care of. Its meaning cannot be obtained by translating each word separately.");
+    add("Which sentence uses “give up” correctly to mean quit?", "He gave up smoking last year.", ["He gave smoking up to last year.", "He gave up to smoke last year.", "He give up smoking last year."], "Give up + gerund means stop doing an activity. In the Past Simple, give becomes gave.");
+  } else if (english && /tag question/.test(t)) {
+    add("Complete: “You have finished the task, ___?”", "haven't you", ["don't you", "have you", "aren't you"], "Afirmative clause with have as auxiliary takes a negative tag with the same auxiliary and subject pronoun.");
+    add("Complete: “She doesn't drive, ___?”", "does she", ["doesn't she", "is she", "did she"], "A negative statement normally takes a positive tag. The auxiliary does is repeated and the subject is replaced by she.");
+    add("Choose the correct tag: “Let's start, ___?”", "shall we", ["do we", "will you", "aren't we"], "The conventional tag after Let's is shall we.");
+  } else if (english && /substantivo|noun/.test(t)) {
+    add("Choose the correct plural form of “child”.", "children", ["childs", "childes", "childrens"], "Child has an irregular plural: children. It does not take the regular -s ending.");
+    add("Which noun is normally uncountable when referring to the substance?", "information", ["chair", "apple", "ticket"], "Information is normally uncountable in English. Use some information or a piece of information, not “an information”.");
+    add("Complete: “There isn't ___ milk left.”", "much", ["many", "few", "several"], "Milk is uncountable in this meaning. Much is used with uncountable nouns, especially in negatives and questions.");
+  } else if (english && /adjetivo|advérbio|adjective|adverb/.test(t)) {
+    add("Choose the correct form: “She is a ___ driver.”", "careful", ["carefully", "care", "carefulness"], "The adjective careful describes the noun driver. Carefully is an adverb and would modify a verb.");
+    add("Choose the correct sentence.", "He speaks English fluently.", ["He speaks English fluent.", "He fluent speaks English.", "He is speak English fluently."], "Fluently is an adverb modifying speaks. Fluent is an adjective.");
+    add("What is the comparative form of “good”?", "better", ["gooder", "more good", "best"], "Good has an irregular comparative: better. Best is the superlative.");
   } else if (english) {
     add("In “Mary likes John. She likes him”, the words “she” and “him” are:", "Subject pronoun and object pronoun.", ["Object pronoun and subject pronoun.", "Possessive adjective and reflexive pronoun.", "Articles."], "She functions as the subject of likes. Him is the object receiving the action.");
     add("Choose the correct sentence.", "She drives carefully.", ["She drives careful.", "She careful drives.", "She is drive carefully."], "Carefully is an adverb modifying the verb drives. Careful is an adjective and normally modifies a noun.");
