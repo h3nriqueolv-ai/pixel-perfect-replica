@@ -86,6 +86,11 @@ function mathUnit(title: string) {
 
 function portugueseUnit(title: string) {
   const t = lower(title);
+  if (/leitura|interpretação|compreensão|texto|gênero textual|tipologia textual/.test(t)) return {
+    explanation: "Leitura e interpretação exigem construir sentido a partir do texto, considerando tema, tese, finalidade, gênero, interlocutores, organização, escolhas lexicais e relações entre partes. Diferencie informação explícita, inferência autorizada e opinião do leitor. Uma inferência válida precisa de pistas textuais; não pode contradizer o texto nem depender apenas de conhecimento externo.",
+    example: "Ao ler um texto argumentativo, identifique a tese, os argumentos que a sustentam, os conectivos que mostram relações lógicas e a conclusão. Se uma alternativa amplia uma afirmação particular para uma regra universal, confira se o texto realmente autoriza essa generalização.",
+    method: "Leia primeiro o comando da questão e depois localize o trecho que sustenta a resposta. Parafraseie a ideia sem alterar seu alcance, observe pronomes e conectivos e elimine alternativas que acrescentem, invertam ou exagerem informações."
+  };
   if (/ortograf|emprego das letras|acentua/.test(t)) return {
     explanation: "Ortografia é a convenção oficial de escrita. Estude relações entre fonema e grafema, emprego de letras, acentuação e casos que dependem da formação da palavra. A escrita correta nem sempre pode ser deduzida apenas pelo som.",
     example: "“Viagem” é substantivo e se escreve com g; “viajem” é forma verbal de viajar. “Mas” indica oposição; “mais” indica quantidade. O contexto gramatical decide a grafia.",
