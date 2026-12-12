@@ -1,40 +1,116 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Shield, BookOpen, ArrowRight } from "lucide-react";
+import { Shield, BookOpen, ArrowRight, Crosshair, GraduationCap, Sparkles, LockKeyhole, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { rememberedExam, rememberExam, type ExamSearch } from "@/lib/exams";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Escolha seus estudos — Prontidão ESA e PMERJ" },
-    { name: "description", content: "Escolha ESA ou PMERJ e continue seus estudos com progresso independente para cada concurso." },
-    { property: "og:title", content: "Escolha seus estudos — Prontidão ESA e PMERJ" },
-    { property: "og:description", content: "Preparação para ESA e PMERJ com edital oficial, questões, professor IA e metas individuais." },
+    { title: "Escolha sua missão — Prontidão ESA e PMERJ" },
+    { name: "description", content: "Escolha sua preparação para ESA ou PMERJ." },
+    { property: "og:title", content: "Escolha sua missão — Prontidão" },
+    { property: "og:description", content: "Dois caminhos. Um objetivo: sua aprovação." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Index,
 });
+
 function Index() {
   const navigate = useNavigate();
   const [signedIn, setSignedIn] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const [last, setLast] = useState<ExamSearch | null>(null);
-  useEffect(() => { setLast(rememberedExam()); void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session)); }, []);
+  const [entering, setEntering] = useState<"esa" | "pmerj" | null>(null);
+
+  useEffect(() => {
+    setLast(rememberedExam());
+    let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      setSignedIn(!!data.session);
+      setAuthReady(true);
+    });
+    return () => { alive = false; };
+  }, []);
+
   function choose(search: ExamSearch) {
+    if (entering) return;
     rememberExam(search);
-    if (signedIn) void navigate({ to: "/painel", search });
-    else void navigate({ to: "/auth" });
+    setLast(search);
+    if (!signedIn) {
+      void navigate({ to: "/auth" });
+      return;
+    }
+    setEntering(search.concurso);
+    window.setTimeout(() => {
+      void navigate({ to: "/painel", search });
+    }, 1050);
   }
-  return <div className="min-h-screen">
-    <header className="border-b bg-sidebar text-sidebar-foreground"><div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4"><span className="font-display text-lg font-extrabold">PRONTIDÃO <span className="text-sidebar-primary">ESA · PMERJ</span></span><Button asChild variant="secondary" size="sm"><Link to="/auth">{signedIn ? "Minha conta" : "Entrar"}</Link></Button></div></header>
-    <main className="mx-auto max-w-5xl px-6 py-12 md:py-20">
-      <p className="eyebrow text-muted-foreground">Seu ambiente de estudos</p>
-      <h1 className="mt-3 text-3xl font-extrabold md:text-4xl">O que vamos estudar hoje?</h1>
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
-        <section className="rounded-md border bg-card p-6"><BookOpen className="h-10 w-10 text-primary" aria-hidden="true" /><h2 className="mt-5 text-3xl font-extrabold">ESA</h2><p className="mt-2 font-medium">Escola de Sargentos das Armas</p><p className="mt-3 text-sm text-muted-foreground">Área Geral · Combatente/Logística<br />Edital de admissão para matrícula em 2027</p><Button className="mt-6 w-full justify-between" onClick={() => choose({ concurso: "esa", area: last?.concurso === "esa" ? last.area : "geral" })}>Estudar ESA<ArrowRight className="h-4 w-4" /></Button></section>
-        <section className="rounded-md border bg-card p-6"><Shield className="h-10 w-10 text-primary" aria-hidden="true" /><h2 className="mt-5 text-3xl font-extrabold">PMERJ</h2><p className="mt-2 font-medium">Polícia Militar do Estado do Rio de Janeiro</p><p className="mt-3 text-sm text-muted-foreground">Soldado · CFSd/SEPM-2023<br />Questões oficiais FGV 2024</p><Button className="mt-6 w-full justify-between" onClick={() => choose({ concurso: "pmerj", area: "geral" })}>Estudar PMERJ<ArrowRight className="h-4 w-4" /></Button></section>
-      </div>
-      {last && <Button variant="link" className="mt-6 px-0" onClick={() => choose(last)}>Continuar em {last.concurso.toUpperCase()}<ArrowRight className="ml-2 h-4 w-4" /></Button>}
+
+  return (
+    <main className={`mission-shell relative flex min-h-screen flex-col overflow-hidden px-5 py-6 sm:px-8 lg:px-12 ${entering ? "mission-launching" : ""} ${entering === "esa" ? "mission-launch-esa" : ""} ${entering === "pmerj" ? "mission-launch-pmerj" : ""}`}>
+      <div className="mission-stars pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="mission-ambient mission-ambient-a pointer-events-none absolute" aria-hidden="true" />
+      <div className="mission-ambient mission-ambient-b pointer-events-none absolute" aria-hidden="true" />
+      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between">
+        <Link to="/" className="mission-wordmark flex items-center gap-3">
+          <span className="mission-brand-icon flex h-10 w-10 items-center justify-center rounded-xl"><Shield size={21} /></span>
+          <span><span className="block font-display text-sm font-extrabold tracking-[.2em] text-white">PRONTIDÃO</span><span className="mt-0.5 block text-[9px] font-semibold tracking-[.22em] text-white/35">CENTRO DE OPERAÇÕES</span></span>
+        </Link>
+        <div className="flex items-center gap-3">
+          <span className="hidden items-center gap-2 text-[10px] font-semibold tracking-[.13em] text-white/35 sm:flex"><span className="mission-live-dot" /> SISTEMA ONLINE</span>
+          <Button asChild variant="outline" size="sm" className="mission-account"><Link to="/auth">{signedIn ? "Conta" : "Entrar"}</Link></Button>
+        </div>
+      </header>
+
+      <section className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center py-12 lg:py-16">
+        <div className="mission-intro mx-auto mb-10 max-w-3xl text-center">
+          <div className="mission-overline mx-auto mb-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[9px] font-bold tracking-[.22em]"><Sparkles size={12} /> SELEÇÃO DE OBJETIVO <span className="mission-overline-line" /></div>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-[-.055em] text-white sm:text-5xl lg:text-6xl">Escolha sua <span className="mission-title-accent">missão.</span></h1>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/45 sm:text-base">Dois caminhos, uma mesma mentalidade. Selecione sua preparação para acessar seu ambiente de estudos.</p>
+        </div>
+
+        <div className="mx-auto grid w-full max-w-5xl gap-5 md:grid-cols-2 md:gap-6">
+          <article className={`mission-card mission-card-esa relative overflow-hidden rounded-2xl ${last?.concurso === "esa" ? "mission-card-remembered" : ""} ${entering === "esa" ? "mission-card-selected" : ""}`}>
+            <div className="mission-card-scan pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div className="mission-card-content relative z-10 flex h-full min-h-[390px] flex-col p-6 sm:p-8">
+              <div className="flex items-start justify-between">
+                <div className="mission-emblem flex h-14 w-14 items-center justify-center rounded-2xl"><GraduationCap size={27} strokeWidth={1.6} /></div>
+                <span className="mission-card-code text-[9px] font-bold tracking-[.2em]">01 / FORMAÇÃO</span>
+              </div>
+              <div className="mt-9"><div className="mission-card-kicker text-[10px] font-bold tracking-[.22em]">EXÉRCITO BRASILEIRO</div><h2 className="mt-2 font-display text-5xl font-extrabold tracking-[-.05em] text-white">ESA<span className="mission-title-dot">.</span></h2><p className="mt-3 max-w-sm text-sm leading-6 text-white/50">Escola de Sargentos das Armas. Prepare-se para conquistar sua vaga e construir sua carreira militar.</p></div>
+              <div className="mission-card-meta mt-7 flex flex-wrap gap-2"><span>EDITAL 2027</span><span>ÁREA GERAL</span><span>DISCIPLINAS</span></div>
+              <div className="mt-auto pt-8"><Button className="mission-select mission-select-esa group h-12 w-full justify-between rounded-lg px-5 text-xs font-bold tracking-[.08em]" disabled={!authReady || !!entering} onClick={() => choose({ concurso: "esa", area: "geral" })}><span className="flex items-center gap-2">{entering === "esa" ? "PREPARANDO ACESSO..." : "SELECIONAR ESA"}</span><ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" /></Button></div>
+            </div>
+            <div className="mission-card-watermark mission-watermark-esa" aria-hidden="true">E</div>
+          </article>
+
+          <article className={`mission-card mission-card-pmerj relative overflow-hidden rounded-2xl ${last?.concurso === "pmerj" ? "mission-card-remembered" : ""} ${entering === "pmerj" ? "mission-card-selected" : ""}`}>
+            <div className="mission-card-scan pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div className="mission-card-content relative z-10 flex h-full min-h-[390px] flex-col p-6 sm:p-8">
+              <div className="flex items-start justify-between">
+                <div className="mission-emblem flex h-14 w-14 items-center justify-center rounded-2xl"><Shield size={27} strokeWidth={1.6} /></div>
+                <span className="mission-card-code text-[9px] font-bold tracking-[.2em]">02 / SEGURANÇA</span>
+              </div>
+              <div className="mt-9"><div className="mission-card-kicker text-[10px] font-bold tracking-[.22em]">POLÍCIA MILITAR DO RJ</div><h2 className="mt-2 font-display text-5xl font-extrabold tracking-[-.05em] text-white">PMERJ<span className="mission-title-dot">.</span></h2><p className="mt-3 max-w-sm text-sm leading-6 text-white/50">Polícia Militar do Estado do Rio de Janeiro. Treine com foco, estratégia e constância para o concurso.</p></div>
+              <div className="mission-card-meta mt-7 flex flex-wrap gap-2"><span>SOLDADO</span><span>EDITAL E QUESTÕES</span><span>SIMULADOS</span></div>
+              <div className="mt-auto pt-8"><Button className="mission-select mission-select-pmerj group h-12 w-full justify-between rounded-lg px-5 text-xs font-bold tracking-[.08em]" disabled={!authReady || !!entering} onClick={() => choose({ concurso: "pmerj", area: "geral" })}><span>{entering === "pmerj" ? "PREPARANDO ACESSO..." : "SELECIONAR PMERJ"}</span><ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" /></Button></div>
+            </div>
+            <div className="mission-card-watermark mission-watermark-pmerj" aria-hidden="true">★</div>
+          </article>
+        </div>
+
+        <div className="mission-footnote mx-auto mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[9px] font-semibold tracking-[.14em] text-white/30">
+          <span className="flex items-center gap-2"><LockKeyhole size={11} /> {signedIn ? "ACESSO AUTENTICADO" : "ENTRE OU CRIE SUA CONTA AO SELECIONAR"}</span>
+          <span className="hidden h-1 w-1 rounded-full bg-white/20 sm:block" />
+          <span className="flex items-center gap-2"><Check size={11} /> PROGRESSO INDIVIDUAL POR CONCURSO</span>
+        </div>
+      </section>
+
+      {entering && <div className="mission-transition-overlay pointer-events-none fixed inset-0 z-50 flex items-center justify-center" aria-live="polite"><div className="mission-transition-mark"><div className="mission-transition-ring" /><div className="mission-transition-ring mission-transition-ring-two" /><div className="relative z-10 flex flex-col items-center"><Crosshair size={34} /><span className="mt-4 text-[10px] font-bold tracking-[.25em]">{entering === "esa" ? "EXÉRCITO BRASILEIRO" : "POLÍCIA MILITAR"}</span><strong className="mt-2 font-display text-3xl font-extrabold tracking-wider">{entering.toUpperCase()}</strong><span className="mt-3 text-[9px] tracking-[.2em] text-white/55">CARREGANDO SEU AMBIENTE</span></div></div></div>}
+
+      <footer className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between border-t border-white/[.07] pt-5 text-[9px] font-medium tracking-[.12em] text-white/25"><span>PRONTIDÃO © {new Date().getFullYear()}</span><span>FOCO NO OBJETIVO. CONSTÂNCIA NA MISSÃO.</span></footer>
     </main>
-  </div>;
+  );
 }
