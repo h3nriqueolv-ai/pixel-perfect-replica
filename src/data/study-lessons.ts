@@ -1181,7 +1181,7 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
 
   return items.slice(0, 3).map((q, index) => makeMcq(
     unit.code + "-q" + (index + 1),
-    q.prompt,
+    q.prompt + "\n\n**Foco do subassunto:** " + title,
     q.correct,
     q.wrong,
     q.why + "\n\n**Revisão do conceito:** " + guide.explanation + "\n\n**Exemplo relacionado:** " + guide.example + "\n\n**Estratégia:** " + guide.method,
