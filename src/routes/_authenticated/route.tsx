@@ -1,5 +1,5 @@
 import { parseExamSearch, examScope, rememberExam, AREA_NAMES } from "@/lib/exams";
-import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ const NAV = [
 
 function Layout() {
   const search = Route.useSearch();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const qc = useQueryClient();
   const navigate = useNavigate();
   async function signOut() {
@@ -102,7 +103,7 @@ function Layout() {
         </div>
       </header>
       <main className="study-main page-transition mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
-        <div key={search.concurso + search.area} className="study-page-content"><Outlet /></div>
+        <div key={pathname + search.concurso + search.area} className="study-page-content"><Outlet /></div>
       </main>
       <FloatingTutor key={search.concurso + search.area} />
     </div>
