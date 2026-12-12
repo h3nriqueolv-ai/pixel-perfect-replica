@@ -40,7 +40,27 @@ export function FloatingTutor() {
     setBusy(false);
     setMsgs(threadKey ? threads.get(threadKey) ?? [] : []);
     setErr(null);
-  }, [threadKey]);
+    if (!threadKey || !qid) return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session?.access_token) return;
+        const params = new URLSearchParams({ questionId: qid, exam: exam.scope });
+        const response = await fetch(`/api/tutor?${params.toString()}`, {
+          signal: controller.signal,
+          headers: { authorization: `Bearer ${data.session.access_token}` },
+        });
+        if (!response.ok) return;
+        const saved = await response.json() as Msg[];
+        if (!controller.signal.aborted && Array.isArray(saved)) {
+          threads.set(threadKey, saved);
+          setMsgs(saved);
+        }
+      } catch { /* A conversa em memória continua disponível se a rede falhar. */ }
+    })();
+    return () => controller.abort();
+  }, [threadKey, qid, exam.scope]);
   useEffect(() => {
     if (open) end.current?.scrollIntoView({ block: "end" });
   }, [msgs, open]);
@@ -70,7 +90,7 @@ export function FloatingTutor() {
         method: "POST",
         signal: ctrl.signal,
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
-        body: JSON.stringify({ questionId: qid, exam: exam.scope, messages: history.filter((m) => m.content.length <= 8000).slice(-16) }),
+        body: JSON.stringify({ questionId: qid, exam: exam.scope, message }),
       });
       if (!res.ok || !res.body) throw new Error((await res.text()) || "Falha");
       const acc = await consumeTextStream(res.body, (content) => {
