@@ -163,7 +163,7 @@ function Result({ qs, answers, usedS, onAgain }: { qs: Question[]; answers: Reco
   const { subjects: SUBJECTS } = useExam();
   const generated = qs.some((q) => q.id.startsWith("gen-"));
   const score = qs.filter((q) => answers[q.id] === q.answer).length;
-  const bySub = useMemo(() => SUBJECTS.map((s) => { const l = qs.filter((q) => q.subject === s.id); return { s, n: l.length, ok: l.filter((q) => answers[q.id] === q.answer).length }; }).filter((x) => x.n), [qs, answers]);
+  const bySub = useMemo(() => SUBJECTS.map((s) => { const l = qs.filter((q) => q.subject === s.id); return { s, n: l.length, ok: l.filter((q) => answers[q.id] === q.answer).length }; }).filter((x) => x.n), [SUBJECTS, qs, answers]);
   return (
     <div className="max-w-3xl">
       <h1 className="text-3xl font-extrabold">Resultado: {score}/{qs.length} ({Math.round((score / qs.length) * 100)}%)</h1>
