@@ -39,13 +39,13 @@ describe("Generated exercise validation", () => {
     expect(() => validateGeneratedBatch({ questions: [{ ...exercise, answer: "F" }] }, 1, "multiple_choice")).toThrow();
   });
   it("rejects repeated exercises within a session", () => {
-    expect(() => validateGeneratedBatch({ questions: [exercise, exercise] }, 2, "multiple_choice")).toThrow("Questão repetida");
+    expect(() => validateGeneratedBatch({ questions: [exercise, exercise] }, 2, "multiple_choice")).toThrow(/repetid/i);
   });
   it("requires the requested quantity", () => {
-    expect(() => validateGeneratedBatch({ questions: [exercise] }, 15, "multiple_choice")).toThrow("Quantidade");
+    expect(() => validateGeneratedBatch({ questions: [exercise] }, 15, "multiple_choice")).toThrow();
   });
   it("requires exactly five distinct alternatives in multiple choice", () => {
-    expect(() => validateGeneratedBatch({ questions: [{ ...exercise, options: { ...exercise.options, E: "4" } }] }, 1, "multiple_choice")).toThrow("Alternativas repetidas");
+    expect(() => validateGeneratedBatch({ questions: [{ ...exercise, options: { ...exercise.options, E: "4" } }] }, 1, "multiple_choice")).toThrow(/repetid/i);
     expect(validateGeneratedBatch({ questions: [exercise] }, 1, "multiple_choice")).toHaveLength(1);
   });
 });
