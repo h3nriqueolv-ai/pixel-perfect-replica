@@ -516,7 +516,7 @@ function genericUnit(subject: string, title: string) {
 function explainUnit(subject: Subject, title: string) {
   const name = lower(subject.name);
   return mathUnit(title) && /matemática/.test(name) ? mathUnit(title)!
-    : portugueseUnit(title) && /português/.test(name) ? portugueseUnit(title)!
+    : portugueseUnit(title) && /português|portuguesa/.test(name) ? portugueseUnit(title)!
     : englishUnit(title) && /inglês/.test(name) ? englishUnit(title)!
     : historyUnit(title) && /história/.test(name) ? historyUnit(title)!
     : geographyUnit(title) && /geografia/.test(name) ? geographyUnit(title)!
@@ -528,7 +528,7 @@ function explainUnit(subject: Subject, title: string) {
 function hardQuestions(subject: Subject, unit: { code: string; title: string }, guide: { explanation: string; example: string; method: string }) {
   const name = lower(subject.name);
   const isMath = /matemática/.test(name);
-  const isLanguage = /português|inglês/.test(name);
+  const isLanguage = /português|portuguesa|inglês/.test(name);
   const isLaw = /direito|legislação|humanos/.test(name);
   const isHealth = /enfermagem/.test(name);
   const basis = isMath
@@ -576,7 +576,7 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
   const t = lower(title);
   const subjectName = lower(subject.name);
   const math = /matemática/.test(subjectName);
-  const portuguese = /português/.test(subjectName);
+  const portuguese = /português|portuguesa/.test(subjectName);
   const english = /inglês/.test(subjectName);
   const history = /história/.test(subjectName);
   const geography = /geografia/.test(subjectName);
@@ -1180,7 +1180,7 @@ function buildInteractiveQuestions(subject: Subject, units: { code: string; titl
 function deepenUnit(subject: Subject, title: string, guide: { explanation: string; example: string; method: string }) {
   const name = lower(subject.name);
   if (/legislação aplicada à pmerj/.test(name) && /decreto-lei.*667/.test(lower(title))) return "**ALERTA DE ATUALIZAÇÃO LEGISLATIVA:** o edital menciona os arts. 8º a 12 e 22 a 25 do Decreto-Lei nº 667/1969, mas o texto consolidado oficial do Planalto registra como revogados pela Lei nº 14.751/2023 os arts. 8º a 12, 22, 23 e 25. O art. 24 foi reformulado pela Lei nº 13.954/2019 e remete a disciplina dos direitos, deveres, remuneração, prerrogativas e situações especiais às leis específicas dos entes federativos. **Não memorize a redação revogada como regra vigente.** Diferencie o que o edital publicou, o que a legislação atualmente dispõe e eventual orientação/retificação oficial do concurso.\n\n**Fontes oficiais:** [texto consolidado do Decreto-Lei nº 667/1969](https://planalto.gov.br/ccivil_03/decreto-lei/del0667.htm) · [Lei nº 14.751/2023](https://planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14751.htm).";
-  if (/português/.test(name)) return "**Análise linguística em contexto:** não classifique palavras ou estruturas isoladamente. Identifique a frase completa, a relação sintática, o sentido produzido e a intenção comunicativa. Uma mesma forma pode exercer funções diferentes conforme o contexto; uma alteração de pontuação, conectivo ou regência pode mudar a interpretação.\n\n**Como a banca constrói distratores:** usa uma regra verdadeira aplicada ao contexto errado, troca causa por consequência, transforma inferência em certeza, ou apresenta uma classificação correta para outra palavra da frase. Sempre localize a pista que sustenta sua resposta.\n\n**Treino de transferência:** reescreva a frase alterando apenas um elemento e explique o efeito na concordância, regência, posição pronominal, pontuação ou sentido.";
+  if (/português|portuguesa/.test(name)) return "**Análise linguística em contexto:** não classifique palavras ou estruturas isoladamente. Identifique a frase completa, a relação sintática, o sentido produzido e a intenção comunicativa. Uma mesma forma pode exercer funções diferentes conforme o contexto; uma alteração de pontuação, conectivo ou regência pode mudar a interpretação.\n\n**Como a banca constrói distratores:** usa uma regra verdadeira aplicada ao contexto errado, troca causa por consequência, transforma inferência em certeza, ou apresenta uma classificação correta para outra palavra da frase. Sempre localize a pista que sustenta sua resposta.\n\n**Treino de transferência:** reescreva a frase alterando apenas um elemento e explique o efeito na concordância, regência, posição pronominal, pontuação ou sentido.";
   if (/inglês/.test(name)) return "**Forma, função e contexto:** observe sujeito, tempo, auxiliar, forma verbal, posição dos pronomes e relação entre as palavras. A tradução literal nem sempre preserva a estrutura do inglês. Em tempos verbais, procure a relação temporal e o aspecto, não apenas uma palavra isolada como now ou yesterday.\n\n**Como a banca constrói distratores:** omite auxiliar, mantém flexão depois de do/does/did, confunde adjetivo e advérbio, ou escolhe preposição pela tradução do português.\n\n**Treino de transferência:** transforme uma frase afirmativa em negativa e interrogativa, altere o sujeito e explique quais elementos precisam mudar.";
   if (/história/.test(name)) return "**Leitura histórica aprofundada:** situe o tema no tempo e no espaço, identifique os grupos envolvidos e diferencie causas estruturais, conjunturais e imediatas. Depois examine os interesses em disputa, as ações, as consequências e as permanências. Não confunda simultaneidade com causalidade e não trate periodizações didáticas como fronteiras absolutas.\n\n**Crítica das fontes:** pergunte quem produziu o documento, em qual contexto, com qual finalidade e quais grupos aparecem ou foram silenciados. Compare evidências antes de aceitar uma interpretação.\n\n**Treino de transferência:** compare o processo com outro período e indique uma semelhança e duas diferenças sem apagar as particularidades de cada contexto.";
   if (/geografia/.test(name)) return "**Raciocínio espacial:** identifique a escala de análise, a localização, a distribuição e os fluxos envolvidos. Relacione fatores naturais, sociais, econômicos e políticos, observando como atuam em conjunto. Um fenômeno pode ter causas locais e conexões nacionais ou globais.\n\n**Leitura de dados:** em mapas, gráficos e tabelas, confira título, legenda, escala, unidade, período e fonte. Diferencie correlação espacial de causalidade e evite generalizar um resultado local para todo o território.\n\n**Treino de transferência:** explique como o mesmo fenômeno pode produzir efeitos diferentes em duas regiões com condições ambientais, infraestrutura ou relações sociais distintas.";
@@ -1194,7 +1194,7 @@ function renderUnits(subject: Subject, units: { code: string; title: string }[])
   return units.map((unit) => {
     const guide = explainUnit(subject, unit.title);
     const isMath = /matemática/i.test(subject.name);
-    const isLanguage = /português|inglês/i.test(subject.name);
+    const isLanguage = /português|portuguesa|inglês/i.test(subject.name);
     const isLaw = /direito|legislação|humanos/i.test(subject.name);
     const isHealth = /enfermagem/i.test(subject.name);
     const application = isMath
@@ -1219,7 +1219,10 @@ function renderUnits(subject: Subject, units: { code: string; title: string }[])
       + "\n\n**Conceito e explicação aprofundada:** " + guide.explanation + " Este conceito deve ser compreendido em três níveis: definição formal, condições de aplicação e limites que impedem generalizações indevidas. Em prova, a banca pode preservar quase toda a definição e alterar apenas uma condição; observe sujeito, contexto, unidade, exceção e finalidade."
       + "\n\n**Exemplo explicado:** " + guide.example + " Refaça o exemplo sem consultar, altere um dado e observe qual etapa precisa mudar. Se o resultado não mudar quando deveria, revise a propriedade utilizada."
       + "\n\n**Aplicação passo a passo:** " + guide.method + " " + application + " Ao finalizar, confira se cada etapa responde ao comando e se a conclusão é compatível com todas as informações apresentadas."
-      + "\n\n**Bateria automática de questões · nível muito difícil**\n\n" + hardQuestions(subject, unit, guide)
+      + "\n\n**Questões abertas de aprofundamento**\n\n" + hardQuestions(subject, unit, guide)
+      + (isLaw && deepenUnit(subject, unit.title, guide).includes("ALERTA DE ATUALIZAÇÃO LEGISLATIVA")
+        ? "\n\n" + deepenUnit(subject, unit.title, guide)
+        : "")
       + "\n\n**Critérios de correção:** " + expected
       + "\n\n**Pegadinha para evitar:** não confunda o nome do assunto com o domínio dele. Identifique a condição que define o conceito, confira os limites e explique por que uma situação parecida pode exigir outra resposta."
       + "\n\n**Verificação de domínio:** feche o material e explique o conceito em voz alta, crie um segundo exemplo e um contraexemplo e responda: qual condição faria a regra deixar de se aplicar?";
@@ -1232,7 +1235,7 @@ export function buildStudyLesson(subject: Subject, topic: Topic): StudyLesson {
   const isLaw = /direito|legislação|humanos/.test(lower(subject.name));
   const isHealth = /enfermagem/.test(lower(subject.name));
   const isMath = /matemática/.test(lower(subject.name));
-  const isLanguage = /português|inglês/.test(lower(subject.name));
+  const isLanguage = /português|portuguesa|inglês/.test(lower(subject.name));
   const studyMethod = isMath
     ? "Resolva em papel, mostrando cada transformação. Faça primeiro um exemplo guiado, depois um exercício sem consulta e, por fim, uma questão contextualizada. Confira sinal, unidade, domínio e plausibilidade."
     : isLanguage
