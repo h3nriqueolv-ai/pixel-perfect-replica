@@ -581,7 +581,7 @@
   width:min(54vw,430px);
   border-color:rgba(167,224,190,.16);
   border-style:dotted;
-  animation:launch-ring-counter 1.8s cubic-bezier(.16,1,.3,1) .08s both;
+  animation:launch-ring-counter 1.52s cubic-bezier(.16,1,.3,1) .08s both;
 }
 .auth-departure-core {
   z-index:2;
