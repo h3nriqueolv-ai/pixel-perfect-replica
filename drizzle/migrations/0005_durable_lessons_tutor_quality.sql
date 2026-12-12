@@ -40,3 +40,6 @@ ALTER TABLE public.generated_questions
 CREATE INDEX generated_questions_quality_idx
   ON public.generated_questions(user_id, exam, subject, quality_status, created_at DESC);
 GRANT UPDATE (quality_status, quality_notes, reviewed_at, reviewed_by) ON public.generated_questions TO authenticated;
+
+CREATE POLICY "own generated quality review" ON public.generated_questions FOR UPDATE TO authenticated
+  USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
