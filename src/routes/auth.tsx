@@ -47,7 +47,7 @@ function AuthPage() {
       } else {
         void go();
       }
-    }, 980);
+    }, 1420);
   }
 
   useEffect(() => {
@@ -127,14 +127,22 @@ function AuthPage() {
       </div>
       {leaving && (
         <div className="auth-departure" aria-live="polite" role="status">
+          <div className="auth-departure-grid" />
           <div className="auth-departure-flare" />
+          <div className="auth-departure-beam auth-departure-beam-a" />
+          <div className="auth-departure-beam auth-departure-beam-b" />
           <div className="auth-departure-ring auth-departure-ring-a" />
           <div className="auth-departure-ring auth-departure-ring-b" />
+          <div className="auth-departure-ring auth-departure-ring-c" />
+          <div className="auth-departure-particles" aria-hidden="true">
+            <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+          </div>
           <div className="auth-departure-core">
-            <div className="auth-departure-emblem"><ShieldCheck size={34} strokeWidth={1.5} /></div>
-            <span className="auth-departure-kicker">AUTENTICAÇÃO CONCLUÍDA</span>
-            <strong>PREPARE-SE.</strong>
-            <span className="auth-departure-caption">SUA MISSÃO COMEÇA AGORA</span>
+            <span className="auth-departure-index">PRONTIDÃO <i /> 01 / 03</span>
+            <div className="auth-departure-emblem"><ShieldCheck size={36} strokeWidth={1.45} /></div>
+            <span className="auth-departure-kicker">IDENTIDADE VALIDADA</span>
+            <strong>ACESSO LIBERADO<span>.</span></strong>
+            <span className="auth-departure-caption">DOIS CAMINHOS. UM OBJETIVO.</span>
             <div className="auth-departure-progress"><span /></div>
           </div>
           <div className="auth-departure-edge auth-departure-edge-top" />
