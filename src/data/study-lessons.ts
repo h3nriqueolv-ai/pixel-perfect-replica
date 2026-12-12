@@ -527,7 +527,36 @@ function explainUnit(subject: Subject, title: string) {
 function renderUnits(subject: Subject, units: { code: string; title: string }[]) {
   return units.map((unit) => {
     const guide = explainUnit(subject, unit.title);
-    return "### " + unit.code + " · " + unit.title + "\n\n" + guide.explanation + "\n\n**Exemplo explicado:** " + guide.example + "\n\n**Como resolver/estudar:** " + guide.method + "\n\n**Verificação de domínio:** explique o conceito sem olhar, crie um segundo exemplo e responda: qual condição faria a regra deixar de se aplicar?";
+    const isMath = /matemática/i.test(subject.name);
+    const isLanguage = /português|inglês/i.test(subject.name);
+    const isLaw = /direito|legislação|humanos/i.test(subject.name);
+    const isHealth = /enfermagem/i.test(subject.name);
+    const application = isMath
+      ? "Resolva novamente o exemplo sem consultar. Escreva a fórmula ou propriedade antes de substituir os valores, mostre cada transformação e confira se a unidade e a ordem de grandeza fazem sentido."
+      : isLanguage
+        ? "Reescreva o exemplo alterando uma palavra, tempo verbal ou estrutura. Explique exatamente o que mudou na gramática ou no sentido e por que a nova construção está correta ou incorreta."
+        : isLaw
+          ? "Transforme a regra em um caso concreto. Identifique sujeito, conduta, requisito, exceção e consequência. Não conclua apenas pela intuição: indique qual elemento normativo sustenta a resposta."
+          : isHealth
+            ? "Descreva a situação, os riscos, a avaliação necessária, os cuidados dentro da competência profissional, o registro e quando comunicar o enfermeiro ou acionar o protocolo. Não use este exercício como orientação para atendimento real."
+            : "Explique a situação em ordem cronológica ou lógica, identifique causas, conceitos envolvidos e consequências. Depois altere uma condição e diga como a análise muda.";
+    const expected = isMath
+      ? "A resposta deve apresentar a propriedade adequada, os cálculos intermediários, o resultado com unidade e uma conferência de plausibilidade."
+      : isLanguage
+        ? "A resposta deve identificar a estrutura ou o efeito de sentido, apontar a pista presente na frase e justificar a classificação pelo contexto."
+        : isLaw
+          ? "A resposta deve indicar a regra aplicável, seus requisitos, eventual exceção e a consequência jurídica, respeitando a redação vigente da norma."
+          : isHealth
+            ? "A resposta deve priorizar segurança, avaliação, limites de atuação, protocolo atualizado, comunicação e registro. Condutas clínicas dependem de supervisão e do contexto."
+            : "A resposta deve apresentar os conceitos corretos, relacioná-los com os dados do caso e justificar a conclusão sem saltar etapas.";
+    return "### " + unit.code + " · " + unit.title
+      + "\n\n**Conceito e explicação:** " + guide.explanation
+      + "\n\n**Exemplo explicado:** " + guide.example
+      + "\n\n**Aplicação passo a passo:** " + guide.method + " " + application
+      + "\n\n**Exercício de fixação:** usando o conceito de “" + unit.title + "”, explique como resolveria uma situação nova que apresente os mesmos elementos essenciais do exemplo, mas com dados ou contexto diferentes."
+      + "\n\n**Resposta-modelo / critérios de correção:** " + expected
+      + "\n\n**Pegadinha para evitar:** não confunda o nome do assunto com o domínio dele. Identifique a condição que define o conceito, confira os limites e explique por que uma situação parecida pode exigir outra resposta."
+      + "\n\n**Verificação de domínio:** feche o material e explique o conceito em voz alta, crie um segundo exemplo e um contraexemplo e responda: qual condição faria a regra deixar de se aplicar?";
   }).join("\n\n---\n\n");
 }
 
