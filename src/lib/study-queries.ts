@@ -79,3 +79,12 @@ export const chatOptions = (id: string, exam: ExamScope = "pmerj") => queryOptio
     return data as ChatMessage[];
   },
 });
+export const lessonStateOptions = (id: string, exam: ExamScope) => queryOptions({
+  queryKey: studyKey("lesson-state", id, exam),
+  queryFn: async ({ signal }) => {
+    const { data, error } = await supabase.from("lesson_study_state").select("state,updated_at").eq("user_id", id).eq("exam", exam).maybeSingle().abortSignal(signal);
+    if (error) throw error;
+    return data?.state ?? {};
+  },
+  staleTime: 15_000,
+});
