@@ -7,111 +7,559 @@ export type StudyLesson = {
   sections: { title: string; content: string }[];
 };
 
-function clean(value: string) {
-  return value.replace(/[;.]$/, "").trim();
+const clean = (s: string) => s.replace(/[;.]$/, "").trim();
+const lower = (s: string) => s.toLocaleLowerCase("pt-BR");
+const bullets = (items: string[]) => items.map((x) => "- " + x).join("\n");
+
+function unitsOf(topic: Topic) {
+  if (topic.subtopics.length) return topic.subtopics.map((x) => ({ code: x.code, title: clean(x.title) }));
+  // Alguns editais agrupam diversos conteúdos em um único tópico, especialmente Música e Saúde.
+  const parts = topic.title.split(/;(?=\\s|[A-ZÁÉÍÓÚ])/).map((x) => clean(x)).filter(Boolean);
+  return parts.length > 1 ? parts.map((title, i) => ({ code: String(i + 1), title })) : [{ code: topic.code, title: clean(topic.title) }];
 }
 
-function subjectGuide(subject: Subject, topic: Topic) {
-  const name = subject.name.toLocaleLowerCase("pt-BR");
-  const title = topic.title.toLocaleLowerCase("pt-BR");
+function mathUnit(title: string) {
+  const t = lower(title);
+  if (/conjunto|união|interseção|complementar|subconjunto/.test(t)) return {
+    explanation: "Conjunto é uma coleção bem definida de elementos. A pertinência é indicada por ∈; a inclusão entre conjuntos, por ⊂ ou ⊆. A união reúne os elementos que pertencem a pelo menos um dos conjuntos; a interseção reúne os que pertencem simultaneamente; a diferença conserva os que estão no primeiro e não no segundo; o complementar depende do conjunto universo.",
+    example: "Se A={1,2,3,4} e B={3,4,5}, então A∪B={1,2,3,4,5}, A∩B={3,4} e A−B={1,2}. Antes de operar, identifique o universo e não conte elemento repetido duas vezes.",
+    method: "Represente os conjuntos por diagramas de Venn, preencha primeiro a interseção e só depois as regiões exclusivas. Em problemas com três conjuntos, use inclusão-exclusão: |A∪B|=|A|+|B|−|A∩B|."
+  };
+  if (/número|inteiro|racional|irracional|real|decimal|fração|divisor|primo|mdc|mmc|fatoração/.test(t)) return {
+    explanation: "Os naturais são usados na contagem; os inteiros incluem negativos e zero; os racionais podem ser escritos como fração de inteiros com denominador não nulo e têm representação decimal finita ou periódica; os irracionais têm decimal infinito não periódico. Os reais reúnem racionais e irracionais. O módulo representa distância até zero e, por isso, nunca é negativo.",
+    example: "−3 é inteiro e racional, pois −3=−3/1. 0,25=1/4 é racional. √2 é irracional. Na reta, −5 fica à esquerda de −2. Para calcular (−3)×(−4), o resultado é +12: sinais iguais produzem positivo na multiplicação.",
+    method: "Na fatoração, decomponha em primos. Para o MDC, use os fatores comuns com menores expoentes; para o MMC, todos os fatores com maiores expoentes. Em frações, só some diretamente quando os denominadores forem iguais."
+  };
+  if (/razão|proporção|regra de três|grandeza/.test(t)) return {
+    explanation: "Razão compara duas quantidades por divisão. Proporção é a igualdade entre razões. Grandezas diretamente proporcionais crescem ou diminuem na mesma razão; inversamente proporcionais variam em sentidos opostos, mantendo o produto constante.",
+    example: "Se 4 unidades custam R$ 28, cada unidade custa 28÷4=R$ 7; 9 unidades custam 9×7=R$ 63. Em uma relação inversa, se a quantidade de trabalhadores dobra e a produtividade individual é igual, o tempo necessário tende a cair pela metade.",
+    method: "Antes da regra de três, pergunte: aumentando uma grandeza, a outra aumenta ou diminui? Monte a tabela com unidades alinhadas. Em relações inversas, inverta uma das razões antes de multiplicar em cruz."
+  };
+  if (/porcent|juros/.test(t)) return {
+    explanation: "Porcentagem é uma razão de denominador 100. Para calcular p% de um valor, multiplique por p/100. Aumentos e descontos sucessivos são multiplicativos, não se somam simplesmente. Juros simples incidem sobre o capital inicial; juros compostos incidem sobre o montante acumulado.",
+    example: "20% de 150 = 0,20×150 = 30. Um produto de R$ 200 com desconto de 10% custa R$ 180. Se depois subir 10%, passa a R$ 198, não R$ 200, porque o segundo percentual incide sobre 180.",
+    method: "Use fator multiplicativo: aumento de p% → 1+p/100; desconto de p% → 1−p/100. Juros simples: J=C·i·t. Compostos: M=C(1+i)^t. Taxa e tempo devem estar na mesma unidade."
+  };
+  if (/probabilidade/.test(t)) return {
+    explanation: "Probabilidade mede a chance de um evento ocorrer. Em espaço amostral equiprovável, P(A)=n(A)/n(Ω). O evento complementar tem probabilidade 1−P(A). Para eventos independentes, a probabilidade conjunta é o produto; para eventos mutuamente exclusivos, a probabilidade da união é a soma.",
+    example: "Num dado honesto, a chance de sair número par é 3/6=1/2. A chance de não sair par também é 1/2. Em dois lançamentos independentes, a chance de sair 6 nos dois é 1/6×1/6=1/36.",
+    method: "Defina o espaço amostral antes de contar. Verifique se os resultados são equiprováveis, se há reposição e se a ordem importa. Não confunda eventos independentes com eventos mutuamente exclusivos."
+  };
+  if (/função|gráfico|domínio|imagem|raiz|zero|linear|afim|quadrática|exponencial|logarítmica|modular/.test(t)) return {
+    explanation: "Função associa cada elemento do domínio a exatamente um elemento do contradomínio. Domínio é o conjunto de entradas permitidas; imagem é o conjunto de saídas efetivamente obtidas. A raiz é o valor de x para o qual f(x)=0. O gráfico permite observar crescimento, decrescimento, interceptos, simetrias e extremos.",
+    example: "Em f(x)=2x+3, f(0)=3 e f(2)=7. A raiz resolve 2x+3=0, logo x=−3/2. Como o coeficiente angular é positivo, a função afim é crescente.",
+    method: "Determine primeiro as restrições do domínio. Calcule pontos estratégicos, interceptos e raízes. Na quadrática ax²+bx+c, use Δ=b²−4ac e x_v=−b/(2a); se a>0 há mínimo, se a<0 há máximo."
+  };
+  if (/trigonom|seno|cosseno|tangente|triângulo/.test(t)) return {
+    explanation: "A trigonometria relaciona ângulos e lados. No triângulo retângulo: sen θ = cateto oposto/hipotenusa; cos θ = cateto adjacente/hipotenusa; tg θ = cateto oposto/cateto adjacente. No círculo trigonométrico, seno corresponde à coordenada y e cosseno à coordenada x.",
+    example: "Num triângulo 3-4-5, para o ângulo oposto ao lado 3: sen θ=3/5, cos θ=4/5 e tg θ=3/4.",
+    method: "Desenhe a figura, marque o ângulo e identifique os lados em relação a ele. Memorize os ângulos notáveis 30°, 45° e 60° e observe o sinal conforme o quadrante."
+  };
+  if (/matriz|determinante|sistema linear/.test(t)) return {
+    explanation: "Matriz organiza números em linhas e colunas. A multiplicação de matrizes exige que o número de colunas da primeira seja igual ao número de linhas da segunda. O determinante é definido para matrizes quadradas. Um sistema linear pode ter solução única, infinitas soluções ou nenhuma solução.",
+    example: "No sistema x+y=7 e x−y=1, somando as equações: 2x=8, x=4; então y=3. A solução é o par (4,3).",
+    method: "Confira dimensões antes de multiplicar. Para sistemas 2×2, use substituição, adição ou comparação. Pelo determinante, Δ≠0 indica solução única em sistema quadrado de coeficientes."
+  };
+  if (/geometr|área|perímetro|volume|pitágoras|circunfer|polígono|prisma|cilindro|cone|esfera/.test(t)) return {
+    explanation: "Geometria plana estuda figuras em duas dimensões; geometria espacial trata sólidos. Perímetro mede o contorno, área mede a superfície e volume mede o espaço ocupado. No triângulo retângulo, a²=b²+c², com a como hipotenusa.",
+    example: "Retângulo de 8 cm por 5 cm: perímetro=2(8+5)=26 cm e área=8×5=40 cm². Um cubo de aresta 3 cm tem volume 3³=27 cm³.",
+    method: "Desenhe a figura e anote medidas e unidades. Diferencie cm, cm² e cm³. Divida figuras compostas em partes simples e confira se a fórmula corresponde à figura."
+  };
+  if (/sequência|progressão|pa\b|pg\b/.test(t)) return {
+    explanation: "Sequência é uma lista ordenada segundo uma regra. Na progressão aritmética, a diferença entre termos consecutivos é constante: a_n=a_1+(n−1)r. Na geométrica, a razão entre termos consecutivos é constante: a_n=a_1·q^(n−1).",
+    example: "PA 3,7,11,15 tem razão 4; o 10º termo é 3+9×4=39. PG 2,6,18 tem razão 3; o 5º termo é 2×3⁴=162.",
+    method: "Calcule diferenças ou quocientes entre termos. Identifique o primeiro termo, a razão e a posição n antes de aplicar a fórmula."
+  };
+  if (/média|estatística|gráfico|tabela/.test(t)) return {
+    explanation: "Estatística coleta, organiza, resume e interpreta dados. Média aritmética é soma dividida pela quantidade; mediana é o valor central após ordenar; moda é o valor mais frequente. Gráficos devem ser lidos com atenção a escala, unidade, legenda e período.",
+    example: "Nos valores 2, 3, 3, 8, a média é 4, a mediana é 3 e a moda é 3. A média é puxada para cima pelo valor 8.",
+    method: "Ordene os dados para encontrar mediana e moda. Em média ponderada, multiplique cada valor por seu peso e divida pela soma dos pesos. Nunca compare gráficos sem conferir escalas."
+  };
+  if (/lógica|proposição|conectivo|negação|implicação|equivalência/.test(t)) return {
+    explanation: "Proposição é uma sentença declarativa que pode ser verdadeira ou falsa. Negação inverte o valor lógico. Conjunção (e) só é verdadeira quando ambas são; disjunção inclusiva (ou) é falsa apenas quando ambas são falsas; condicional p→q só é falsa quando p é verdadeira e q é falsa.",
+    example: "A negação de “todos estudaram” é “pelo menos um não estudou”, e não “ninguém estudou”. A contrapositiva de p→q é ¬q→¬p e é logicamente equivalente à original.",
+    method: "Traduza frases para símbolos, construa tabela-verdade e procure contraexemplo. Diferencie “ou” inclusivo de situações em que o enunciado estabelece exclusividade."
+  };
+  return null;
+}
 
-  if (/matemática/.test(name)) return {
-    lens: "Matemática é uma disciplina de procedimento e raciocínio. Antes de calcular, identifique os dados, a pergunta, as condições e a representação adequada. Registre as etapas: isso permite localizar erros e evita depender de tentativa e erro.",
-    steps: "1. Reescreva o enunciado com suas próprias palavras. 2. Separe dados e incógnita. 3. Escolha a propriedade, fórmula ou representação. 4. Resolva sem pular transformações. 5. Confira unidades, sinal, domínio e plausibilidade do resultado.",
-    example: "Exemplo de método: se uma questão informa que 3 cadernos custam R$ 24 e pergunta o preço de 5, reconheça a proporcionalidade direta (mesmo preço por unidade): 24 ÷ 3 = 8; 5 × 8 = R$ 40. A conta só é válida porque o preço unitário foi considerado constante.",
-    traps: "Erros recorrentes: aplicar regra de três sem verificar o tipo de proporcionalidade; trocar unidade; ignorar restrições do domínio; errar sinais; decorar fórmula sem saber o que cada variável representa; não conferir se a resposta faz sentido."
+function portugueseUnit(title: string) {
+  const t = lower(title);
+  if (/ortograf|emprego das letras|acentua/.test(t)) return {
+    explanation: "Ortografia é a convenção oficial de escrita. Estude relações entre fonema e grafema, emprego de letras, acentuação e casos que dependem da formação da palavra. A escrita correta nem sempre pode ser deduzida apenas pelo som.",
+    example: "“Viagem” é substantivo e se escreve com g; “viajem” é forma verbal de viajar. “Mas” indica oposição; “mais” indica quantidade. O contexto gramatical decide a grafia.",
+    method: "Monte pares de palavras que costumam ser confundidas, identifique a classe e a função de cada uma e revise acentuação por regra, não apenas por memória visual."
   };
-  if (/português|língua portuguesa/.test(name)) return {
-    lens: "Português exige observar forma, função e efeito de sentido no contexto. Uma palavra não deve ser classificada isoladamente quando a questão pergunta seu papel na frase. Em interpretação, toda conclusão precisa de pistas textuais.",
-    steps: "1. Leia o texto inteiro. 2. Identifique o comando. 3. Localize o trecho relevante. 4. Observe a relação entre palavras e orações. 5. Justifique a resposta com uma regra ou pista do texto. 6. Revise concordância, regência, pontuação e sentido quando forem pertinentes.",
-    example: "Exemplo: em “Os candidatos estudaram, portanto estavam mais preparados”, “portanto” introduz conclusão. Se fosse substituído por “embora”, a relação lógica mudaria e a construção exigiria outra organização sintática.",
-    traps: "Erros recorrentes: confundir classe gramatical com função sintática; analisar palavra fora do contexto; ignorar exceções e regências; tratar toda pausa como vírgula obrigatória; escolher interpretação que extrapola o texto."
+  if (/sinônimo|antônimo/.test(t)) return {
+    explanation: "Sinônimos têm sentidos próximos, mas raramente são intercambiáveis em todos os contextos. Antônimos expressam oposição. A escolha depende de registro, intensidade, contexto e combinação usual das palavras.",
+    example: "“Casa” e “residência” podem ser sinônimos em muitos contextos; “alegre” e “triste” são antônimos. Substituir “econômico” por “barato” pode alterar a nuance.",
+    method: "Teste a substituição dentro da frase. Verifique se preserva sentido, tom, regência e coerência."
   };
-  if (/inglês/.test(name)) return {
-    lens: "A leitura em inglês deve começar pela ideia geral e pela função das palavras no contexto. Não é necessário traduzir cada termo. Reconheça cognatos, conectores, pronomes, tempos verbais e palavras que indicam contraste, causa, condição ou sequência.",
-    steps: "1. Leia título e primeira leitura para captar o assunto. 2. Observe conectores e marcadores temporais. 3. Identifique sujeito, verbo e complementos. 4. Volte ao trecho citado na questão. 5. Confira se a alternativa preserva tempo, negação, quantidade e referente.",
-    example: "Exemplo: “Although it was raining, they continued the match.” Although sinaliza concessão: apesar da chuva, a partida continuou. A alternativa que disser que a partida foi cancelada contradiz a frase.",
-    traps: "Erros recorrentes: traduzir palavra por palavra; confundir false friends; ignorar not/never; trocar sujeito do pronome; interpretar modal como certeza quando expressa possibilidade, conselho ou obrigação."
+  if (/sentido próprio|figurado|semântica|ambiguidade|polissemia/.test(t)) return {
+    explanation: "Sentido denotativo é o emprego literal; sentido conotativo é figurado e depende de associação contextual. Polissemia ocorre quando uma palavra apresenta sentidos relacionados. Ambiguidade admite mais de uma interpretação.",
+    example: "“A temperatura caiu” pode ser literal; “a temperatura política caiu” usa sentido figurado. Em “vi o homem com o telescópio”, não fica claro quem estava com o instrumento.",
+    method: "Observe o contexto, o gênero e o efeito pretendido. Em questões de sentido, substitua a expressão por uma paráfrase e veja se a ideia original permanece."
   };
-  if (/história/.test(name)) return {
-    lens: "História estuda processos no tempo, não uma lista solta de datas. Relacione contexto, grupos sociais, interesses, causas, acontecimentos, consequências e permanências. Diferencie o que os agentes pretendiam do que efetivamente ocorreu.",
-    steps: "1. Situe o período na linha do tempo. 2. Identifique a estrutura política, econômica e social. 3. Mapeie grupos e interesses. 4. Separe causas imediatas e estruturais. 5. Relacione o acontecimento às consequências. 6. Compare continuidades e rupturas com o período anterior.",
-    example: "Exemplo de análise: ao estudar uma revolta, não memorize apenas o nome. Pergunte: quem participou? Contra qual autoridade ou condição? Em que contexto? Quais reivindicações? Como terminou? O que mudou e o que permaneceu?",
-    traps: "Erros recorrentes: anacronismo; atribuir a todos os participantes os mesmos objetivos; confundir causa com consequência; trocar ordem cronológica; reduzir processos complexos a uma única explicação."
+  if (/figura/.test(t)) return {
+    explanation: "Figuras de linguagem produzem efeitos expressivos. Metáfora estabelece comparação implícita; comparação explicita o elemento comparativo; metonímia substitui por relação de proximidade; personificação atribui ação humana a ser não humano; hipérbole exagera; eufemismo suaviza; ironia sugere sentido diferente ou oposto ao literal.",
+    example: "“A cidade acordou” é personificação; “esperei uma eternidade” é hipérbole; “li Machado de Assis” pode ser metonímia, pois o autor representa a obra.",
+    method: "Não classifique pela palavra isolada. Explique qual sentido literal foi deslocado e qual efeito foi criado no contexto."
   };
-  if (/geografia/.test(name)) return {
-    lens: "Geografia relaciona sociedade, natureza e espaço. Localização é apenas o começo: explique distribuição, escala, redes, fluxos, agentes, causas e impactos. Sempre conecte fenômenos físicos e humanos quando o tema exigir.",
-    steps: "1. Localize o fenômeno e a escala (local, regional, nacional ou global). 2. Identifique elementos naturais e humanos. 3. Explique distribuição e dinâmica. 4. Relacione causas e consequências. 5. Interprete mapas, gráficos, tabelas e legendas.",
-    example: "Exemplo: ao analisar urbanização, conecte industrialização, migração, oferta de trabalho, expansão da infraestrutura, segregação socioespacial e pressão sobre serviços. Não trate crescimento urbano como sinônimo automático de melhoria da qualidade de vida.",
-    traps: "Erros recorrentes: ignorar escala; confundir clima com tempo; ler mapa sem legenda; transformar correlação em causa; generalizar uma região inteira a partir de um caso."
+  if (/pontua/.test(t)) return {
+    explanation: "Pontuação organiza a estrutura sintática e orienta a leitura. A vírgula separa elementos e orações em situações previstas, mas não deve separar sujeito e verbo nem verbo e complemento sem justificativa sintática. Ponto e vírgula marca separação intermediária; dois-pontos introduzem explicação, enumeração, fala ou citação.",
+    example: "“Os candidatos que estudaram foram aprovados” restringe o grupo; “Os candidatos, que estudaram, foram aprovados” apresenta a informação como explicativa. A vírgula altera o sentido.",
+    method: "Encontre primeiro sujeito, verbo e complementos. Depois analise intercalações, enumerações, orações coordenadas e subordinadas. Não use apenas a pausa da fala como regra."
   };
-  if (/teoria musical/.test(name)) return {
-    lens: "Teoria musical exige associar nomenclatura, representação escrita e percepção sonora. Estude cada conceito identificando sua função, como aparece na partitura e como se relaciona com pulso, altura, duração, intensidade e organização tonal.",
-    steps: "1. Defina o conceito com precisão. 2. Identifique o símbolo ou representação. 3. Faça a leitura rítmica ou melódica lentamente. 4. Compare exemplos e contraexemplos. 5. Pratique escrita, identificação e execução, quando aplicável.",
-    example: "Exemplo: ao estudar fórmula de compasso, não decore apenas os números. Identifique o que o numerador indica sobre a organização dos tempos e o denominador sobre a figura usada como unidade, conforme a convenção estudada.",
-    traps: "Erros recorrentes: confundir unidade de tempo com unidade de compasso; ignorar acidentes e armadura; misturar valor de figura com andamento; decorar nomes sem reconhecer a representação."
+  if (/classe|substantivo|adjetivo|numeral|pronome|verbo|advérbio|preposição|conjunção|morfologia/.test(t)) return {
+    explanation: "Classes gramaticais agrupam palavras por propriedades morfológicas e comportamentos sintáticos. Substantivo nomeia; adjetivo caracteriza; artigo determina; numeral quantifica/ordena; pronome retoma ou acompanha nomes; verbo exprime processo/estado; advérbio modifica verbo, adjetivo ou outro advérbio; preposição estabelece relação; conjunção conecta termos ou orações.",
+    example: "Em “Aqueles dois alunos chegaram cedo”, “aqueles” é pronome demonstrativo, “dois” numeral, “alunos” substantivo, “chegaram” verbo e “cedo” advérbio.",
+    method: "Classifique a palavra no contexto e depois determine sua função. Uma mesma forma pode pertencer a classes diferentes conforme o uso."
   };
-  if (/enfermagem/.test(name)) return {
-    lens: "Enfermagem combina fundamentos científicos, segurança do paciente, ética, legislação e execução técnica. Para cada procedimento, estude finalidade, indicação, materiais, preparo, sequência, registro, riscos, prevenção de eventos adversos e limites de atuação profissional.",
-    steps: "1. Entenda a necessidade do paciente. 2. Revise anatomia, fisiologia e fundamento do cuidado. 3. Estude indicação e contraindicação. 4. Organize materiais e técnica. 5. Identifique riscos e medidas de segurança. 6. Registre e comunique alterações conforme protocolos e supervisão.",
-    example: "Exemplo de raciocínio: diante de um procedimento, pergunte primeiro qual resultado se pretende obter, quais dados precisam ser verificados antes, que riscos podem ocorrer, como preveni-los e quais alterações exigem comunicação imediata ao enfermeiro responsável.",
-    traps: "Erros recorrentes: decorar procedimento sem compreender o motivo; ignorar identificação do paciente e higiene das mãos; confundir atribuições profissionais; usar protocolo desatualizado; deixar de registrar ou comunicar intercorrências."
+  if (/sintaxe|oração|período|termos da oração|sujeito|predicado/.test(t)) return {
+    explanation: "Sintaxe estuda as relações entre os termos e as orações. Na oração, identifique verbo ou locução verbal; depois localize sujeito, predicado, complementos verbais, complemento nominal, agente da passiva, adjuntos, aposto e vocativo. Período simples tem uma oração; composto tem duas ou mais.",
+    example: "Em “Os alunos resolveram a questão”, “os alunos” é sujeito, “resolveram a questão” é predicado e “a questão” é objeto direto. Em “Precisa-se de voluntários”, o verbo é transitivo indireto e o sujeito é indeterminado.",
+    method: "Localize o verbo primeiro. Pergunte quem pratica/sofre ou é caracterizado por ele; teste a regência; só então classifique os demais termos."
   };
-  if (/direitos humanos/.test(name)) return {
-    lens: "Direitos Humanos devem ser estudados por princípios, titularidade, deveres estatais, instrumentos de proteção e mecanismos de responsabilização. Diferencie texto normativo, alcance jurídico e aplicação prática.",
-    steps: "1. Identifique o direito protegido. 2. Localize o instrumento e sua natureza. 3. Estude titulares e deveres correspondentes. 4. Observe limites e garantias. 5. Aplique a norma a uma situação hipotética sem perder o texto legal.",
-    example: "Exemplo: ao analisar uma situação de restrição de liberdade, separe a existência de base legal, finalidade legítima, necessidade, proporcionalidade, garantias processuais e possibilidade de controle. Não conclua que qualquer objetivo estatal autoriza qualquer meio.",
-    traps: "Erros recorrentes: confundir declaração, tratado e lei; tratar direito como absoluto sem examinar o próprio texto normativo; ignorar garantias; confundir atribuições de órgãos e mecanismos de controle."
+  if (/concordância/.test(t)) return {
+    explanation: "Concordância verbal ajusta o verbo ao sujeito em pessoa e número. Concordância nominal ajusta artigos, adjetivos, numerais e pronomes ao substantivo. A regra geral tem construções especiais, como sujeito composto, expressões partitivas, porcentagens e predicativos.",
+    example: "“A turma chegou” (núcleo singular); “os alunos chegaram” (núcleo plural). “É proibida a entrada” concorda com o substantivo determinado; “É proibido entrada” pode ocorrer sem determinante, conforme a construção.",
+    method: "Na concordância verbal, encontre o núcleo do sujeito, não apenas a palavra mais próxima do verbo. Na nominal, identifique qual substantivo o termo caracteriza ou determina."
   };
-  if (/direito administrativo/.test(name)) return {
-    lens: "Direito Administrativo organiza a atuação da Administração Pública e seus controles. Em cada instituto, identifique fundamento, competência, finalidade, requisitos, limites, efeitos e forma de controle.",
-    steps: "1. Defina o instituto. 2. Identifique quem pode praticar o ato. 3. Localize fundamento e finalidade. 4. Estude requisitos e limites. 5. Compare institutos próximos. 6. Resolva casos práticos e confira a legislação vigente.",
-    example: "Exemplo: diante de uma decisão administrativa, verifique competência, finalidade pública, forma exigida, motivos apresentados e objeto. Depois pergunte se há vinculação ou margem discricionária e quais controles são possíveis.",
-    traps: "Erros recorrentes: confundir anulação com revogação; poder hierárquico com disciplinar; descentralização com desconcentração; discricionariedade com arbitrariedade; decorar princípios sem saber aplicá-los."
+  if (/regência/.test(t)) return {
+    explanation: "Regência trata da relação entre um termo regente e seu complemento, incluindo a preposição exigida. Verbos e nomes podem exigir preposições específicas. A regência interfere na construção sintática e na ocorrência de crase.",
+    example: "“Assistir ao filme” (ver, no padrão tradicional); “obedecer às regras”; “preferir uma coisa a outra”. A preposição não deve ser escolhida apenas pela sonoridade.",
+    method: "Memorize o termo regente junto com seu complemento e uma frase-modelo. Em questão de crase, verifique primeiro se o termo anterior exige a preposição a."
   };
-  if (/legislação aplicada/.test(name)) return {
-    lens: "Legislação institucional exige leitura literal e compreensão da estrutura normativa. Estude a redação vigente, o âmbito de aplicação, os destinatários, as competências, os direitos, os deveres e as consequências previstas.",
-    steps: "1. Abra o texto legal atualizado. 2. Leia artigo por artigo do recorte do edital. 3. Destaque sujeito, verbo normativo, condição, prazo e exceção. 4. Faça fichas de comparação. 5. Resolva questões e retorne ao dispositivo para confirmar.",
-    example: "Exemplo de leitura: em um artigo que estabelece que determinado órgão “compete” realizar uma atividade, identifique o titular da competência e o verbo que delimita a atribuição. Não transfira a competência a outro órgão por parecer intuitivo.",
-    traps: "Erros recorrentes: estudar versão revogada; trocar competência, dever e faculdade; ignorar parágrafos e exceções; confundir norma federal e estadual; memorizar resumo sem conferir o artigo."
+  if (/colocação|próclise|ênclise|mesóclise/.test(t)) return {
+    explanation: "Colocação pronominal estuda a posição dos pronomes oblíquos átonos. Próclise ocorre antes do verbo e é atraída por elementos como palavras negativas, pronomes relativos, conjunções subordinativas e certos advérbios; ênclise ocorre depois; mesóclise aparece no futuro do presente ou do pretérito em construções formais, quando não há fator de próclise.",
+    example: "“Não me disseram” apresenta próclise por causa da negação. “Disseram-me a verdade” apresenta ênclise. “Dir-lhe-ei” é mesóclise.",
+    method: "Procure primeiro palavras atrativas. Depois observe tempo verbal, posição do verbo e registro exigido pela questão."
   };
-  if (/direito penal/.test(name)) return {
-    lens: "Direito Penal deve ser estudado com atenção aos elementos do tipo, sujeito, conduta, resultado, nexo, elemento subjetivo, consumação, tentativa, causas de exclusão e consequências. A classificação depende dos fatos e da lei aplicável.",
-    steps: "1. Leia o dispositivo. 2. Identifique a conduta descrita. 3. Separe elementos objetivos e subjetivos. 4. Compare figuras próximas. 5. Verifique consumação, tentativa e causas modificadoras. 6. Resolva casos e justifique cada elemento.",
-    example: "Exemplo: ao diferenciar duas figuras penais parecidas, não se baseie apenas no nome. Compare verbo do tipo, objeto material, finalidade específica, circunstâncias e elemento subjetivo previstos na lei.",
-    traps: "Erros recorrentes: confundir dolo e culpa; consumação e tentativa; autoria e participação; ilicitude e culpabilidade; aplicar qualificadora ou causa de aumento sem verificar seus requisitos legais."
+  if (/crase/.test(t)) return {
+    explanation: "Crase é a fusão da preposição a com o artigo feminino a/as ou com certos pronomes iniciados por a. O acento grave marca essa fusão. Não é simplesmente um acento colocado antes de palavra feminina.",
+    example: "“Vou à escola”: quem vai, vai a algum lugar; “escola” admite artigo a, ocorrendo a+a. “Começou a estudar” não tem crase antes de verbo. “Entreguei a ela” não recebe crase antes de pronome pessoal.",
+    method: "Faça o teste: substitua o destino feminino por um masculino. Se resultar “ao”, há forte indicação de “à”. Confira também locuções femininas e casos proibidos/facultativos."
   };
-  if (/processual penal/.test(name)) return {
-    lens: "Processo Penal organiza a investigação, a acusação, a produção de provas e a atuação dos sujeitos processuais. Diferencie investigação de processo judicial e estude finalidade, competência, forma, garantias e controle de cada etapa.",
-    steps: "1. Identifique a fase procedimental. 2. Determine quem atua e com qual atribuição. 3. Verifique finalidade e requisitos do ato. 4. Estude direitos e garantias envolvidos. 5. Compare regra, exceção e consequência de eventual irregularidade.",
-    example: "Exemplo: diante de uma questão sobre prova, pergunte como foi obtida, quem a produziu, se houve documentação e preservação, qual sua finalidade e como pode ser submetida ao contraditório.",
-    traps: "Erros recorrentes: confundir inquérito e ação penal; atribuir ao investigado o mesmo papel processual do acusado; ignorar cadeia de custódia; tratar toda irregularidade como consequência idêntica."
+  return null;
+}
+
+function englishUnit(title: string) {
+  const t = lower(title);
+  if (/substantivo|noun/.test(t)) return {
+    explanation: "Nouns nomeiam pessoas, lugares, objetos, ideias e fenômenos. Podem ser countable (contáveis) ou uncountable (incontáveis), comuns ou próprios, concretos ou abstratos. O plural regular costuma receber -s ou -es, mas há plurais irregulares.",
+    example: "one book / two books; one child / two children; some water (não se usa normalmente “a water” para a substância).",
+    method: "Identifique se o substantivo pode ser contado individualmente. Isso determina o uso de many/few ou much/little e dos artigos."
+  };
+  if (/pronome|pronoun/.test(t)) return {
+    explanation: "Pronouns substituem ou acompanham nomes e evitam repetição. Subject pronouns (I, you, he...) exercem função de sujeito; object pronouns (me, him...) recebem a ação; possessives indicam posse; reflexives retomam o sujeito; demonstratives apontam; relatives conectam orações.",
+    example: "“Mary likes John. She likes him.” She retoma Mary como sujeito; him retoma John como objeto.",
+    method: "Localize o referente e a função sintática do pronome. Confira pessoa, número, gênero quando aplicável e posição na frase."
+  };
+  if (/article|artigo/.test(t)) return {
+    explanation: "The é artigo definido e aponta para algo identificável no contexto. A/an são indefinidos e introduzem um substantivo contável singular não especificado. A precede som consonantal; an precede som vocálico, não necessariamente letra vocálica.",
+    example: "a university (som inicial /juː/); an hour (h mudo); the sun (referente único no contexto).",
+    method: "Decida se o substantivo é singular contável e se o referente é específico. Escolha a/an pelo som inicial."
+  };
+  if (/adjetivo|advérbio|adjective|adverb/.test(t)) return {
+    explanation: "Adjectives caracterizam substantivos e normalmente não variam em gênero ou número. Adverbs modificam verbos, adjetivos ou outros advérbios e podem indicar modo, tempo, frequência, lugar ou intensidade. Comparativos e superlativos expressam graus.",
+    example: "“She is a careful driver” (careful caracteriza driver); “She drives carefully” (carefully modifica drives). Fast pode ser adjetivo ou advérbio conforme a frase.",
+    method: "Pergunte o que a palavra modifica. Para comparativos, observe formas com -er/more; para superlativos, -est/most e as irregularidades."
+  };
+  if (/simple present|present simple/.test(t)) return {
+    explanation: "Simple Present expressa hábitos, rotinas, fatos gerais e estados. Na terceira pessoa do singular, o verbo geralmente recebe -s/-es. Perguntas e negativas usam do/does, exceto com o verbo be e modais.",
+    example: "She works every day. Does she work? She does not work on Sundays. Após does, o verbo principal volta à forma base.",
+    method: "Procure advérbios de frequência e expressões de rotina. Não acrescente -s ao verbo principal em perguntas/negativas com does."
+  };
+  if (/present continuous/.test(t)) return {
+    explanation: "Present Continuous é formado por am/is/are + verbo com -ing. Expressa ação em andamento, situação temporária e planos futuros já organizados em certos contextos.",
+    example: "They are studying now. Forma negativa: They are not studying. Pergunta: Are they studying?",
+    method: "Procure referência a agora ou período temporário. Diferencie de Simple Present, que costuma indicar hábito ou fato geral."
+  };
+  if (/past simple/.test(t)) return {
+    explanation: "Past Simple descreve ação concluída em momento passado. Verbos regulares recebem -ed; irregulares têm formas próprias. Did forma perguntas e negativas com verbo principal na forma base.",
+    example: "She visited Rio yesterday. Did she visit Rio? She didn't visit Rio. O verbo visit não fica no passado depois de did.",
+    method: "Identifique marcadores como yesterday, last week e ago. Memorize os verbos irregulares mais frequentes."
+  };
+  if (/past continuous/.test(t)) return {
+    explanation: "Past Continuous usa was/were + -ing para ação em progresso em determinado momento passado. Frequentemente aparece com Past Simple para ação interrompida ou evento pontual.",
+    example: "I was studying when the phone rang. A atividade estava em andamento; o toque ocorreu como evento pontual.",
+    method: "Observe when e while, mas interprete a relação temporal pelo contexto, não apenas pela conjunção."
+  };
+  if (/future|going to|will|shall/.test(t)) return {
+    explanation: "Will costuma expressar decisão tomada no momento, previsão ou promessa. Be going to é comum para intenção prévia e previsão baseada em evidência presente. O uso real depende do contexto.",
+    example: "I'll answer the phone (decisão imediata). Look at those clouds! It's going to rain (evidência).",
+    method: "Procure intenção anterior, evidência, promessa ou decisão espontânea. Não trate as formas como equivalentes em todos os contextos."
+  };
+  if (/present perfect/.test(t)) return {
+    explanation: "Present Perfect usa have/has + particípio passado. Relaciona passado e presente: experiência, resultado atual ou ação iniciada no passado que continua. Não costuma acompanhar tempo passado totalmente encerrado, como yesterday.",
+    example: "I have lived here for five years (período que chega ao presente). I visited London in 2020 (tempo passado encerrado).",
+    method: "Observe since, for, already, yet, ever e never. Diferencie duração iniciada no passado de evento situado em data concluída."
+  };
+  if (/modal|can|could|must|may|might|would|should|ought/.test(t)) return {
+    explanation: "Modal verbs expressam capacidade, possibilidade, permissão, obrigação, conselho ou hipótese. São seguidos normalmente por verbo na forma base, sem to, com exceção de ought to e construções específicas.",
+    example: "You must stop (obrigação); You should study (conselho); It may rain (possibilidade); She can swim (capacidade).",
+    method: "Traduza o valor modal dentro da situação. Mustn't indica proibição; don't have to indica ausência de necessidade, não são sinônimos."
+  };
+  if (/imperative/.test(t)) return {
+    explanation: "Imperative é usado para ordens, instruções, pedidos e conselhos. A forma afirmativa usa o verbo base; a negativa usa don't + verbo base. O sujeito you normalmente fica implícito.",
+    example: "Open the door, please. Don't touch that. Let's go inclui o falante no convite.",
+    method: "Reconheça o propósito comunicativo e diferencie ordem, instrução e convite pelo contexto e pela pontuação."
+  };
+  if (/gerund|infinitive/.test(t)) return {
+    explanation: "Gerund é a forma -ing usada em funções nominais e após determinados verbos/preposições. Infinitive aparece como to + forma base ou bare infinitive após modais e alguns verbos. A escolha pode mudar o sentido.",
+    example: "I enjoy reading (gerund); I want to read (infinitive); You must read (bare infinitive).",
+    method: "Estude os verbos que selecionam gerund ou infinitive e memorize pares em que a escolha altera o significado, como stop doing / stop to do."
+  };
+  if (/phrasal/.test(t)) return {
+    explanation: "Phrasal verbs combinam verbo e partícula (advérbio ou preposição), formando frequentemente um significado próprio. Alguns são separáveis; outros não. O objeto pronominal costuma ficar entre verbo e partícula nos separáveis.",
+    example: "Turn on the light / Turn the light on / Turn it on. Look after the child não admite separação da mesma forma.",
+    method: "Aprenda a expressão completa em contexto, com exemplo e transitividade. Evite traduzir cada partícula isoladamente."
+  };
+  if (/tag question/.test(t)) return {
+    explanation: "Tag questions são pequenas perguntas ao final da frase para confirmar informação. Em geral, oração afirmativa recebe tag negativa e oração negativa recebe tag afirmativa. O auxiliar e o pronome devem corresponder ao sujeito e ao tempo.",
+    example: "You are ready, aren't you? She doesn't work here, does she? I am late, aren't I?",
+    method: "Localize auxiliar, polaridade e sujeito. Se não houver auxiliar, use do/does/did."
+  };
+  if (/preposition|preposição/.test(t)) return {
+    explanation: "Prepositions estabelecem relações de tempo, lugar, direção, meio e complemento. In, on e at variam conforme escala e expressão: in para períodos/áreas, on para dias/superfícies e at para horários/pontos específicos, com várias expressões fixas.",
+    example: "in July, on Monday, at 7 o'clock; in a room, on the table, at the station.",
+    method: "Estude a preposição junto com a expressão e o verbo que a exige. A tradução literal do português frequentemente induz ao erro."
+  };
+  return null;
+}
+
+function historyUnit(title: string) {
+  const t = lower(title);
+  if (/indígena|povos originários/.test(t)) return {
+    explanation: "Antes da colonização europeia, o território era habitado por povos diversos, com línguas, organizações políticas, economias, cosmologias e formas de ocupação próprias. Não existia uma única sociedade indígena homogênea. A colonização provocou guerras, deslocamentos, epidemias, escravização e transformações culturais, mas também houve resistência, negociação e permanência.",
+    example: "Ao analisar um povo indígena, evite tratá-lo como representante de todos. Compare território, língua, organização social, relações de troca e estratégias de resistência.",
+    method: "Use fontes arqueológicas, linguísticas e relatos críticos. Lembre que documentos coloniais expressam o olhar de seus autores e precisam ser contextualizados."
+  };
+  if (/pré-colonial/.test(t)) return {
+    explanation: "O período pré-colonial (1500-1530, em periodização didática) foi marcado pela exploração do pau-brasil, escambo com grupos indígenas e presença de expedições de reconhecimento e guarda. A Coroa portuguesa ainda não implantara uma colonização sistemática comparável à posterior.",
+    example: "O escambo envolvia troca de trabalho indígena por objetos europeus, mas as relações eram assimétricas e se transformaram com a expansão da ocupação e da violência colonial.",
+    method: "Diferencie exploração econômica inicial, expedições guarda-costas e colonização efetiva a partir de 1530."
+  };
+  if (/colonial|açúcar|minera|capitanias|governo-geral|escravidão/.test(t)) return {
+    explanation: "A colonização portuguesa articulou exploração econômica, ocupação territorial, controle político e evangelização. A produção açucareira utilizou latifúndio, monocultura, exportação e trabalho escravizado. A mineração deslocou o eixo econômico para o interior, ampliou a urbanização e intensificou o controle fiscal. A sociedade era hierarquizada, mas não imóvel: havia diferentes formas de trabalho, resistência e negociação.",
+    example: "A mineração estimulou caminhos, vilas, comércio interno e fiscalização, além de deslocar população para a região das minas. Não significou o fim da economia açucareira.",
+    method: "Relacione cada ciclo econômico a mão de obra, mercado, território, fiscalidade e grupos sociais. Evite explicar a colônia por uma única atividade."
+  };
+  if (/rebeli|nativista/.test(t)) return {
+    explanation: "Rebeliões nativistas expressaram conflitos locais contra autoridades, monopólios, tributos ou políticas metropolitanas, sem necessariamente defender independência. É essencial distinguir reivindicações locais de projetos separatistas e emancipacionistas.",
+    example: "Na Revolta de Beckman, no Maranhão, conflitos envolveram monopólio comercial e questões de abastecimento e trabalho indígena. O movimento não deve ser automaticamente classificado como projeto nacional de independência.",
+    method: "Para cada movimento, registre local, período, grupos, causa imediata, reivindicação, liderança, repressão e resultado."
+  };
+  if (/independência|emancipa|conjuração|inconfidência|conjuração baiana/.test(t)) return {
+    explanation: "Os movimentos pró-independência foram influenciados por ideias iluministas, crises fiscais, disputas locais e transformações atlânticas. Seus participantes tinham projetos distintos: alguns defendiam república, outros autonomia ou mudanças sociais mais amplas. A independência de 1822 resultou de processo político, não de um único episódio isolado.",
+    example: "A Conjuração Baiana apresentou participação popular e reivindicações sociais mais amplas que a Inconfidência Mineira, cujos articuladores eram majoritariamente membros de elites locais.",
+    method: "Compare composição social, objetivos, propostas políticas, escravidão, alcance e repressão de cada movimento."
+  };
+  if (/joanino|corte portuguesa/.test(t)) return {
+    explanation: "A transferência da Corte portuguesa para o Rio de Janeiro em 1808 alterou o estatuto político e econômico da América portuguesa. A abertura dos portos, a criação de instituições e a elevação do Brasil a Reino Unido em 1815 fortaleceram a centralidade do Rio e prepararam tensões com a Revolução Liberal do Porto.",
+    example: "A abertura dos portos rompeu o exclusivo comercial metropolitano, favorecendo o comércio direto com nações amigas, especialmente a Inglaterra.",
+    method: "Relacione a vinda da Corte, medidas econômicas e administrativas, tratados, transformações urbanas e crise do Antigo Regime."
+  };
+  if (/primeiro reinado|constituição de 1824|confederação do equador/.test(t)) return {
+    explanation: "O Primeiro Reinado (1822-1831) foi marcado pela construção do Estado independente, centralização política, conflitos entre imperador e grupos liberais, Constituição de 1824, Guerra da Cisplatina e crise econômica e política que culminou na abdicação.",
+    example: "A Constituição de 1824 estabeleceu quatro poderes, incluindo o Moderador, atribuído ao imperador, elemento central da organização política imperial.",
+    method: "Estude a tensão entre centralização e autonomia provincial, a participação política restrita e os fatores internos e externos da abdicação."
+  };
+  if (/regencial/.test(t)) return {
+    explanation: "O Período Regencial (1831-1840) ocorreu durante a menoridade de D. Pedro II. Disputas sobre centralização e autonomia, instabilidade política e tensões sociais provocaram revoltas em diferentes regiões. O Ato Adicional de 1834 ampliou a descentralização, enquanto o Regresso Conservador retomou tendências centralizadoras.",
+    example: "Cabanagem, Farroupilha, Balaiada, Sabinada e Revolta dos Malês tiveram contextos, grupos e objetivos diferentes. Não devem ser tratadas como uma revolta única.",
+    method: "Compare região, composição social, reivindicações, duração, repressão e impacto de cada revolta."
+  };
+  if (/segundo reinado|paraguai|abolic|café/.test(t)) return {
+    explanation: "O Segundo Reinado (1840-1889) combinou estabilidade institucional relativa, expansão cafeeira, escravidão, imigração, modernização desigual, conflitos regionais e Guerra do Paraguai. A abolição foi resultado de longa mobilização e resistência de pessoas escravizadas, movimentos sociais e disputas políticas.",
+    example: "A Lei Eusébio de Queirós (1850) proibiu o tráfico transatlântico, mas não aboliu a escravidão. A Lei Áurea (1888) extinguiu juridicamente a escravidão sem promover ampla reparação ou integração social.",
+    method: "Monte uma linha do tempo das leis abolicionistas e relacione economia cafeeira, trabalho, política externa e crise da monarquia."
+  };
+  if (/primeira república|república velha|coronelismo|café com leite/.test(t)) return {
+    explanation: "A Primeira República (1889-1930) foi marcada pelo federalismo, poder das oligarquias estaduais, coronelismo, voto aberto e restrito, economia agroexportadora e conflitos sociais. A política dos governadores articulava apoio entre poderes estaduais e federal, sem eliminar disputas.",
+    example: "Canudos e Contestado revelam conflitos envolvendo pobreza, religiosidade, terra e ação estatal. A Revolta da Vacina expressou também tensões urbanas e autoritarismo das reformas.",
+    method: "Associe cada conflito à estrutura social, à forma de poder, à economia e às transformações urbanas ou rurais."
+  };
+  if (/vargas|estado novo|revolução de 1930/.test(t)) return {
+    explanation: "A Era Vargas (1930-1945) reuniu centralização do Estado, industrialização, legislação trabalhista, nacionalismo econômico e diferentes regimes políticos. O Governo Provisório, o Constitucional e o Estado Novo tiveram características distintas. O Estado Novo foi ditatorial, com censura e repressão política.",
+    example: "A legislação trabalhista ampliou direitos formais e também fortaleceu mecanismos de controle estatal sobre sindicatos e relações de trabalho.",
+    method: "Separe fases de governo, Constituição de 1934, golpe de 1937, políticas econômicas, propaganda, repressão e contexto da Segunda Guerra."
+  };
+  if (/1945|1964|ditadura|redemocratização|1985|nova república/.test(t)) return {
+    explanation: "O período republicano de 1945 em diante envolve redemocratização pós-Estado Novo, crise do populismo, golpe de 1964, ditadura militar, censura, repressão, crescimento econômico desigual, resistência política e transição democrática. A Nova República começa com a transição civil e a Constituição de 1988, enfrentando desafios econômicos, sociais e institucionais.",
+    example: "A Constituição de 1988 ampliou direitos e reorganizou instituições democráticas após o regime autoritário. A redemocratização foi um processo com mobilização social, negociação política e permanências.",
+    method: "Construa cronologia de governos e marcos constitucionais; diferencie autoritarismo, abertura política, transição e consolidação democrática."
   };
   return {
-    lens: "Comece pela definição do assunto e construa relações entre seus conceitos. Use o próprio recorte do edital como limite: aprofunde os termos listados, identifique pré-requisitos e conecte cada parte a situações concretas.",
-    steps: "1. Defina os conceitos centrais. 2. Divida o assunto em partes menores. 3. Explique a relação entre elas. 4. Produza um exemplo próprio. 5. Compare conceitos semelhantes. 6. Faça recuperação ativa sem consultar o material.",
-    example: "Exemplo de estudo ativo: feche o material e explique o tópico em voz alta como se estivesse ensinando alguém. Quando travar, marque exatamente o conceito que faltou, retorne à seção correspondente e tente novamente.",
-    traps: "Erros recorrentes: leitura passiva; decorar palavras sem compreender relações; ignorar pré-requisitos; estudar apenas o que parece fácil; não revisar erros; confundir familiaridade com domínio."
+    explanation: "Estude o tema como processo histórico: identifique o contexto anterior, os grupos envolvidos, interesses, causas estruturais e imediatas, acontecimentos, consequências e permanências. A periodização é uma ferramenta de análise, não uma divisão natural do tempo.",
+    example: "Ao analisar qualquer evento, compare o que mudou na política, na economia, na sociedade e na cultura e pergunte quem ganhou, quem perdeu e quais grupos ficaram de fora.",
+    method: "Faça linha do tempo, quadro de causas/consequências e comparação entre interpretações. Evite anacronismo e explicações monocausais."
   };
+}
+
+function geographyUnit(title: string) {
+  const t = lower(title);
+  if (/clima|tempo atmosférico|vegetação|bioma|relevo|hidrografia|solo|espaço natural/.test(t)) return {
+    explanation: "A geografia física analisa componentes naturais e suas interações. Clima é o comportamento médio da atmosfera ao longo de períodos extensos; tempo é a condição momentânea. Relevo, solo, água, vegetação e clima se influenciam e são transformados pela ação humana.",
+    example: "O desmatamento pode alterar infiltração, erosão, umidade e biodiversidade. A retirada da cobertura vegetal não produz o mesmo efeito em todos os biomas, pois cada ambiente tem características próprias.",
+    method: "Localize o fenômeno, identifique escala, fatores naturais, ação humana e impactos. Em mapas, leia título, legenda, orientação, escala e fonte."
+  };
+  if (/popula|demogra|migra|urban|cidade|espaço humano/.test(t)) return {
+    explanation: "Geografia humana estuda distribuição populacional, estrutura etária, migrações, urbanização e desigualdades socioespaciais. Crescimento vegetativo é a diferença entre natalidade e mortalidade; crescimento total inclui saldo migratório. Urbanização é aumento da proporção da população urbana.",
+    example: "Uma cidade pode crescer em população sem oferecer infraestrutura na mesma velocidade, gerando expansão periférica, deslocamentos longos, déficit habitacional e pressão sobre serviços.",
+    method: "Leia pirâmides etárias, taxas e mapas considerando período e escala. Diferencie crescimento populacional, densidade demográfica e urbanização."
+  };
+  if (/econom|agric|indústr|energia|transporte|comércio|espaço econômico/.test(t)) return {
+    explanation: "O espaço econômico resulta da distribuição das atividades produtivas, infraestrutura, tecnologia, trabalho e circulação. Agropecuária, indústria e serviços se articulam em cadeias produtivas e redes logísticas, com desigualdades regionais e impactos ambientais.",
+    example: "A expansão de uma fronteira agrícola pode aumentar exportações e arrecadação, mas também pressionar terras, água, vegetação e comunidades locais.",
+    method: "Relacione localização, recursos, mão de obra, mercado consumidor, transporte, tecnologia e políticas públicas. Evite reduzir uma região a uma única atividade."
+  };
+  if (/polític|territór|fronteira|estado|regionaliza|espaço político/.test(t)) return {
+    explanation: "O espaço político envolve território, soberania, fronteiras, organização federativa, regionalização e relações de poder. Território não é apenas área física: envolve controle, identidade, normas e disputas.",
+    example: "A federação brasileira distribui competências entre União, estados, Distrito Federal e municípios. As regiões do IBGE são recortes de análise e planejamento, não unidades federativas.",
+    method: "Diferencie Estado, governo, nação e território; identifique escalas de poder e critérios de regionalização."
+  };
+  return {
+    explanation: "Analise o fenômeno espacial em diferentes escalas, relacionando localização, distribuição, redes, agentes, processos históricos e impactos socioambientais. A paisagem é o aspecto visível; o espaço geográfico inclui também relações e processos que não são imediatamente visíveis.",
+    example: "Um mapa temático pode mostrar concentração de renda, produção ou população. A leitura exige comparar legenda, escala, período e fonte.",
+    method: "Pergunte onde ocorre, por que ali, como se distribui, quem participa, que fluxos o conectam e quais consequências produz."
+  };
+}
+
+function musicUnit(title: string) {
+  const t = lower(title);
+  if (/compasso|unidade de tempo|unidade de compasso|fórmula de compasso/.test(t)) return {
+    explanation: "Compasso organiza os pulsos em grupos recorrentes. A fórmula de compasso informa a organização métrica: o numerador indica quantas unidades métricas compõem o grupo e o denominador identifica a figura tomada como referência. Em compassos simples, cada tempo se divide normalmente em duas partes; nos compostos, em três. Compassos mistos ou alternados combinam organizações diferentes.",
+    example: "Em 3/4 há três tempos com semínima como unidade de tempo; em 6/8 há dois tempos principais, cada um subdividido em três colcheias. A soma das figuras deve corresponder à duração do compasso.",
+    method: "Some os valores das figuras, identifique a unidade indicada pelo denominador e agrupe as subdivisões. Marque os pulsos antes de executar."
+  };
+  if (/acento métrico|tempos fortes|tempo meio-forte/.test(t)) return {
+    explanation: "Acento métrico é a organização recorrente de tempos fortes e fracos. O primeiro tempo costuma receber acento principal, mas o padrão varia conforme o compasso e pode ser alterado por síncopes, anacruses e articulação.",
+    example: "No 4/4, o primeiro tempo é forte, o terceiro costuma ser meio-forte e o segundo e o quarto são fracos. No 3/4, o primeiro é forte e os demais fracos.",
+    method: "Conte em voz alta e bata o pulso mantendo regularidade. Diferencie acento métrico estrutural de acento expressivo escrito na partitura."
+  };
+  if (/síncopa|contratempo|quiáltera/.test(t)) return {
+    explanation: "Síncope desloca ou prolonga a acentuação para parte fraca do tempo ou tempo fraco, criando sensação de deslocamento. Contratempo articula som em parte fraca ou tempo fraco, com silêncio ou ausência de ataque no ponto forte. Quiáltera divide uma unidade em número diferente do habitual, como tercina.",
+    example: "Três colcheias ocupando o tempo normalmente dividido em duas colcheias formam uma tercina. A síncope pode começar em parte fraca e prolongar o som sobre o tempo forte seguinte.",
+    method: "Marque a pulsação regular, subdivida e identifique onde ocorre o ataque e onde o som se prolonga. Não confunda deslocamento de acento com simples nota fora do pulso."
+  };
+  if (/sustenido|bemol|bequadro|armadura|acidente/.test(t)) return {
+    explanation: "Sustenido eleva a nota em um semitom; bemol abaixa em um semitom; dobrados alteram dois semitons; bequadro cancela alteração anterior. Armadura reúne alterações associadas à tonalidade e aparece no início do pentagrama; acidentes locais afetam a nota conforme as regras de duração do compasso.",
+    example: "Fá sustenido está um semitom acima de fá natural. Dó bemol soa enarmonicamente como si natural no sistema temperado, embora a grafia e a função musical sejam diferentes.",
+    method: "Leia a clave e a armadura antes das notas. Verifique acidentes locais, sua validade no compasso e a nota/oitava a que se aplicam."
+  };
+  if (/intensidade|metrônomo|andamento/.test(t)) return {
+    explanation: "Dinâmica indica intensidade sonora, de pianissimo (pp) a fortissimo (ff), com sinais de crescendo e diminuendo. Andamento indica velocidade do pulso, frequentemente expressa por marcação metronômica. Termos como Largo, Andante, Moderato e Allegro indicam faixas expressivas de andamento.",
+    example: "♩=80 indica 80 batidas por minuto tomando a semínima como referência. Crescendo significa aumentar gradualmente a intensidade, não acelerar automaticamente.",
+    method: "Separe três dimensões: andamento (velocidade), dinâmica (intensidade) e articulação (modo de atacar/ligar sons)."
+  };
+  if (/escala|tetracórdio|graus/.test(t)) return {
+    explanation: "Escala é uma sequência ordenada de notas. A escala maior segue o padrão de tons e semitons T-T-ST-T-T-T-ST. A escala menor natural segue T-ST-T-T-ST-T-T. Tetracórdio é um agrupamento de quatro notas organizado por intervalos, usado na construção e análise de escalas.",
+    example: "Dó maior: dó-ré-mi-fá-sol-lá-si-dó, sem alterações. Seus graus são I tônica, II supertônica, III mediante, IV subdominante, V dominante, VI superdominante e VII sensível.",
+    method: "Escreva primeiro os nomes das notas sem repetir letras; depois aplique o padrão intervalar com acidentes. Confira a armadura e a direção ascendente/descendente."
+  };
+  if (/intervalo|tom e semitom/.test(t)) return {
+    explanation: "Intervalo é a distância entre duas alturas. A classificação numérica conta nomes de notas incluindo extremos; a qualidade depende da quantidade de tons e semitons. Intervalos podem ser melódicos ou harmônicos, ascendentes ou descendentes, simples ou compostos. A inversão troca a posição das notas e complementa a classificação numérica para nove.",
+    example: "Dó a mi é terça maior; dó a fá é quarta justa; dó a sol é quinta justa. Uma terça maior invertida resulta em sexta menor.",
+    method: "Conte primeiro a distância nominal, depois os semitons. Diferencie semitom diatônico (nomes de notas diferentes) de cromático (mesmo nome com alteração), conforme a grafia."
+  };
+  if (/som|série harmônica|conson|disson/.test(t)) return {
+    explanation: "O som musical resulta de vibrações periódicas percebidas em altura, duração, intensidade e timbre. A frequência fundamental determina a altura percebida; os parciais ou harmônicos influenciam o timbre. Consonância e dissonância descrevem relações intervalares e sua estabilidade/tensão dentro de um contexto musical e histórico.",
+    example: "Uma corda vibrando pode produzir frequência fundamental e parciais em múltiplos inteiros. Instrumentos diferentes tocando a mesma nota têm timbres distintos por causa da composição espectral e do envelope sonoro.",
+    method: "Separe frequência, amplitude e espectro. Ao classificar intervalos, considere a tradição teórica adotada e a função musical, não apenas a impressão subjetiva."
+  };
+  if (/ornamento|apogiatura|mordente|trinado|grupeto|glissando|arpejo|portamento/.test(t)) return {
+    explanation: "Ornamentos decoram a linha melódica e modificam a realização de notas principais. Apogiatura recebe acento expressivo e toma parte do valor da nota principal conforme estilo; mordente alterna rapidamente a nota principal com vizinha; trinado alterna rapidamente com nota superior; grupeto envolve a nota principal com vizinhas; glissando percorre continuamente as alturas; arpejo executa sucessivamente as notas de um acorde.",
+    example: "No trinado, a nota escrita alterna rapidamente com a nota diatônica superior. No arpejo, as notas do acorde são tocadas em sequência em vez de simultaneamente.",
+    method: "Identifique o símbolo, a nota principal, a direção do ornamento e o contexto estilístico. Não confunda glissando contínuo com sequência discreta de notas."
+  };
+  if (/acorde|três sons|invers/.test(t)) return {
+    explanation: "Acorde de três sons é uma tríade formada por fundamental, terça e quinta. Pode ser maior, menor, aumentado ou diminuto conforme a qualidade das terças e da quinta. No estado fundamental, a fundamental está no baixo; na primeira inversão, a terça; na segunda, a quinta.",
+    example: "Dó maior: dó-mi-sol. Primeira inversão: mi-sol-dó; segunda: sol-dó-mi. A inversão muda a disposição, não a identidade básica do acorde.",
+    method: "Empilhe terças a partir da fundamental, conte intervalos e identifique a nota mais grave para determinar o estado."
+  };
+  return {
+    explanation: "Estude o conceito pela definição, representação na partitura, função musical e relação com os demais elementos. Compare exemplos escritos e sonoros, observando altura, duração, intensidade, timbre, articulação e contexto.",
+    example: "Construa um exemplo curto, escreva-o no pentagrama e explique o efeito produzido. Depois altere um elemento e compare o resultado.",
+    method: "Faça leitura rítmica, leitura de notas e análise teórica separadamente antes de integrar as três habilidades."
+  };
+}
+
+function nursingUnit(title: string) {
+  const t = lower(title);
+  if (/deontologia|ética|sigilo|responsabilidade|lei nº 7\.498|cofen/.test(t)) return {
+    explanation: "O exercício da Enfermagem é regulado por lei, normas profissionais e princípios éticos. O técnico atua integrado à equipe, sob orientação e supervisão do enfermeiro, dentro das competências legais. Sigilo protege informações do paciente e admite exceções justificadas por dever legal, justa causa ou autorização, observadas as normas aplicáveis.",
+    example: "Ao perceber uma informação clínica sensível, o profissional deve compartilhá-la apenas com quem participa legitimamente do cuidado, registrando e comunicando o necessário pelos canais institucionais.",
+    method: "Estude cada norma pelo texto vigente: âmbito, profissionais alcançados, competências, proibições, deveres, sanções e exceções. Não use resoluções antigas como se fossem necessariamente vigentes."
+  };
+  if (/sinais vitais|pressão|temperatura|pulso|respira|oxigen/.test(t)) return {
+    explanation: "Sinais vitais ajudam a avaliar funções fisiológicas e tendências clínicas. A aferição exige técnica adequada, equipamento calibrado, identificação do paciente, repouso quando indicado, registro do valor, unidade, horário e condições da medida. Um valor isolado deve ser interpretado junto ao quadro clínico e aos parâmetros institucionais.",
+    example: "Uma pressão arterial deve ser medida com manguito adequado ao braço, paciente posicionado corretamente e sem conversa durante a aferição. Resultado inesperado deve ser reavaliado e comunicado conforme protocolo.",
+    method: "Conheça técnica, fatores que alteram a medida, faixa de referência adotada pelo serviço e sinais de alerta. Não atrase comunicação de deterioração clínica."
+  };
+  if (/medicamento|farmacolog|cálculo|dose|via de administração/.test(t)) return {
+    explanation: "Administração segura exige conferir prescrição, paciente, medicamento, dose, via, horário, registro, indicação e resposta, além de alergias, validade, diluição, compatibilidade e condições clínicas. Cálculos precisam manter unidades consistentes. O profissional deve respeitar competências, protocolos e supervisão.",
+    example: "Se a prescrição indicar 500 mg e a apresentação disponível tiver 250 mg por comprimido, a quantidade matemática é 2 comprimidos. Isso não substitui conferência da prescrição, via, apresentação, paciente e autorização institucional.",
+    method: "Escreva os dados com unidades, converta antes de calcular e faça estimativa de plausibilidade. Em dúvida, interrompa a administração e confirme com o enfermeiro/farmacêutico responsável."
+  };
+  if (/esteril|desinfec|assepsia|infecção|isolamento|precaução|higiene das mãos/.test(t)) return {
+    explanation: "Prevenção de infecções envolve higiene das mãos, precauções padrão, uso adequado de equipamentos de proteção, limpeza, desinfecção, esterilização e processamento seguro de materiais. Desinfecção reduz microrganismos em objetos; esterilização elimina todas as formas microbianas viáveis, inclusive esporos, quando o processo é validado.",
+    example: "Material crítico que penetra tecido estéril exige processamento compatível com esterilização. Material não crítico, em contato com pele íntegra, pode exigir limpeza e desinfecção conforme classificação e protocolo.",
+    method: "Classifique o material pelo risco, siga fluxo limpo/sujo, respeite embalagem, indicador, rastreabilidade e validade. Precauções específicas dependem da via de transmissão."
+  };
+  if (/vacina|imuniza|rede de frio|pni/.test(t)) return {
+    explanation: "Imunização estimula proteção individual e coletiva. Vacinas variam quanto à plataforma, esquema, idade, intervalo, conservação e contraindicações. Rede de frio mantém condições de temperatura e rastreabilidade desde armazenamento até administração. Calendários e notas técnicas podem ser atualizados pelo Ministério da Saúde.",
+    example: "Antes de administrar, confira pessoa, vacina, dose, via, idade, intervalo, lote, validade, aspecto e condições de conservação. Registre a aplicação e oriente sobre eventos esperados e sinais que exigem avaliação.",
+    method: "Use sempre o calendário e manual vigentes do PNI. Diferencie contraindicação verdadeira, precaução e falsa contraindicação; não memorize calendário sem data de referência."
+  };
+  if (/primeiros socorros|hemorragia|choque|queimadura|trauma|reanimação|rcp|convulsão|intoxica/.test(t)) return {
+    explanation: "Em urgências, a prioridade é segurança da cena, avaliação inicial, acionamento do serviço de emergência e intervenções compatíveis com treinamento e protocolo. Reconheça risco imediato à vida, alterações de consciência, respiração e circulação. Não realize procedimentos invasivos fora da competência.",
+    example: "Diante de pessoa inconsciente, verifique segurança, responsividade e respiração, peça ajuda e acione o serviço de emergência. Inicie manobras indicadas pelo protocolo e treinamento, sem atrasar o chamado.",
+    method: "Estude algoritmos atuais de suporte básico de vida e protocolos locais. Diferencie conduta leiga, atuação do técnico e decisão clínica do enfermeiro/médico."
+  };
+  if (/gestante|parturiente|puérpera|recém-nascido|aleitamento|pediátric|materno-infantil/.test(t)) return {
+    explanation: "A assistência materno-infantil considera as necessidades da gestante, parturiente, puérpera, recém-nascido e criança, com foco em acolhimento, vigilância, prevenção, vínculo, aleitamento e identificação precoce de sinais de risco. A conduta deve seguir protocolos atualizados e respeitar a atuação de cada profissional.",
+    example: "No puerpério, observe sangramento, sinais vitais, dor, involução uterina conforme atribuição e protocolo, amamentação e estado emocional; alterações relevantes devem ser comunicadas prontamente.",
+    method: "Organize o estudo por ciclo de vida: alterações esperadas, sinais de alerta, prevenção, cuidados, registro e encaminhamento."
+  };
+  if (/saúde pública|sus|tuberculose|hanseníase|diabetes|hipertensão|epidemi/.test(t)) return {
+    explanation: "Saúde pública trabalha com promoção, prevenção, vigilância, tratamento e reabilitação em nível individual e coletivo. O SUS se orienta por universalidade, integralidade e equidade, com organização regionalizada e hierarquizada. A atenção básica coordena o cuidado e articula a rede.",
+    example: "No acompanhamento de pessoa com hipertensão, o cuidado inclui aferição padronizada, adesão terapêutica, orientação, avaliação de risco, registro e encaminhamento quando necessário.",
+    method: "Para cada agravo, estude agente/causa, transmissão, sinais, diagnóstico, prevenção, vigilância, tratamento e papel da equipe. Use protocolos oficiais atuais."
+  };
+  if (/anatomia|fisiologia|sistema cardiovascular|respiratório|digestivo|urinário|nervoso|endócrino/.test(t)) return {
+    explanation: "Anatomia descreve estruturas; fisiologia explica seu funcionamento. Estude cada sistema relacionando órgãos, localização, função, mecanismos de regulação e sinais de alteração. A compreensão normal é pré-requisito para reconhecer manifestações de doença.",
+    example: "O sistema cardiovascular transporta sangue por coração e vasos. Alterações de débito cardíaco e resistência vascular podem modificar perfusão e pressão arterial.",
+    method: "Faça mapas órgão → função → mecanismo → sinal clínico. Relacione sistemas, pois alterações raramente ficam isoladas."
+  };
+  return {
+    explanation: "Organize o assunto em fundamento científico, finalidade do cuidado, avaliação, planejamento, execução segura, registro e reavaliação. Diferencie o que o técnico pode executar, o que exige supervisão e o que é decisão privativa de outro profissional.",
+    example: "Antes de qualquer cuidado, confirme identidade, explique o procedimento, preserve privacidade, higienize as mãos, avalie riscos, execute conforme protocolo e registre o resultado.",
+    method: "Use sempre protocolos institucionais e fontes oficiais atualizadas. Em situações reais, a aula não substitui treinamento, supervisão ou avaliação clínica."
+  };
+}
+
+function lawUnit(subjectName: string, title: string) {
+  const t = lower(title);
+  const admin = /administrativo/.test(lower(subjectName));
+  if (/princípio/.test(t) || /princípios/.test(t)) return {
+    explanation: "Princípios são normas que orientam interpretação e atuação administrativa. No art. 37 da Constituição, a Administração direta e indireta observa legalidade, impessoalidade, moralidade, publicidade e eficiência (LIMPE). Outros princípios, como motivação, razoabilidade, proporcionalidade, continuidade, segurança jurídica e autotutela, são desenvolvidos pela Constituição, legislação e jurisprudência.",
+    example: "Uma decisão que favorece pessoa específica sem critério público pode violar impessoalidade. A divulgação de dados pessoais, por outro lado, deve respeitar transparência e proteção legal da intimidade.",
+    method: "Para cada princípio, registre fundamento, conteúdo, exemplo, limite e diferença em relação aos demais. Não trate princípios como palavras intercambiáveis."
+  };
+  if (/ato administrativo/.test(t) || /elementos do ato|atributos/.test(t)) return {
+    explanation: "Ato administrativo é manifestação da Administração, ou de quem exerça função administrativa, sob regime de direito público e destinada a produzir efeitos jurídicos. Analise competência, finalidade, forma, motivo e objeto. Atributos tradicionalmente estudados incluem presunção de legitimidade/veracidade, imperatividade e autoexecutoriedade, esta última não presente em todos os atos.",
+    example: "Uma multa exige autoridade competente, finalidade pública, forma e procedimento adequados, motivo comprovado e objeto permitido. A ausência de requisito essencial pode comprometer a validade.",
+    method: "Resolva casos verificando cada elemento separadamente. Diferencie anulação (ilegalidade) de revogação (mérito, nos limites legais) e examine possibilidade de convalidação."
+  };
+  if (/poder administrativo|poder de polícia|poder hierárquico|poder disciplinar|poder regulamentar/.test(t)) return {
+    explanation: "Poderes administrativos são instrumentos jurídicos para cumprir funções públicas, sempre limitados pela lei e pelos direitos fundamentais. Poder hierárquico organiza e distribui funções; disciplinar apura infrações e aplica sanções a sujeitos vinculados; regulamentar expede atos normativos secundários; polícia condiciona ou restringe direitos em benefício de interesses públicos, dentro dos limites legais.",
+    example: "A chefia pode distribuir tarefas no âmbito hierárquico, mas não pode criar sanção sem base normativa nem usar competência para finalidade pessoal.",
+    method: "Identifique fundamento, destinatário, finalidade, limites, atributos e controle. Excesso e desvio de poder são formas de abuso."
+  };
+  if (/organização administrativa|administração pública|descentralização|desconcentração|órgãos/.test(t)) return {
+    explanation: "Administração Pública em sentido subjetivo/orgânico identifica pessoas e órgãos que exercem a função administrativa; em sentido objetivo/material, identifica a própria atividade administrativa. Desconcentração distribui competências dentro da mesma pessoa jurídica; descentralização transfere execução ou titularidade nos termos legais a outra pessoa ou delegatário.",
+    example: "A criação de departamentos dentro de um ministério é desconcentração. A instituição de autarquia por lei cria pessoa jurídica da Administração indireta, caracterizando descentralização.",
+    method: "Pergunte se surgiu outra pessoa jurídica, quem é titular da atividade, qual o vínculo de controle e se há hierarquia ou tutela/vinculação."
+  };
+  if (/processo administrativo|contraditório|ampla defesa|pad/.test(t)) return {
+    explanation: "Processo administrativo é sequência juridicamente organizada de atos voltados à decisão administrativa. Deve observar legalidade, finalidade, motivação, razoabilidade, proporcionalidade, contraditório e ampla defesa quando houver litigantes ou acusados, além das normas específicas aplicáveis.",
+    example: "Em processo disciplinar, o servidor deve conhecer a imputação, ter oportunidade de produzir defesa e provas e receber decisão motivada, observadas as regras legais.",
+    method: "Estude fases, competência, prazos, intimação, instrução, decisão, recurso e revisão. Identifique qual lei rege o ente e o procedimento."
+  };
+  if (/agente público|servidor/.test(t)) return {
+    explanation: "Agente público é expressão ampla para quem exerce função pública, ainda que temporariamente ou sem remuneração, conforme o regime jurídico aplicável. As categorias incluem agentes políticos, servidores estatutários, empregados públicos, temporários e particulares em colaboração, entre outras classificações doutrinárias.",
+    example: "Um mesário convocado exerce função pública temporária, embora não seja servidor efetivo. Um empregado de empresa estatal possui vínculo celetista, sem deixar de se submeter a regras públicas específicas.",
+    method: "Diferencie vínculo, forma de investidura, regime, atribuições e responsabilidade. Não confunda cargo, emprego e função pública."
+  };
+  if (/constituição|art\. 5|art\. 42|art\. 144|art\. 125/.test(t)) return {
+    explanation: "A Constituição é a norma superior do ordenamento. Em provas, a leitura deve ser literal e sistemática: identifique o sujeito da norma, o verbo, as condições, as exceções, a competência e a relação com outros dispositivos. O art. 5º reúne direitos e garantias fundamentais; os arts. 42 e 144 tratam, respectivamente, dos militares dos estados/DF e da segurança pública; o art. 125 disciplina a organização da Justiça estadual.",
+    example: "Ao ler um dispositivo de competência, destaque quem exerce a atribuição e em quais condições. Não transfira competência de um órgão para outro por semelhança de nomes.",
+    method: "Leia o texto constitucional vigente, marque caput, incisos, parágrafos e remissões. Resolva questões literais e casos de aplicação sem substituir o texto por resumos."
+  };
+  if (/lei|decreto|pacto|declaração|convenção|estatuto|código|resolução/.test(t)) return {
+    explanation: "O estudo de legislação deve partir do texto normativo vigente e do recorte exato indicado no edital. Identifique objeto, âmbito de aplicação, destinatários, conceitos, competências, direitos, deveres, procedimentos, prazos, sanções e exceções. Uma lei pode ter sido alterada, regulamentada ou parcialmente revogada.",
+    example: "Ao estudar um artigo, transforme-o em perguntas: quem está sujeito à norma? O que deve, pode ou não pode fazer? Em qual situação? Há prazo? Existe exceção? Qual consequência está prevista?",
+    method: "Consulte versão consolidada em fonte oficial, registre a data da consulta e confira alterações posteriores. Não memorize numeração ou redação com base em apostila sem verificar a norma."
+  };
+  if (/crime|pena|penal|tortura|abuso de autoridade|hediondo|ação penal/.test(t)) return {
+    explanation: "No Direito Penal, a análise parte do princípio da legalidade e da lei vigente ao tempo do fato, observadas as regras de aplicação da lei penal no tempo e no espaço. Para o crime, examine tipicidade, ilicitude e culpabilidade, além de sujeitos, conduta, resultado, nexo causal e elemento subjetivo quando pertinentes.",
+    example: "Para distinguir dolo e culpa, verifique se houve vontade e consciência dos elementos do tipo ou violação do dever objetivo de cuidado com resultado previsível nos termos legais. A conclusão depende dos fatos e do tipo penal.",
+    method: "Leia o tipo legal, destaque verbo, objeto, sujeito, elemento subjetivo, qualificadoras e causas de aumento/diminuição. Diferencie consumação, tentativa, desistência voluntária e arrependimento eficaz."
+  };
+  if (/inquérito|prova|busca|apreensão|processo penal|juiz|ministério público/.test(t)) return {
+    explanation: "O Processo Penal organiza investigação, acusação, defesa, produção de provas e julgamento, sob garantias constitucionais. O inquérito é procedimento investigatório pré-processual e não se confunde com a ação penal. Provas devem ser obtidas e produzidas conforme a Constituição e o CPP, com atenção à licitude, contraditório e cadeia de custódia quando aplicável.",
+    example: "A cadeia de custódia documenta o percurso do vestígio desde o reconhecimento até o descarte, permitindo rastrear coleta, acondicionamento, transporte, recebimento e análise.",
+    method: "Localize a fase, o sujeito processual, a competência e a regra aplicável. Diferencie elemento informativo de prova judicializada e estude exceções previstas em lei."
+  };
+  if (/direitos humanos|declaração universal|pacto|refugi|imigr|tortura|tribunal penal|uso dos instrumentos/.test(t)) return {
+    explanation: "Direitos Humanos protegem a dignidade e limitam o exercício do poder. Estude titularidade, universalidade, indivisibilidade, interdependência, deveres de respeitar, proteger e promover, instrumentos nacionais e internacionais e mecanismos de controle. Em segurança pública, legalidade, necessidade, proporcionalidade, prestação de contas e proteção da vida são centrais.",
+    example: "Uma intervenção estatal deve ter base legal, finalidade legítima e uso proporcional dos meios. A existência de uma finalidade pública não autoriza tratamento cruel, discriminatório ou arbitrário.",
+    method: "Diferencie declaração, tratado, Constituição e lei. Estude status e incorporação dos tratados no Brasil e confira o dispositivo específico do edital."
+  };
+  return {
+    explanation: "Estude o instituto com base no texto legal e na doutrina compatível com o nível da prova. Identifique conceito, fundamento, requisitos, sujeitos, procedimento, efeitos, exceções e formas de controle. Compare institutos próximos para evitar confusão em alternativas.",
+    example: "Transforme a regra em um caso hipotético e verifique passo a passo se os requisitos estão presentes. Se faltar um elemento legal, explique por que a consequência não se aplica.",
+    method: "Use legislação consolidada, fichas de artigos e questões. Em caso de divergência, priorize o texto vigente e a orientação jurisprudencial aplicável ao edital."
+  };
+}
+
+function genericUnit(subject: string, title: string) {
+  return {
+    explanation: "O item do edital exige domínio de “" + title + "”. Comece delimitando exatamente o conceito e sua finalidade dentro de " + subject + ". Identifique os termos técnicos, as partes que compõem o assunto, as classificações aceitas e as relações com os tópicos anteriores e posteriores. Não basta reconhecer o nome: é necessário explicar o mecanismo e justificar sua aplicação.",
+    example: "Construa um caso simples em que “" + title + "” apareça. Identifique os dados relevantes, explique qual conceito está sendo usado, descreva as etapas do raciocínio e conclua. Depois modifique uma condição do caso e observe se a resposta muda.",
+    method: "Faça uma ficha com: definição precisa; elementos; classificação; regra geral; exceções; exemplo; conceito parecido; erro comum; e uma questão autoral. Revise a ficha sem consultar o material."
+  };
+}
+
+function explainUnit(subject: Subject, title: string) {
+  const name = lower(subject.name);
+  return mathUnit(title) && /matemática/.test(name) ? mathUnit(title)!
+    : portugueseUnit(title) && /português/.test(name) ? portugueseUnit(title)!
+    : englishUnit(title) && /inglês/.test(name) ? englishUnit(title)!
+    : historyUnit(title) && /história/.test(name) ? historyUnit(title)!
+    : geographyUnit(title) && /geografia/.test(name) ? geographyUnit(title)!
+    : musicUnit(title) && /musical/.test(name) ? musicUnit(title)!
+    : nursingUnit(title) && /enfermagem/.test(name) ? nursingUnit(title)!
+    : lawUnit(subject.name, title);
+}
+
+function renderUnits(subject: Subject, units: { code: string; title: string }[]) {
+  return units.map((unit) => {
+    const guide = explainUnit(subject, unit.title);
+    return "### " + unit.code + " · " + unit.title + "\n\n" + guide.explanation + "\n\n**Exemplo explicado:** " + guide.example + "\n\n**Como resolver/estudar:** " + guide.method + "\n\n**Verificação de domínio:** explique o conceito sem olhar, crie um segundo exemplo e responda: qual condição faria a regra deixar de se aplicar?";
+  }).join("\n\n---\n\n");
 }
 
 export function buildStudyLesson(subject: Subject, topic: Topic): StudyLesson {
-  const guide = subjectGuide(subject, topic);
-  const subtopics = topic.subtopics.map((item) => "- **" + item.code + " " + clean(item.title) + "**").join("\n");
-  const scope = subtopics || "- **" + topic.code + " " + clean(topic.title) + "**";
-  const subjectName = subject.name;
+  const units = unitsOf(topic);
+  const detailedUnits = renderUnits(subject, units);
+  const isLaw = /direito|legislação|humanos/.test(lower(subject.name));
+  const isHealth = /enfermagem/.test(lower(subject.name));
+  const isMath = /matemática/.test(lower(subject.name));
+  const isLanguage = /português|inglês/.test(lower(subject.name));
+  const studyMethod = isMath
+    ? "Resolva em papel, mostrando cada transformação. Faça primeiro um exemplo guiado, depois um exercício sem consulta e, por fim, uma questão contextualizada. Confira sinal, unidade, domínio e plausibilidade."
+    : isLanguage
+      ? "Leia o enunciado e o contexto antes de classificar. Identifique a pista linguística, justifique a regra e compare alternativas. Produza frases próprias e altere uma palavra para observar a mudança de sentido ou estrutura."
+      : isLaw
+        ? "Leia a norma vigente e transforme cada dispositivo em perguntas objetivas. Separe regra, exceção, competência, prazo e consequência. Em questões, volte ao artigo e identifique a palavra que torna a alternativa correta ou incorreta."
+        : isHealth
+          ? "Associe fundamento científico, avaliação, segurança, execução, registro e comunicação. Use protocolos oficiais e institucionais atualizados. O material é didático e não substitui prática supervisionada nem protocolo clínico."
+          : "Estude em três passagens: compreensão do contexto, organização dos conceitos e aplicação em questões. Explique relações de causa e consequência, compare exemplos e revise os erros.";
+  const scope = units.map((u) => u.code + " " + u.title);
   return {
     title: clean(topic.title),
-    objective: "Dominar o tópico do edital de " + subjectName + ", compreender seus conceitos e conseguir aplicá-los em questões.",
-    estimatedMinutes: Math.max(25, Math.min(90, 20 + topic.subtopics.length * 5)),
+    objective: "Dominar " + clean(topic.title) + " em " + subject.name + ", cobrindo individualmente os " + units.length + " item(ns) identificados no edital e aplicando o conhecimento em questões.",
+    estimatedMinutes: Math.max(35, Math.min(240, 25 + units.length * 12)),
     sections: [
-      { title: "1. O que você precisa dominar", content: "**Matéria:** " + subjectName + "\n\n**Tópico do edital:** " + clean(topic.title) + "\n\n" + guide.lens + "\n\nO estudo deve cobrir todos os itens abaixo, sem pular os subitens:\n\n" + scope },
-      { title: "2. Como construir o conhecimento", content: guide.steps + "\n\n**Regra de ouro:** não avance só porque terminou a leitura. Avance quando conseguir explicar o conceito sem olhar, reconhecer um exemplo e justificar por que uma alternativa está errada." },
-      { title: "3. Exemplo aplicado e raciocínio", content: guide.example + "\n\nAgora faça o mesmo com o tópico **" + clean(topic.title) + "**: crie um caso, identifique os dados relevantes, explique qual conceito se aplica e justifique a conclusão. Se houver subitens, faça um exemplo para cada um." },
-      { title: "4. Subtemas em checklist", content: "Use esta lista como roteiro de cobertura. Marque mentalmente cada item somente depois de conseguir defini-lo, explicá-lo e aplicá-lo:\n\n" + scope + "\n\nPara cada item, produza três registros: **definição em uma frase; exemplo próprio; erro ou confusão que deve evitar**." },
-      { title: "5. Pegadinhas e erros frequentes", content: guide.traps + "\n\n**Técnica de prova:** desconfie de alternativas com “sempre”, “nunca”, “somente” e “qualquer”, mas não as descarte automaticamente. Confira se a regra realmente admite exceções. Em legislação, a redação vigente prevalece sobre resumos antigos." },
-      { title: "6. Treino de recuperação ativa", content: "Responda sem consultar o texto:\n\n1. Qual é o conceito central de **" + clean(topic.title) + "**?\n2. Quais são seus elementos, etapas, propriedades ou classificações?\n3. Como você explicaria cada subtema do edital?\n4. Qual exemplo demonstra o conceito?\n5. Com qual assunto próximo ele costuma ser confundido?\n6. Como uma banca poderia transformar essa confusão em alternativa errada?\n\n**Correção:** compare sua resposta com as seções anteriores. Toda resposta vaga deve virar uma dúvida específica para revisar." },
-      { title: "7. Revisão espaçada e domínio", content: "**No mesmo dia:** faça um resumo de memória e resolva questões.\n\n**Após 24 horas:** tente explicar os conceitos sem reler.\n\n**Após 7 dias:** refaça questões erradas e revise os pontos fracos.\n\n**Após 30 dias:** faça uma revisão cumulativa.\n\nConsidere o tópico dominado quando conseguir explicar os conceitos, resolver questões inéditas e justificar por que as alternativas incorretas estão erradas." },
+      { title: "1. Aula aprofundada: conceitos e explicações", content: "## Roteiro desta aula\n\n" + bullets(scope) + "\n\nA aula abaixo separa cada item do edital para evitar que subtemas sejam apenas citados. Leia a definição, acompanhe o exemplo e pratique o método de resolução.\n\n" + detailedUnits },
+      { title: "2. Fundamentos e conexões entre os assuntos", content: "O conhecimento não deve ficar fragmentado. Relacione cada item aos seus pré-requisitos e às consequências que produz. Pergunte: **qual problema esse conceito resolve? De que informação depende? Com qual conceito pode ser confundido? Em que situação deixa de valer?**\n\n" + studyMethod + "\n\n**Mapa de conexões:**\n" + units.map((u, i) => (i + 1) + ". " + u.title + (i < units.length - 1 ? " → compare com " + units[i + 1]!.title : " → integre com o tópico completo")).join("\n") },
+      { title: "3. Comparações que evitam confusões", content: "Para cada par de conceitos próximos, faça uma tabela com definição, elemento distintivo, exemplo e contraexemplo. Em questões objetivas, a banca costuma trocar uma condição, um sujeito, uma unidade, um tempo verbal ou uma exceção para tornar uma alternativa quase correta.\n\n" + units.map((u) => "- **" + u.title + "**: diferencie a definição central das aplicações semelhantes; procure a condição que delimita seu uso.").join("\n") },
+      { title: "4. Erros frequentes e estratégia de prova", content: "1. Decorar o título sem saber explicar o mecanismo.\n2. Ignorar condições, exceções, unidades ou contexto.\n3. Confundir termos próximos por semelhança de nome.\n4. Responder por intuição sem localizar a pista do enunciado.\n5. Não revisar o motivo do erro.\n\n**Estratégia:** leia o comando, delimite o assunto, elimine alternativas incompatíveis com a regra e confirme a resposta com uma justificativa. Em legislação e saúde, confira a versão vigente da norma/protocolo." },
+      { title: "5. Exercícios de fixação comentados", content: units.map((u, i) => "**Questão " + (i + 1) + " · " + u.title + "**\n\nExplique o conceito central de “" + u.title + "” e dê um exemplo em que ele se aplica.\n\n**Resolução esperada:** a resposta deve apresentar a definição, mencionar os elementos essenciais descritos na seção 1, aplicar corretamente a regra ao exemplo e explicar por que uma situação diferente não se enquadra. Respostas que apenas repetem o nome do tópico não demonstram domínio.").join("\n\n") + "\n\n**Questão integradora:** escolha dois itens desta aula e explique como se relacionam. Depois crie uma alternativa errada que confunda os dois conceitos e escreva o motivo do erro." },
+      { title: "6. Revisão ativa: teste sem consulta", content: "Responda por escrito, sem abrir a aula:\n\n1. Defina o tema com precisão.\n2. Explique cada item do roteiro em até três frases.\n3. Dê um exemplo e um contraexemplo de cada item.\n4. Quais condições, exceções ou limites precisam ser observados?\n5. Qual é a confusão mais provável em uma questão objetiva?\n6. Como você justificaria a resposta citando a regra, o cálculo, o texto ou o processo correto?\n\n**Critério:** se não conseguir explicar sem consultar, marque o item para revisão. Não considere leitura concluída como sinônimo de aprendizagem." },
+      { title: "7. Plano de domínio e revisão espaçada", content: "**Primeiro contato:** estude a seção 1 e escreva dúvidas.\n\n**Após 24 horas:** refaça os exemplos sem olhar e responda à revisão ativa.\n\n**Após 7 dias:** resolva questões inéditas e revise somente os erros.\n\n**Após 30 dias:** faça revisão cumulativa misturando este tópico com outros da mesma matéria.\n\n**Domínio real:** você explica todos os itens do edital, aplica o conceito em situações novas, reconhece exceções e justifica por que alternativas incorretas estão erradas." },
     ],
   };
 }
