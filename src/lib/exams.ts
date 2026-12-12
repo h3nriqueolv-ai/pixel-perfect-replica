@@ -19,26 +19,38 @@ type EsaSubject = Subject & { areas: string[]; notes: string[] };
 const esa = esaSyllabus as EsaSubject[];
 const esaByArea = Object.fromEntries((["geral", "musica", "saude"] as const).map((area) => [area, esa.filter((s) => s.areas.includes(area)).map((s) => ({ ...s, topics: s.topics.map((t) => ({ ...t, id: `esa-${area}:${t.id}`, subtopics: t.subtopics.map((st) => ({ ...st, id: `esa-${area}:${st.id}` })) })) }))])) as Record<Area, EsaSubject[]>;
 export const ESA_SOURCE = { title: "Edital nº 1/SCA, de 26/03/2026 · matrícula em 2027", url: "https://in.gov.br/web/dou/-/edital-n-1/sca-de-26-de-marco-de-2026-695927260", revisionUrl: "https://in.gov.br/web/dou/-/edital-n-2/sca-702972877" };
-export function contentFor(scope: ExamScope) {
+function buildContent(scope: ExamScope) {
   const search = searchForScope(scope);
   const subjects = scope === "pmerj" ? SUBJECTS : esaByArea[search.area];
+  const subjectNames = new Map(subjects.map((subject) => [subject.id, subject.name]));
+  const topicNames = new Map<string, string>();
+  for (const subject of subjects) {
+    for (const topic of subject.topics) {
+      if (!topicNames.has(topic.id)) topicNames.set(topic.id, topic.title);
+      for (const subtopic of topic.subtopics) {
+        if (!topicNames.has(subtopic.id)) topicNames.set(subtopic.id, subtopic.title);
+      }
+    }
+  }
+
   return {
     scope, ...search, name: scope === "pmerj" ? "PMERJ" : "ESA", subjects,
     questions: scope === "pmerj" ? QUESTIONS : [],
     source: scope === "pmerj" ? EDITAL_SOURCE : ESA_SOURCE,
     nextExam: scope === "pmerj" ? NEXT_EXAM : { date: null, status: "Edição de admissão para matrícula em 2027. Consulte o calendário do edital; não é anúncio de um novo concurso.", checkedAt: "2026-05-04" },
-    subjectName: (id: string) => subjects.find((s) => s.id === id)?.name ?? id,
-    topicName: (id: string) => {
-      for (const subject of subjects) {
-        for (const topic of subject.topics) {
-          if (topic.id === id) return topic.title;
-          const subtopic = topic.subtopics.find((item) => item.id === id);
-          if (subtopic) return subtopic.title;
-        }
-      }
-      return id;
-    },
+    subjectName: (id: string) => subjectNames.get(id) ?? id,
+    topicName: (id: string) => topicNames.get(id) ?? id,
   };
+}
+
+const contentCache = new Map<ExamScope, ReturnType<typeof buildContent>>();
+
+export function contentFor(scope: ExamScope) {
+  const cached = contentCache.get(scope);
+  if (cached) return cached;
+  const content = buildContent(scope);
+  contentCache.set(scope, content);
+  return content;
 }
 export function rememberExam(search: ExamSearch) {
   try { localStorage.setItem("prontidao:last-exam", JSON.stringify(search)); } catch { /* Storage can be unavailable. */ }
