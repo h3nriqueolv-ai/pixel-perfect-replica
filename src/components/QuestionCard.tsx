@@ -1,8 +1,8 @@
 import { useExam } from "@/lib/exam-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { consumeTextStream } from "@/lib/text-stream";
-import { useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+const ReactMarkdown = lazy(() => import("react-markdown"));
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -155,7 +155,7 @@ export function QuestionCard({ q, onNext, showComments = true }: { q: Question; 
           <section className="anim-rise mt-8 rounded border-l-4 border-accent bg-muted/50 p-5">
             <p className="eyebrow mb-3 text-muted-foreground">Resolução comentada · gerada por IA · {generated ? "inédito (não oficial)" : `gabarito oficial ${EXAM_SOURCE.banca}`}</p>
             <div className="prose-sm space-y-3 [&_h2]:mt-5 [&_h2]:text-base [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold">
-              <ReactMarkdown>{explanation}</ReactMarkdown>
+              <Suspense fallback={<p className="text-sm text-muted-foreground">Formatando explicação…</p>}><ReactMarkdown>{explanation}</ReactMarkdown></Suspense>
             </div>
           </section>
         )}
