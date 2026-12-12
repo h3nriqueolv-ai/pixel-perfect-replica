@@ -594,6 +594,18 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Seis trabalhadores, com produtividade idêntica, concluem um serviço em 12 dias. Mantidas as condições, quanto tempo levariam 8 trabalhadores?", "9 dias", ["16 dias", "10 dias", "14 dias"], "A relação entre número de trabalhadores e tempo é inversamente proporcional: 6 × 12 = 8 × x. Logo, x = 72/8 = 9 dias.");
     add("Uma receita para 4 pessoas usa 300 g de farinha. Mantida a proporção, quanto será necessário para 10 pessoas?", "750 g", ["600 g", "720 g", "900 g"], "A quantidade de farinha é diretamente proporcional ao número de pessoas: 300/4 = 75 g por pessoa; 75 × 10 = 750 g.");
     add("Em um mapa de escala 1:50.000, uma distância mede 3,6 cm. Qual é a distância real?", "1,8 km", ["180 m", "18 km", "500 m"], "Cada centímetro representa 50.000 cm. Então 3,6 × 50.000 = 180.000 cm = 1.800 m = 1,8 km. A conversão de unidades é parte da solução.");
+  } else if (math && /probabilidade condicional/.test(t)) {
+    add("Sabendo que P(A∩B)=0,18 e P(B)=0,30, qual é P(A|B)?", "0,6", ["0,12", "0,48", "1,67"], "P(A|B)=P(A∩B)/P(B)=0,18/0,30=0,6. A condição B restringe o espaço de referência.");
+    add("Uma urna tem 5 bolas brancas e 3 pretas. Uma bola é retirada e sabe-se que ela não é preta. Qual é a probabilidade de ser branca?", "1", ["5/8", "3/8", "1/2"], "A informação de que não é preta elimina as três bolas pretas do espaço amostral. Restam apenas as cinco brancas; a probabilidade condicional é 5/5=1.");
+    add("Qual situação altera a probabilidade condicional de uma segunda retirada?", "A primeira retirada ocorre sem reposição.", ["A primeira retirada ocorre com reposição.", "Os eventos são realizados em experimentos independentes.", "O espaço amostral permanece inalterado."], "Sem reposição, o resultado da primeira retirada modifica a composição da urna e, portanto, o espaço amostral e a probabilidade da segunda.");
+  } else if (math && /probabilidade da união|união de dois eventos/.test(t)) {
+    add("Se P(A)=0,4, P(B)=0,35 e P(A∩B)=0,15, qual é P(A∪B)?", "0,60", ["0,75", "0,90", "0,20"], "P(A∪B)=P(A)+P(B)−P(A∩B)=0,4+0,35−0,15=0,60. A interseção é subtraída para não ser contada duas vezes.");
+    add("Se A e B são mutuamente exclusivos, então:", "P(A∩B)=0.", ["P(A∪B)=0.", "P(A)=P(B) necessariamente.", "P(A|B)=1 em qualquer situação."], "Eventos mutuamente exclusivos não podem ocorrer simultaneamente. Portanto, sua interseção é vazia e tem probabilidade zero.");
+    add("Dois eventos independentes têm P(A)=0,5 e P(B)=0,2. Qual é P(A∩B)?", "0,10", ["0,70", "0,30", "0,25"], "Para eventos independentes, P(A∩B)=P(A)×P(B)=0,5×0,2=0,10.");
+  } else if (math && /experimentos binomiais|eventos sucessivos|binomial/.test(t)) {
+    add("Em 4 tentativas independentes, cada uma com probabilidade de sucesso 0,5, qual é a probabilidade de obter exatamente 2 sucessos?", "3/8", ["1/4", "1/2", "1/8"], "P(X=2)=C(4,2)(0,5)²(0,5)²=6/16=3/8. A distribuição binomial exige número fixo de tentativas independentes e probabilidade constante.");
+    add("Qual condição é necessária para um modelo binomial clássico?", "Número fixo de tentativas independentes, dois resultados possíveis por tentativa e probabilidade de sucesso constante.", ["Tentativas dependentes e probabilidade variável.", "Número ilimitado de resultados por tentativa.", "Ausência de definição de sucesso."], "O modelo binomial supõe n fixo, independência, dois resultados por ensaio e probabilidade p constante.");
+    add("Em um experimento binomial com n=5 e p=0,2, qual é o valor esperado de sucessos?", "1", ["0,2", "2,5", "4"], "A esperança da binomial é E(X)=n·p=5×0,2=1.");
   } else if (math && /probabilidade/.test(t)) {
     add("Dois dados honestos são lançados. Qual é a probabilidade de a soma ser 8?", "5/36", ["1/6", "1/9", "7/36"], "Há 36 pares ordenados equiprováveis. A soma 8 ocorre em (2,6), (3,5), (4,4), (5,3) e (6,2): cinco casos favoráveis.");
     add("Uma urna contém 4 bolas vermelhas e 3 azuis. Retiram-se duas bolas sucessivamente, sem reposição. Qual é a probabilidade de ambas serem vermelhas?", "2/7", ["4/7", "1/3", "8/49"], "A probabilidade é 4/7 na primeira retirada e 3/6 na segunda, dado que a primeira foi vermelha. Produto: 4/7 × 3/6 = 2/7. Sem reposição, o espaço e as probabilidades mudam.");
@@ -606,6 +618,22 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("As notas de cinco alunos são 4, 6, 6, 8 e 16. Qual é a mediana?", "6", ["8", "7,2", "16"], "Os dados já estão em ordem. Como há cinco valores, a mediana é o terceiro: 6. A média seria 8, mostrando como um valor extremo pode puxá-la.");
     add("Um conjunto tem média 12 em 5 observações. Ao incluir uma sexta observação igual a 18, qual passa a ser a média?", "13", ["12,5", "14", "15"], "A soma inicial é 5 × 12 = 60. Com 18, a soma é 78. Dividindo por 6, a nova média é 13.");
     add("Em um gráfico, a escala vertical começa em 90 e termina em 100, mas o eixo não mostra o zero. Qual cuidado é essencial?", "A escala truncada pode ampliar visualmente diferenças pequenas.", ["A escala torna todos os valores inválidos.", "A diferença visual corresponde necessariamente à diferença percentual.", "O gráfico deve ser lido como se começasse em zero."], "O truncamento do eixo pode exagerar a percepção visual da variação. É preciso ler valores, intervalos e escala antes de comparar.");
+  } else if (math && /medidas de tempo/.test(t)) {
+    add("Uma atividade começou às 8h35 e terminou às 11h20. Qual foi sua duração?", "2h45min", ["2h35min", "3h15min", "2h55min"], "De 8h35 a 10h35 decorrem 2 horas; de 10h35 a 11h20 decorrem 45 minutos. Total: 2h45min.");
+    add("Quantos segundos existem em 2h15min?", "8.100 segundos", ["7.500 segundos", "8.000 segundos", "9.000 segundos"], "2h15min=135 minutos. 135×60=8.100 segundos.");
+    add("Um cronômetro registra 1h48min. Esse intervalo corresponde a quantos minutos?", "108 minutos", ["148 minutos", "98 minutos", "118 minutos"], "Uma hora equivale a 60 minutos. Portanto, 60+48=108 minutos.");
+  } else if (math && /medidas de comprimento/.test(t)) {
+    add("Converta 3,75 km em metros.", "3.750 m", ["375 m", "37.500 m", "3.075 m"], "1 km=1.000 m. Logo, 3,75×1.000=3.750 m.");
+    add("Uma fita de 2,4 m é cortada em pedaços de 30 cm. Quantos pedaços completos são obtidos?", "8", ["6", "7", "9"], "2,4 m=240 cm. 240÷30=8 pedaços.");
+    add("Quantos centímetros correspondem a 0,08 km?", "8.000 cm", ["800 cm", "80.000 cm", "800.000 cm"], "0,08 km=80 m. Como 1 m=100 cm, são 8.000 cm.");
+  } else if (math && /medidas de superfície/.test(t)) {
+    add("Converta 2,5 m² em cm².", "25.000 cm²", ["250 cm²", "2.500 cm²", "250.000 cm²"], "1 m²=(100 cm)²=10.000 cm². Então 2,5×10.000=25.000 cm².");
+    add("Um piso retangular mede 4 m por 350 cm. Qual é a área em m²?", "14 m²", ["140 m²", "1,4 m²", "12 m²"], "350 cm=3,5 m. A área é 4×3,5=14 m². As unidades devem ser compatibilizadas antes da multiplicação.");
+    add("Ao converter 1 m² para dm², o fator de conversão é:", "100", ["10", "1.000", "1.000.000"], "Como 1 m=10 dm, ao converter área o fator é elevado ao quadrado: 10²=100 dm².");
+  } else if (math && /medidas de capacidade/.test(t)) {
+    add("Uma garrafa contém 1,75 L. Quantos mililitros isso representa?", "1.750 mL", ["175 mL", "17.500 mL", "750 mL"], "1 L=1.000 mL. Portanto, 1,75×1.000=1.750 mL.");
+    add("Um recipiente de 2,4 L recebe doses de 150 mL. Quantas doses completas cabem?", "16", ["14", "15", "18"], "2,4 L=2.400 mL. 2.400÷150=16 doses.");
+    add("Qual volume é maior?", "0,85 L", ["750 mL", "0,8 L", "800 mL"], "0,85 L=850 mL, maior que 750 mL e 800 mL. Converta para a mesma unidade antes de comparar.");
   } else if (math && /geometr|perímetro|área|volume|pitágoras|comprimento|superfície|capacidade/.test(t)) {
     add("Um terreno retangular mede 18 m por 12 m. Será cercado com três voltas de arame, sem descontar portões. Quantos metros de arame são necessários?", "180 m", ["60 m", "360 m", "216 m"], "O perímetro é 2(18+12)=60 m. Três voltas exigem 3×60=180 m. Não se deve confundir perímetro com área.");
     add("Uma caixa retangular mede 40 cm × 30 cm × 20 cm. Qual é seu volume em litros?", "24 L", ["2,4 L", "240 L", "90 L"], "V=40×30×20=24.000 cm³. Como 1.000 cm³ equivalem a 1 L, o volume é 24 L.");
