@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Shield, BookOpen, ArrowRight, Crosshair, GraduationCap, Sparkles, LockKeyhole, Check } from "lucide-react";
+import { Shield, ArrowRight, Crosshair, GraduationCap, Sparkles, LockKeyhole, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { rememberedExam, rememberExam, type ExamSearch } from "@/lib/exams";
