@@ -602,7 +602,7 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Em um grupo de 40 pessoas, 23 estudam Inglês, 19 estudam Espanhol e 8 estudam ambos. Quantas não estudam nenhum dos dois idiomas?", "6", ["8", "14", "10"], "Pela inclusão-exclusão, |I∪E|=23+19−8=34. Logo, 40−34=6 pessoas não estudam nenhum dos dois.");
     add("Se A={1,2,3,4} e B={3,4,5}, qual é A−B?", "{1,2}", ["{3,4}", "{1,2,5}", "{1,2,3,4,5}"], "A−B contém os elementos que pertencem a A e não pertencem a B. Os elementos 3 e 4 são retirados, restando {1,2}.");
     add("Se A está contido em B, qual afirmação é necessariamente verdadeira?", "Todo elemento de A também pertence a B.", ["Todo elemento de B pertence a A.", "A e B são necessariamente iguais.", "A interseção de A e B é vazia."], "A inclusão A⊆B significa que não existe elemento de A fora de B. Não exige que B esteja contido em A nem que os conjuntos sejam iguais.");
-  } else if (math && /média|estatística|tabela|gráfico/.test(t)) {
+  } else if (math && /média|estatística|tabela|tendência central|dispersão|pesquisa estatística|representação gráfica|tabelas e gráficos/.test(t)) {
     add("As notas de cinco alunos são 4, 6, 6, 8 e 16. Qual é a mediana?", "6", ["8", "7,2", "16"], "Os dados já estão em ordem. Como há cinco valores, a mediana é o terceiro: 6. A média seria 8, mostrando como um valor extremo pode puxá-la.");
     add("Um conjunto tem média 12 em 5 observações. Ao incluir uma sexta observação igual a 18, qual passa a ser a média?", "13", ["12,5", "14", "15"], "A soma inicial é 5 × 12 = 60. Com 18, a soma é 78. Dividindo por 6, a nova média é 13.");
     add("Em um gráfico, a escala vertical começa em 90 e termina em 100, mas o eixo não mostra o zero. Qual cuidado é essencial?", "A escala truncada pode ampliar visualmente diferenças pequenas.", ["A escala torna todos os valores inválidos.", "A diferença visual corresponde necessariamente à diferença percentual.", "O gráfico deve ser lido como se começasse em zero."], "O truncamento do eixo pode exagerar a percepção visual da variação. É preciso ler valores, intervalos e escala antes de comparar.");
@@ -614,11 +614,15 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Qual é o resultado de −18 + 7 × (−2)?", "−32", ["−50", "−4", "32"], "A multiplicação vem antes da adição: 7×(−2)=−14. Depois, −18+(−14)=−32. Respeite a prioridade operacional e a regra de sinais.");
     add("Qual é o módulo de −13 e seu oposto, respectivamente?", "13 e 13", ["−13 e 13", "13 e −13", "−13 e −13"], "Módulo é a distância até zero, portanto |−13|=13. O oposto de −13 é 13. Módulo e oposto são conceitos diferentes.");
     add("Qual número é irracional?", "√3", ["0,125", "−7/4", "0,333... periódico"], "√3 não pode ser escrito como fração de inteiros e possui decimal infinito não periódico. Os demais são racionais: decimal finito, fração e dízima periódica.");
+  } else if (math && /inequação/.test(t)) {
+    add("A solução de (x−2)(x+3)>0 é:", "x<−3 ou x>2.", ["−3<x<2.", "x>−3.", "x<2."], "O produto é positivo quando os fatores têm o mesmo sinal. Isso ocorre para x<−3 ou x>2. As raízes dividem a reta em intervalos que devem ser testados.");
+    add("Para a inequação (x−1)/(x+2)≤0, qual conjunto solução?", "−2<x≤1.", ["x≤−2 ou x≥1.", "−2≤x<1.", "x<−2 ou x>1."], "Os pontos críticos são −2 (denominador, excluído) e 1 (numerador, incluído). A análise de sinais mostra o quociente não positivo entre eles: (−2,1].");
+    add("Ao resolver uma inequação racional, por que o zero do denominador deve ser excluído?", "Porque a expressão não está definida nesse ponto, mesmo que o sinal do quociente indique inclusão.", ["Porque todo zero do numerador também deve ser excluído.", "Porque o denominador pode ser cancelado sem restrições.", "Porque inequações racionais não admitem intervalos."], "O domínio exclui valores que anulam o denominador. A análise de sinais deve respeitar essa restrição; zero do numerador pode ser incluído se a desigualdade permitir.");
   } else if (math && /equação/.test(t) && !/sistema/.test(t)) {
     add("Qual valor de x satisfaz 3(2x−1)−2(x+4)=9?", "5", ["3", "4", "6"], "Distribuindo: 6x−3−2x−8=9. Assim, 4x−11=9, 4x=20 e x=5.");
     add("Um número somado ao seu dobro resulta em 42. Qual é esse número?", "14", ["12", "21", "28"], "Se x+2x=42, então 3x=42 e x=14. A tradução do enunciado para uma equação é a etapa central.");
     add("A solução de 5(x−2)=3x+8 é:", "9", ["7", "8", "10"], "5x−10=3x+8. Subtraindo 3x e somando 10: 2x=18, logo x=9.");
-  } else if (math && /sistema/.test(t)) {
+  } else if (math && /sistema/.test(t) && !/trigonom/.test(t)) {
     add("A soma de dois números é 31 e a diferença entre o maior e o menor é 7. Qual é o maior número?", "19", ["17", "12", "24"], "Se x+y=31 e x−y=7, somando as equações: 2x=38, portanto x=19. O outro número é 12.");
     add("Qual valor de x satisfaz 3(2x−1)−2(x+4)=9?", "5", ["3", "4", "6"], "Distribuindo: 6x−3−2x−8=9. Assim, 4x−11=9, 4x=20 e x=5.");
     add("Um sistema 2×2 tem determinante da matriz dos coeficientes diferente de zero. O que se conclui?", "O sistema possui solução única.", ["O sistema não possui solução.", "O sistema possui infinitas soluções.", "O sistema é necessariamente impossível de resolver."], "Para sistema quadrado, determinante não nulo indica matriz invertível e solução única. Determinante zero exige análise adicional; não define sozinho se há nenhuma ou infinitas soluções.");
@@ -638,6 +642,10 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Em uma PA com primeiro termo 7 e razão −3, qual é o 8º termo?", "−14", ["−17", "−11", "−21"], "aₙ=a₁+(n−1)r. Logo, a₈=7+7(−3)=7−21=−14.");
     add("Em uma PG, a₁=3 e razão 2. Qual é o 6º termo?", "96", ["48", "64", "192"], "aₙ=a₁·q^(n−1). Então a₆=3·2⁵=96.");
     add("Uma sequência tem termos 2, 6, 18, 54. Qual é sua característica?", "É uma PG de razão 3.", ["É uma PA de razão 4.", "É uma PG de razão 2.", "Não possui regularidade."], "Cada termo é obtido multiplicando o anterior por 3. A razão geométrica é constante e igual a 3.");
+  } else if (math && /elipse|hipérbole|parábola|cônicas/.test(t)) {
+    add("Uma elipse centrada na origem tem semieixos a=5 e b=3, com eixo maior horizontal. Qual é a distância focal c?", "4", ["2", "6", "8"], "Na elipse, c²=a²−b². Logo, c²=25−9=16 e c=4. A distância entre os focos é 2c=8.");
+    add("A hipérbole x²/9−y²/16=1 tem assíntotas:", "y=±(4/3)x.", ["y=±(3/4)x.", "y=±(4/3).", "y=±(9/16)x."], "Para hipérbole horizontal x²/a²−y²/b²=1, as assíntotas são y=±(b/a)x. Aqui a=3 e b=4.");
+    add("Para uma parábola com equação y²=12x, qual é a distância do vértice ao foco?", "3", ["6", "12", "4"], "A forma padrão é y²=4px. Como 4p=12, p=3. O foco fica a distância 3 do vértice.");
   } else if (math && /função|gráfico|domínio|imagem|raiz|afim|quadrática|exponencial|logarítmica/.test(t)) {
     add("Para f(x)=−2x+6, qual é a raiz da função?", "x=3", ["x=−3", "x=6", "x=−2"], "A raiz satisfaz f(x)=0: −2x+6=0, então −2x=−6 e x=3.");
     add("A função f(x)=x²−4x+3 possui quais raízes?", "1 e 3", ["−1 e −3", "2 e 3", "−1 e 3"], "Fatorando: x²−4x+3=(x−1)(x−3). As raízes são x=1 e x=3.");
