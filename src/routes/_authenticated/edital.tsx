@@ -43,7 +43,7 @@ function Page() {
   const [readSections, setReadSections] = useState<Record<string, boolean>>({});
   const p = progress.data;
   const userId = useStudyUserId();
-  const subjectLessonsBySubject = useMemo(() => new Map(SUBJECTS.map((subject) => [subject.id, subject.topics.map((topic) => { const generated = lessonFor(subject, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ?? generated }; })])), [SUBJECTS]);
+  const subjectLessonsBySubject = useMemo(() => new Map(SUBJECTS.map((subject) => [subject.id, subject.topics.map((topic) => { const generated = lessonFor(subject, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ?? generated }; })] as const)), [SUBJECTS]);
 
   async function set(id: string, s: TopicStatus) {
     qc.setQueryData(progressOptions(userId, exam.scope).queryKey, (old) => ({ ...old, [id]: s }));
