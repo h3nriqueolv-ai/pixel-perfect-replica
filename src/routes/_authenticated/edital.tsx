@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EDITAL_SOURCE } from "@/lib/content";
+import { supabase } from "@/integrations/supabase/client";
 import { setTopicStatus, useProgress, useStudyUserId, type TopicStatus } from "@/lib/study";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -71,7 +72,7 @@ function Page() {
     if (skipNextSave.current) { skipNextSave.current = false; return; }
     const timer = window.setTimeout(async () => {
       const state = { quizAnswers, simulationAnswers, simulationRounds, simulationSubmitted, questionRounds, readSections };
-      const { error } = await (await import("@/integrations/supabase/client")).supabase
+      const { error } = await supabase
         .from("lesson_study_state")
         .upsert({ user_id: userId, exam: exam.scope, state, updated_at: new Date().toISOString() });
       if (error) toast.error("Não foi possível salvar seu progresso das aulas. Tente novamente.");
@@ -80,7 +81,7 @@ function Page() {
     return () => window.clearTimeout(timer);
   }, [quizAnswers, simulationAnswers, simulationRounds, simulationSubmitted, questionRounds, readSections, userId, exam.scope, qc]);
 
-    const subjectLessonsBySubject = useMemo(() => new Map(SUBJECTS.map((subject) => [subject.id, subject.topics.map((topic) => { const generated = lessonFor(subject, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ?? generated }; })] as const)), [SUBJECTS]);
+  const subjectLessonsBySubject = useMemo(() => new Map(SUBJECTS.map((subject) => [subject.id, subject.topics.map((topic) => { const generated = lessonFor(subject, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ?? generated }; })] as const)), [SUBJECTS]);
 
   async function set(id: string, s: TopicStatus) {
     qc.setQueryData(progressOptions(userId, exam.scope).queryKey, (old) => ({ ...old, [id]: s }));
