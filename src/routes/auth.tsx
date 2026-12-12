@@ -61,8 +61,8 @@ function AuthPage() {
     }
   }
 
-  async function oauth(p: "google" | "lovable") {
-    const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin + "/auth" });
+  async function oauth() {
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
     if (r.error) toast.error(String(r.error.message ?? r.error));
   }
 
@@ -100,7 +100,7 @@ function AuthPage() {
               <Button type="submit" className="auth-submit group h-12 w-full rounded-lg text-sm font-bold" disabled={busy}>{busy ? "Aguarde..." : mode === "in" ? "Entrar na plataforma" : "Criar minha conta"}{!busy && <ArrowRight size={16} className="ml-2 transition-transform duration-200 group-hover:translate-x-1" />}</Button>
             </form>
             <div className="my-7 flex items-center gap-4"><div className="h-px flex-1 bg-white/10" /><span className="text-[10px] font-semibold tracking-[.16em] text-white/30">OU CONTINUE COM</span><div className="h-px flex-1 bg-white/10" /></div>
-            <div className="grid grid-cols-2 gap-3"><Button type="button" variant="outline" className="auth-social h-11 rounded-lg text-xs font-semibold" onClick={() => oauth("google")}>Google</Button><button type="button" className="lovable-auth-button auth-social h-11 w-full rounded-lg text-xs font-semibold" onClick={() => oauth("lovable")}>Lovable</button></div>
+            <Button type="button" variant="outline" className="auth-social h-11 w-full rounded-lg text-xs font-semibold" onClick={() => oauth()}><svg aria-hidden="true" viewBox="0 0 48 48" className="mr-2 h-[17px] w-[17px]"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.66 5.94c4.47-4.13 7.12-10.2 7.12-17.59Z"/><path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19Z" transform="translate(0 0)"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.86l-7.66-5.94c-2.13 1.43-4.86 2.28-8.24 2.28-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>Continuar com Google</Button>
             <button type="button" className="mt-7 w-full text-center text-xs text-white/45 transition hover:text-white/80" onClick={() => setMode(mode === "in" ? "up" : "in")}>{mode === "in" ? <>Ainda não tem uma conta? <span className="font-bold text-emerald-300">Criar conta</span></> : <>Já tem uma conta? <span className="font-bold text-emerald-300">Entrar</span></>}</button>
             <div className="mt-10 flex items-center justify-center gap-2 text-[10px] tracking-[.08em] text-white/25"><LockKeyhole size={12} /> CONEXÃO SEGURA · SEUS DADOS PROTEGIDOS</div>
             <div className="mt-7 text-center"><Link to="/" className="text-[11px] text-white/30 transition hover:text-white/65">Voltar ao início</Link></div>
