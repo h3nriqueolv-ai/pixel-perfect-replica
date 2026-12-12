@@ -3,19 +3,20 @@ import { progressOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { toast } from "sonner";
 import { EDITAL_SOURCE } from "@/lib/content";
 import { setTopicStatus, useProgress, useStudyUserId, type TopicStatus } from "@/lib/study";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { PORTUGUESE_LESSONS } from "@/data/portuguese-lessons";
+
+const ReactMarkdown = lazy(() => import("react-markdown"));
 
 export const Route = createFileRoute("/_authenticated/edital")({
-  head: () => ({ meta: [{ title: "Edital verticalizado — Prontidão ESA e PMERJ" }, { name: "description", content: "Conteúdo programático oficial com controle de progresso." }, { property: "og:title", content: "Edital verticalizado — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Conteúdo programático oficial com controle de progresso." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Edital verticalizado — Prontidão ESA e PMERJ" }, { name: "description", content: "Conteúdo programático oficial com controle de progresso e aulas." }, { property: "og:title", content: "Edital verticalizado — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Conteúdo programático oficial com controle de progresso e aulas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loaderDeps: ({ search }) => search,
-  loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(progressOptions(context.user.id, context.exam))]);
-  },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(progressOptions(context.user.id, context.exam))]); },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
   component: Page,
@@ -29,10 +30,11 @@ const STATUSES: { v: TopicStatus; l: string; cls: string }[] = [
 
 function Page() {
   const exam = useExam();
-  const { subjects: SUBJECTS, questions: QUESTIONS, nextExam: NEXT_EXAM, source: EDITAL_SOURCE, subjectName } = exam;
+  const { subjects: SUBJECTS, questions: QUESTIONS, source: EDITAL_SOURCE } = exam;
   const progress = useProgress();
   const qc = useQueryClient();
   const [open, setOpen] = useState<string | null>(SUBJECTS[0]?.id ?? null);
+  const [lessonOpen, setLessonOpen] = useState<string | null>(null);
   const p = progress.data;
   const userId = useStudyUserId();
 
@@ -65,29 +67,27 @@ function Page() {
               </button>
               {open === s.id && (
                 <ol className="divide-y border-t">
-                  {s.topics.map((t) => (
-                    <li key={t.id} className="px-5 py-3">
-                      <div className="flex flex-wrap items-start gap-3">
-                        <span className="font-display w-8 font-bold text-muted-foreground">{t.code}</span>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium">{t.title}</p>
-                          {t.subtopics.length > 0 && (
-                            <ul className="mt-1 space-y-0.5 text-sm text-muted-foreground">
-                              {t.subtopics.map((st) => <li key={st.id}><span className="mr-2 tabular-nums">{st.code}</span>{st.title}</li>)}
-                            </ul>
-                          )}
+                  {s.topics.map((t) => {
+                    const lesson = PORTUGUESE_LESSONS[t.id];
+                    return (
+                      <li key={t.id} className="px-5 py-3">
+                        <div className="flex flex-wrap items-start gap-3">
+                          <span className="font-display w-8 font-bold text-muted-foreground">{t.code}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium">{t.title}</p>
+                            {t.subtopics.length > 0 && <ul className="mt-1 space-y-0.5 text-sm text-muted-foreground">{t.subtopics.map((st) => <li key={st.id}><span className="mr-2 tabular-nums">{st.code}</span>{st.title}</li>)}</ul>}
+                            {lesson && <button type="button" onClick={() => setLessonOpen(lessonOpen === t.id ? null : t.id)} className="mt-3 inline-flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10">{lessonOpen === t.id ? "Fechar aula" : "Abrir aula completa"}<span aria-hidden="true">{lessonOpen === t.id ? "−" : "↗"}</span></button>}
+                          </div>
+                          <div className="flex flex-wrap gap-1">{STATUSES.map((x) => <button key={x.v} onClick={() => set(t.id, x.v)} className={cn("rounded px-2 py-1 text-xs", (p[t.id] ?? "pendente") === x.v ? x.cls + " font-semibold" : "border hover:bg-muted")}>{x.l}</button>)}</div>
                         </div>
-                        <div className="flex gap-1">
-                          {STATUSES.map((x) => (
-                            <button key={x.v} onClick={() => set(t.id, x.v)}
-                              className={cn("rounded px-2 py-1 text-xs", (p[t.id] ?? "pendente") === x.v ? x.cls + " font-semibold" : "border hover:bg-muted")}>
-                              {x.l}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </li>
-                  ))}
+                        {lessonOpen === t.id && lesson && <div className="mt-5 rounded-lg border bg-muted/20 p-4 sm:p-6">
+                          <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Aula de Português · {exam.name}</p><h3 className="mt-1 text-xl font-extrabold">{lesson.title}</h3><p className="mt-2 max-w-3xl text-sm text-muted-foreground">{lesson.objective}</p></div><span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">⏱ {lesson.estimatedMinutes} min</span></div>
+                          <div className="mt-4 space-y-5">{lesson.sections.map((section, index) => <details key={section.title} open={index === 0} className="group rounded-md border bg-card"><summary className="cursor-pointer list-none px-4 py-3 font-semibold marker:hidden"><span className="mr-2 text-primary">▸</span>{section.title}</summary><div className="prose prose-sm max-w-none border-t px-4 py-4 text-foreground dark:prose-invert prose-headings:font-bold prose-strong:text-foreground prose-li:my-1"><Suspense fallback={<p className="text-sm text-muted-foreground">Carregando aula...</p>}><ReactMarkdown>{section.content}</ReactMarkdown></Suspense></div></details>)}</div>
+                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4"><p className="text-xs text-muted-foreground">Estude as seções, resolva o treino comentado e marque o tópico como concluído quando dominar o conteúdo.</p><button type="button" onClick={() => set(t.id, "concluido")} className="rounded-md bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90">Marcar tópico como concluído</button></div>
+                        </div>}
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
             </section>
