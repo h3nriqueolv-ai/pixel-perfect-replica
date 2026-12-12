@@ -68,7 +68,7 @@ function Page() {
               {open === s.id && (
                 <ol className="divide-y border-t">
                   {s.topics.map((t) => {
-                    const lesson = PORTUGUESE_LESSONS[t.id];
+                    const lesson = PORTUGUESE_LESSONS[t.id] ?? PORTUGUESE_LESSONS[t.id.split(":").at(-1) ?? t.id];
                     return (
                       <li key={t.id} className="px-5 py-3">
                         <div className="flex flex-wrap items-start gap-3">
