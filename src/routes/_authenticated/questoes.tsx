@@ -2,7 +2,7 @@ import { useExam } from "@/lib/exam-context";
 import { attemptsOptions, favoritesOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EXAM_SOURCE } from "@/lib/content";
 import { QuestionCard } from "@/components/QuestionCard";
 import { useAttempts, useStudyUserId } from "@/lib/study";
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/_authenticated/questoes")({
 
 type Selection = { subjectId: string; topicId: string; label: string };
 type StreamEvent = { phase?: string; ids?: string[]; error?: string };
+type GenerationQueue = { exam: string; selected: Selection[]; quantity: number; difficulty: string; completed: Record<string, string[]>; status: "paused" | "running"; updatedAt: string };
 
 function Page() {
   const exam = useExam();
@@ -48,7 +49,29 @@ function Page() {
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState("");
   const [completedBatches, setCompletedBatches] = useState(0);
+  const [queue, setQueue] = useState<GenerationQueue | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const queueKey = `prontidao-generation-queue:${userId}:${exam.scope}`;
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(queueKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as GenerationQueue;
+      if (saved.exam === exam.scope && Array.isArray(saved.selected) && saved.selected.length && saved.status !== "running") {
+        setQueue(saved);
+        setSelected(saved.selected);
+        setQuantity(saved.quantity);
+        setDifficulty(saved.difficulty);
+      }
+    } catch {
+      window.localStorage.removeItem(queueKey);
+    }
+  }, [queueKey, exam.scope]);
+  useEffect(() => {
+    if (!queue) return;
+    try { window.localStorage.setItem(queueKey, JSON.stringify({ ...queue, status: busy ? "running" : queue.status, updatedAt: new Date().toISOString() })); }
+    catch { toast.error("Não foi possível salvar a fila neste navegador. Os lotes já concluídos continuam no banco."); }
+  }, [queue, queueKey, busy]);
   const list = activeIds ? generated.filter((q) => activeIds.includes(q.id)).sort((a, b) => activeIds.indexOf(a.id) - activeIds.indexOf(b.id)) : [];
   const current = list[index];
   const officialList = officialQuestions.filter((q) => (officialSubject === "all" || q.subject === officialSubject) && (!onlyUnseen || !seen.has(q.id)));
@@ -85,23 +108,28 @@ function Page() {
       try { return [JSON.parse(line) as StreamEvent]; } catch { return []; }
     });
   }
-  async function generate() {
-    if (busy || selected.length === 0) return;
+  async function runQueue(initial: GenerationQueue) {
+    if (busy) return;
     const controller = new AbortController();
     abortRef.current = controller;
-    setBusy(true); setCompletedBatches(0); setActiveIds(null); setIndex(0);
-    const allIds: string[] = [];
+    setBusy(true); setActiveIds(null); setIndex(0);
+    const currentQueue: GenerationQueue = { ...initial, status: "running" };
+    setQueue(currentQueue);
+    const allIds = Object.values(currentQueue.completed).flat();
     let failure = "";
     try {
       const { data } = await supabase.auth.getSession();
-      for (let i = 0; i < selected.length; i++) {
+      if (!data.session?.access_token) throw new Error("Sua sessão expirou. Entre novamente para continuar.");
+      for (let i = 0; i < currentQueue.selected.length; i++) {
         if (controller.signal.aborted) break;
-        const item = selected[i]!;
-        setPhase(`Criando questões: ${item.label} · ${i + 1} de ${selected.length}`);
+        const item = currentQueue.selected[i]!;
+        const key = `${item.subjectId}::${item.topicId}`;
+        if (currentQueue.completed[key]?.length) continue;
+        setPhase(`Criando questões: ${item.label} · ${i + 1} de ${currentQueue.selected.length}`);
         const response = await fetch("/api/generate", {
           method: "POST", signal: controller.signal,
-          headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
-          body: JSON.stringify({ exam: exam.scope, subject: item.subjectId, topicId: item.topicId, count: quantity, difficulty, kind: "multiple_choice" }),
+          headers: { "content-type": "application/json", authorization: `Bearer ${data.session.access_token}` },
+          body: JSON.stringify({ exam: currentQueue.exam, subject: item.subjectId, topicId: item.topicId, count: currentQueue.quantity, difficulty: currentQueue.difficulty, kind: "multiple_choice" }),
         });
         if (!response.ok || !response.body) throw new Error((await response.text()) || "Não foi possível iniciar a geração.");
         const raw = await consumeTextStream(response.body, () => undefined, controller.signal);
@@ -109,30 +137,43 @@ function Page() {
         const error = events.find((event) => event.error)?.error;
         if (error) { failure = error; break; }
         const ids = events.find((event) => Array.isArray(event.ids))?.ids ?? [];
-        if (ids.length !== quantity) { failure = `A geração de "${item.label}" não foi concluída.`; break; }
+        if (ids.length !== currentQueue.quantity) { failure = `A geração de "${item.label}" não foi concluída.`; break; }
+        currentQueue.completed[key] = ids;
+        currentQueue.updatedAt = new Date().toISOString();
+        setQueue({ ...currentQueue, completed: { ...currentQueue.completed } });
         allIds.push(...ids);
-        setCompletedBatches(i + 1);
+        setCompletedBatches(Object.keys(currentQueue.completed).length);
       }
       await Promise.all([
         qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey }),
         qc.invalidateQueries({ queryKey: generatedTopicIndexOptions(userId, exam.scope).queryKey }),
       ]);
-      if (allIds.length) {
-        setActiveIds(allIds); setIndex(0);
-        toast.success(`${allIds.length} questões geradas e salvas.`);
-      }
-      if (failure) toast.error(failure);
-      else if (controller.signal.aborted) toast.info(`Geração interrompida. ${allIds.length} questões foram preservadas.`);
+      if (allIds.length) { setActiveIds(allIds); setIndex(0); }
+      const finished = currentQueue.selected.every((item) => currentQueue.completed[`${item.subjectId}::${item.topicId}`]?.length);
+      const nextQueue = { ...currentQueue, status: "paused" as const, updatedAt: new Date().toISOString() };
+      setQueue(finished ? null : nextQueue);
+      if (finished) {
+        window.localStorage.removeItem(queueKey);
+        toast.success(`Fila concluída: ${allIds.length} questões geradas e salvas.`);
+      } else if (failure) toast.error(failure);
+      else if (controller.signal.aborted) toast.info("Fila pausada. Os lotes concluídos foram preservados e podem ser retomados.");
     } catch (error) {
       if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : "Falha ao gerar questões.");
-      if (allIds.length) {
-        await qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey });
-        setActiveIds(allIds);
-      }
+      await qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey });
+      if (allIds.length) setActiveIds(allIds);
+      setQueue({ ...currentQueue, status: "paused", updatedAt: new Date().toISOString() });
     } finally {
       abortRef.current = null; setBusy(false); setPhase("");
     }
   }
+  function generate() {
+    if (busy || selected.length === 0) return;
+    const next: GenerationQueue = { exam: exam.scope, selected: [...selected], quantity, difficulty, completed: {}, status: "paused", updatedAt: new Date().toISOString() };
+    setCompletedBatches(0);
+    void runQueue(next);
+  }
+  const queuedDone = queue ? Object.values(queue.completed).reduce((sum, ids) => sum + ids.length, 0) : 0;
+  const queuedBatches = queue ? Object.keys(queue.completed).length : 0;
   const QUESTION_TARGET_PER_SUBJECT = 1000;
   const bankBySubject = useMemo(() => new Map(subjects.map((s) => [s.id, generated.filter((q) => q.subject === s.id).length])), [subjects, generated]);
   const totalQuestionTarget = subjects.length * QUESTION_TARGET_PER_SUBJECT;
@@ -180,8 +221,8 @@ function Page() {
           <label className="text-sm font-medium">Dificuldade<select value={difficulty} onChange={(e)=>setDifficulty(e.target.value)} disabled={busy} className="mt-1 w-full rounded-lg border bg-background p-2.5"><option value="facil">Fácil · fundamentos</option><option value="medio">Média · consolidação</option><option value="dificil">Difícil · nível prova</option></select></label>
           <div className="flex flex-col justify-end"><p className="text-xs text-muted-foreground">Previsão do lote · limite controlado para manter a geração estável</p><p className="text-2xl font-extrabold tabular-nums">{estimated.toLocaleString("pt-BR")} questões</p></div>
         </div>
-        {busy && <div className="mt-4 rounded-xl border bg-background p-4" role="status"><div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{phase}</span><span className="tabular-nums">{completedBatches}/{selected.length}</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-300" style={{width:`${selected.length ? completedBatches/selected.length*100 : 0}%`}}/></div><p className="mt-2 text-xs text-muted-foreground">Cada lote é validado e salvo antes de iniciar o próximo. Se interromper, os lotes concluídos continuam disponíveis.</p></div>}
-        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={()=>void generate()} disabled={busy || selected.length===0}> {busy ? "Gerando questões…" : `Gerar ${estimated.toLocaleString("pt-BR")} questões`}</Button>{busy && <Button variant="outline" onClick={()=>abortRef.current?.abort()}>Interromper geração</Button>}<Button type="button" variant="ghost" onClick={()=>setSelected([])} disabled={busy || selected.length===0}>Limpar seleção</Button></div>
+        {(busy || queue) && <div className="mt-4 rounded-xl border bg-background p-4" role="status"><div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="font-semibold">{busy ? phase : "Fila pausada. Você pode retomá-la neste navegador."}</span><span className="tabular-nums">{queuedBatches}/{queue?.selected.length ?? selected.length} lotes · {queuedDone} questões salvas</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-300" style={{width:`${(queue?.selected.length ?? selected.length) ? queuedBatches/(queue?.selected.length ?? selected.length)*100 : 0}%`}}/></div><p className="mt-2 text-xs text-muted-foreground">A fila e os lotes concluídos ficam registrados neste navegador. As questões concluídas já estão salvas na sua conta.</p></div>}
+        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={()=>queue ? void runQueue(queue) : generate()} disabled={busy || (!queue && selected.length===0)}>{busy ? "Gerando questões…" : queue ? "Retomar fila salva" : `Gerar ${estimated.toLocaleString("pt-BR")} questões`}</Button>{busy && <Button variant="outline" onClick={()=>abortRef.current?.abort()}>Pausar fila</Button>}{queue && !busy && <Button type="button" variant="outline" onClick={()=>{setQueue(null);window.localStorage.removeItem(queueKey);toast.info("Fila removida. As questões já geradas continuam no banco.");}}>Descartar fila</Button>}<Button type="button" variant="ghost" onClick={()=>setSelected([])} disabled={busy || selected.length===0}>Limpar seleção</Button></div>
       </section>}
 
       {mode === "builder" && current && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="eyebrow text-muted-foreground">SEU TREINO PERSONALIZADO</p><h2 className="text-lg font-bold">Questão {index+1} de {list.length}</h2></div><Button variant="outline" onClick={()=>setMode("library")}>Ver banco completo</Button></div><QuestionCard key={current.id} q={current} onNext={()=>setIndex((i)=>i+1)}/></section>}
