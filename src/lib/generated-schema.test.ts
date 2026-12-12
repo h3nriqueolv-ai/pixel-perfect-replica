@@ -65,4 +65,18 @@ describe("textual similarity safeguards", () => {
     expect(isNearDuplicate("Qual é a definição correta do poder de polícia administrativa?", ["Qual a definição correta do poder de polícia administrativa?"])).toBe(true);
     expect(isNearDuplicate("Resolva a equação do segundo grau apresentada abaixo.", ["Qual a definição correta do poder de polícia administrativa?"])).toBe(false);
   });
+  it("detects simple paraphrases after removing generic question wording", () => {
+    expect(isNearDuplicate(
+      "Assinale a alternativa correta sobre os princípios da administração pública.",
+      ["Marque a opção correta referente aos princípios da administração pública."],
+      0.65,
+    )).toBe(true);
+  });
+  it("does not treat a shared generic stem as a duplicate", () => {
+    expect(isNearDuplicate(
+      "Segundo o conteúdo estudado, qual alternativa apresenta a definição correta de juros compostos?",
+      ["Segundo o conteúdo estudado, qual alternativa apresenta a definição correta de oração subordinada?"],
+      0.65,
+    )).toBe(false);
+  });
 });
