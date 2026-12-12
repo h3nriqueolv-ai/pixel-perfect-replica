@@ -148,3 +148,49 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(page), ::view-transition-new(page) { animation: none; }
 }
+
+
+/* Authentication experience */
+.auth-shell {
+  background: #080d0d;
+  color: #f4f7f5;
+  isolation: isolate;
+}
+.auth-noise {
+  opacity: .16;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  z-index: -1;
+}
+.auth-glow { position: absolute; width: 34rem; height: 34rem; border-radius: 9999px; filter: blur(110px); opacity: .13; z-index: -1; }
+.auth-glow-one { background: #087b53; top: -18rem; left: -12rem; }
+.auth-glow-two { background: #9a702d; right: -18rem; bottom: -20rem; opacity: .09; }
+.auth-frame { border: 1px solid rgba(255,255,255,.1); border-radius: 1.25rem; background: rgba(12,19,18,.88); box-shadow: 0 32px 100px rgba(0,0,0,.42); }
+.auth-showcase { background: radial-gradient(ellipse at 25% 15%, rgba(16,110,76,.25), transparent 48%), linear-gradient(145deg,#101c19,#0b1110 68%,#111712); }
+.auth-grid { opacity: .18; background-image: linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px); background-size: 42px 42px; mask-image: linear-gradient(to bottom,black,transparent 85%); }
+.auth-brand-mark { color: #b7f3d4; border: 1px solid rgba(143,226,181,.28); background: linear-gradient(145deg,rgba(38,128,88,.28),rgba(255,255,255,.04)); box-shadow: inset 0 1px rgba(255,255,255,.08),0 8px 30px rgba(0,0,0,.2); }
+.auth-kicker { color: #b5e8ca; border: 1px solid rgba(119,204,157,.2); background: rgba(29,111,73,.14); }
+.auth-heading-accent { color: #a4e7bf; text-shadow: 0 0 38px rgba(96,205,143,.18); }
+.auth-track-card { border: 1px solid rgba(255,255,255,.1); background: linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025)); transition: transform .25s ease,border-color .25s ease,background .25s ease; }
+.auth-track-card:hover { transform: translateY(-4px); border-color: rgba(130,218,168,.32); background: rgba(255,255,255,.075); }
+.auth-track-card-esa:hover { border-color: rgba(235,194,116,.35); }
+.auth-track-line { height: 2px; border-radius: 9px; background: linear-gradient(90deg,#65c994,transparent); }
+.auth-track-line-esa { background: linear-gradient(90deg,#d4ad65,transparent); }
+.auth-orbit { position: absolute; border: 1px solid rgba(149,216,176,.08); border-radius: 50%; pointer-events: none; }
+.auth-orbit-one { width: 410px; height: 410px; right: -205px; top: 100px; }
+.auth-orbit-two { width: 300px; height: 300px; right: -150px; top: 155px; }
+.auth-form-side { background: linear-gradient(145deg,rgba(15,23,21,.98),rgba(10,15,14,.98)); }
+.auth-input { border: 1px solid rgba(255,255,255,.12) !important; background: rgba(255,255,255,.045) !important; box-shadow: none !important; }
+.auth-input:focus-visible { border-color: rgba(121,211,158,.65) !important; outline: 2px solid rgba(121,211,158,.12); outline-offset: 1px; }
+.auth-submit { color: #07130c !important; background: linear-gradient(105deg,#a6e8bd,#71c994) !important; box-shadow: 0 8px 24px rgba(63,174,111,.16); }
+.auth-submit:hover { background: linear-gradient(105deg,#b9f2cc,#83d9a4) !important; box-shadow: 0 10px 30px rgba(63,174,111,.24); }
+.auth-social { color: rgba(255,255,255,.8) !important; border: 1px solid rgba(255,255,255,.13) !important; background: rgba(255,255,255,.035) !important; }
+.auth-social:hover { color: white !important; border-color: rgba(255,255,255,.28) !important; background: rgba(255,255,255,.075) !important; }
+.auth-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #77d79c; box-shadow: 0 0 10px rgba(119,215,156,.8); }
+@media (max-width: 1023px) {
+  .auth-frame { max-width: 520px; }
+  .auth-form-side { min-height: min(780px,calc(100vh - 4rem)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-track-card { transition: none; }
+  .auth-track-card:hover { transform: none; }
+}
