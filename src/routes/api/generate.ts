@@ -40,8 +40,7 @@ export const Route = createFileRoute("/api/generate")({ server: { handlers: { PO
     }));
     if ((previousRows ?? []).length < 500) break;
   }
-  const normalizeStatement = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
-  const previousSet = new Set(previousStatements.map(normalizeStatement));
+  const previousSet = new Set(previousStatements.map(normalizeQuestionText).filter(Boolean));
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({ async start(controller) {
     const send = (v: unknown) => controller.enqueue(encoder.encode(JSON.stringify(v) + "\n"));
