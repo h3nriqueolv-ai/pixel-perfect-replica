@@ -58,10 +58,10 @@ function Page() {
       {exam.concurso === "esa" && <div className="mt-4 space-y-2 text-sm text-muted-foreground"><p>Área: {exam.area === "geral" ? "Geral · Combatente/Logística" : exam.area === "musica" ? "Música" : "Saúde"} · edição para matrícula em 2027.</p><p>Retificação nº 2/SCA: inscrições prorrogadas até 18/05/2026; conteúdo programático mantido.</p>{exam.area === "musica" && <p>Exame de Habilitação Musical: prova prática com estudo de método e peça de confronto do naipe escolhido. É uma exigência separada da prova objetiva; consulte o edital para repertório e calendário.</p>}</div>}
       <div className="mt-8 space-y-3">
         {SUBJECTS.map((s) => {
-          const subjectLessons = s.topics.map((topic) => ({ topic, lesson: PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id] ?? lessonFor(s, topic) }));
+          const subjectLessons = s.topics.map((topic) => { const generated = lessonFor(s, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ? { ...special, quizQuestions: generated.quizQuestions ?? special.quizQuestions } : generated }; });
           const simulationItems = subjectLessons.flatMap(({ topic, lesson }) => (lesson?.quizQuestions ?? []).slice(0, 1).map((q) => ({ key: topic.id + ":" + q.id, topicTitle: topic.title, q })));
-          const allIndividualAnswered = subjectLessons.every(({ topic, lesson }) => { const questions = lesson?.quizQuestions ?? []; const visible = PORTUGUESE_LESSONS[topic.id] || PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id] ? questions : questions.filter((_, index) => index % 3 === (questionRounds[topic.id] ?? 0) % 3); return visible.length > 0 && visible.every((q) => quizAnswers[topic.id + ":" + q.id] !== undefined); });
-          const allSectionsRead = subjectLessons.every(({ topic, lesson }) => !!lesson && lesson.sections.every((section) => readSections[topic.id + ":" + section.title]));
+          const allIndividualAnswered = subjectLessons.every(({ topic, lesson }) => { const questions = lesson?.quizQuestions ?? []; const visible = questions.filter((_, index) => index % 3 === (questionRounds[topic.id] ?? 0) % 3); return visible.length > 0 && visible.every((q) => quizAnswers[topic.id + ":" + q.id] !== undefined); });
+          const allSectionsRead = subjectLessons.every(({ topic, lesson }) => !!lesson && lesson.sections.every((section, index) => index === 0 || readSections[topic.id + ":" + section.title]));
           const allLessonsCompleted = s.topics.every((topic) => p[topic.id] === "concluido");
           const done = s.topics.filter((t) => p[t.id] === "concluido").length;
           const nq = QUESTIONS.filter((q) => q.subject === s.id).length;
@@ -78,7 +78,9 @@ function Page() {
               {open === s.id && (
                 <ol className="divide-y border-t">
                   {s.topics.map((t) => {
-                    const lesson = PORTUGUESE_LESSONS[t.id] ?? PORTUGUESE_LESSONS[t.id.split(":").at(-1) ?? t.id] ?? lessonFor(s, t);
+                    const generatedLesson = lessonFor(s, t);
+                    const specialLesson = PORTUGUESE_LESSONS[t.id] ?? PORTUGUESE_LESSONS[t.id.split(":").at(-1) ?? t.id];
+                    const lesson = specialLesson ? { ...specialLesson, quizQuestions: generatedLesson.quizQuestions ?? specialLesson.quizQuestions } : generatedLesson;
                     return (
                       <li key={t.id} className="px-5 py-3">
                         <div className="flex flex-wrap items-start gap-3">
@@ -95,7 +97,7 @@ function Page() {
                           <div className="mt-4 space-y-5">{lesson.sections.map((section, index) => <details key={section.title} open={index === 0} onToggle={(event) => { if (event.currentTarget.open) setReadSections((old) => ({ ...old, [t.id + ":" + section.title]: true })); }} className="group rounded-md border bg-card"><summary className="cursor-pointer list-none px-4 py-3 font-semibold marker:hidden"><span className="mr-2 text-primary">▸</span>{section.title}</summary><div className="prose prose-sm max-w-none border-t px-4 py-4 text-foreground dark:prose-invert prose-headings:font-bold prose-strong:text-foreground prose-li:my-1"><Suspense fallback={<p className="text-sm text-muted-foreground">Carregando aula...</p>}><ReactMarkdown>{section.content}</ReactMarkdown></Suspense></div></details>)}</div>
                           {lesson.quizQuestions && lesson.quizQuestions.length > 0 && <section className="mt-6 space-y-4 border-t pt-5">
                             <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Avaliação interativa</p><h4 className="text-lg font-extrabold">Teste de domínio · nível avançado</h4><p className="text-sm text-muted-foreground">Cada subassunto recebe questões de treino. A correção comentada aparece após a resposta.</p></div><span className="rounded-full border px-3 py-1 text-xs">{lesson.quizQuestions.filter((q) => quizAnswers[t.id + ":" + q.id] !== undefined && quizAnswers[t.id + ":" + q.id] === q.answer).length}/{lesson.quizQuestions.filter((q) => quizAnswers[t.id + ":" + q.id] !== undefined).length} acertos</span></div>
-                            {(PORTUGUESE_LESSONS[t.id] || PORTUGUESE_LESSONS[t.id.split(":").at(-1) ?? t.id] ? lesson.quizQuestions : lesson.quizQuestions.filter((_, index) => index % 3 === (questionRounds[t.id] ?? 0) % 3)).map((q, qi) => {
+                            {lesson.quizQuestions.filter((_, index) => index % 3 === (questionRounds[t.id] ?? 0) % 3).map((q, qi) => {
                               const key = t.id + ":" + q.id;
                               const selected = quizAnswers[key];
                               return <article key={q.id} className="rounded-lg border bg-card p-4">
