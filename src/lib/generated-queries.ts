@@ -8,7 +8,7 @@ import { getRouteApi } from "@tanstack/react-router";
 export const generatedOptions = (id: string, exam: ExamScope) => queryOptions({
   queryKey: ["generated", id, exam],
   queryFn: async ({ signal }) => {
-    const { data, error } = await supabase.from("generated_questions").select("id,subject,topic_id,kind,difficulty,payload,explanation").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).limit(500).abortSignal(signal);
+    const { data, error } = await supabase.from("generated_questions").select("id,subject,topic_id,kind,difficulty,payload,explanation").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).limit(10000).abortSignal(signal);
     if (error) throw error;
     return data.map((r, i): GeneratedQuestion => {
       const q = generatedPayloadSchema.parse({ ...(typeof r.payload === "object" && r.payload !== null ? r.payload : {}), explanation: r.explanation });
