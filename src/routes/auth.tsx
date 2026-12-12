@@ -39,8 +39,11 @@ function AuthPage() {
     setLeaving(true);
     window.setTimeout(() => {
       const go = () => navigate({ to: "/", replace: true });
-      if ("startViewTransition" in document) {
-        document.startViewTransition(() => go());
+      const viewTransitionDocument = document as Document & {
+        startViewTransition?: (callback: () => void | Promise<void>) => unknown;
+      };
+      if (viewTransitionDocument.startViewTransition) {
+        viewTransitionDocument.startViewTransition(() => go());
       } else {
         void go();
       }
