@@ -1,4 +1,4 @@
-import { useGeneratedBank } from "@/lib/generated-queries";
+import { generatedOptions } from "@/lib/generated-queries";
 import { useExam } from "@/lib/exam-context";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useStudyUserId } from "@/lib/study";
@@ -41,8 +41,9 @@ function Page() {
   const qc = useQueryClient();
   const userId = useStudyUserId();
   const finishing = useRef(false);
-  const generated = useGeneratedBank();
   const [source, setSource] = useState(exam.concurso === "esa" ? "generated" : "official");
+  const generatedQuery = useQuery({ ...generatedOptions(userId, exam.scope), enabled: source === "generated" });
+  const generated = generatedQuery.data ?? [];
   const bank = source === "official" ? QUESTIONS : generated;
   const pool = subject === "all" ? bank : bank.filter((q) => q.subject === subject);
 
@@ -106,7 +107,9 @@ function Page() {
             {[10, 20, 40, 60].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
-        <Button onClick={start} disabled={pool.length === 0}>Iniciar simulado ({Math.min(count, pool.length) * SIMULADO_MIN_PER_QUESTION} min)</Button>
+        <Button onClick={start} disabled={pool.length === 0 || generatedQuery.isLoading || generatedQuery.isError}>Iniciar simulado ({Math.min(count, pool.length) * SIMULADO_MIN_PER_QUESTION} min)</Button>
+        {source === "generated" && generatedQuery.isLoading && <p role="status" className="text-xs text-muted-foreground">Carregando exercícios inéditos…</p>}
+        {source === "generated" && generatedQuery.isError && <Button type="button" variant="outline" onClick={() => void generatedQuery.refetch()}>Tentar carregar exercícios novamente</Button>}
       </div>
       <History />
     </div>
