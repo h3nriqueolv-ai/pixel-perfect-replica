@@ -1,5 +1,6 @@
 import { useExam } from "@/lib/exam-context";
 import { useAttempts, useStudyUserId } from "@/lib/study";
+import { useGeneratedAttempts } from "@/lib/generated-queries";
 import { goalOptions, sessionsOptions, DEFAULT_GOAL, studyKey } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
@@ -33,6 +34,7 @@ function Page() {
   const qc = useQueryClient();
   const userId = useStudyUserId();
   const attempts = useAttempts().data;
+  const generatedAttempts = useGeneratedAttempts();
   const goal = useSuspenseQuery(goalOptions(userId, exam.scope)).data;
   const sessions = useSuspenseQuery(sessionsOptions(userId, exam.scope)).data;
   const date = localIso();
@@ -64,10 +66,10 @@ function Page() {
 
   const bySubject = useMemo(() => SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) })), [SUBJECTS, sessions, sum]);
   const weakSubjects = useMemo(() => SUBJECTS.map((s) => {
-    const recent = attempts.filter((attempt) => attempt.subject === s.id).slice(0, 30);
+    const recent = [...attempts, ...generatedAttempts].filter((attempt) => attempt.subject === s.id).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 30);
     const correct = recent.filter((attempt) => attempt.correct).length;
     return { subject: s, total: recent.length, correct, rate: recent.length ? correct / recent.length : null };
-  }).filter((item) => item.total >= 3 && item.rate !== null).sort((a, b) => (a.rate ?? 1) - (b.rate ?? 1)), [SUBJECTS, attempts]);
+  }).filter((item) => item.total >= 3 && item.rate !== null).sort((a, b) => (a.rate ?? 1) - (b.rate ?? 1)), [SUBJECTS, attempts, generatedAttempts]);
   const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
 
   return (
