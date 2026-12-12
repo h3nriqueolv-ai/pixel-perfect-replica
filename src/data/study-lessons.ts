@@ -506,10 +506,41 @@ function lawUnit(subjectName: string, title: string) {
 }
 
 function genericUnit(subject: string, title: string) {
+  const name = lower(subject);
+  if (/história/.test(name)) return {
+    explanation: "Estude “" + title + "” como processo histórico situado no tempo e no espaço. Identifique agentes sociais, interesses, estruturas anteriores, acontecimentos, conflitos e transformações. Diferencie causas de longo prazo, fatores conjunturais e estopins; considere também permanências e grupos afetados.",
+    example: "Monte uma linha do tempo com contexto anterior, acontecimentos centrais e consequências. Não trate a sequência cronológica como prova automática de causalidade: explique o mecanismo que conecta cada etapa.",
+    method: "Use a matriz contexto → agentes e interesses → causas → processo → consequências → permanências. Compare interpretações e pergunte que evidência sustenta cada afirmação."
+  };
+  if (/geografia/.test(name)) return {
+    explanation: "Analise “" + title + "” como fenômeno espacial. Observe localização, distribuição, escala, redes, fluxos, agentes e desigualdades. Relacione fatores naturais, econômicos, sociais e políticos sem reduzir o fenômeno a uma causa única.",
+    example: "Compare duas áreas com condições distintas e explique como localização, infraestrutura, recursos e decisões dos agentes alteram a distribuição do fenômeno.",
+    method: "Leia mapas e dados verificando título, legenda, escala, unidade, período e fonte. Diferencie localização de explicação, correlação de causalidade e escala local de nacional."
+  };
+  if (/musical/.test(name)) return {
+    explanation: "Estude “" + title + "” em três planos: definição teórica, representação na partitura e efeito na leitura ou execução. Identifique os símbolos e convenções envolvidos e diferencie o conceito de elementos musicais próximos.",
+    example: "Localize o elemento em um trecho musical, descreva como deve ser representado ou executado e altere uma característica para explicar o que muda na leitura ou no resultado sonoro.",
+    method: "Separe reconhecimento visual, leitura rítmica, leitura de alturas e compreensão teórica. Depois integre essas habilidades e justifique a interpretação com a regra musical pertinente."
+  };
+  if (/inglês/.test(name)) return {
+    explanation: "Interprete “" + title + "” considerando forma, função e contexto. Observe a estrutura da frase, a relação entre seus termos, o tempo/aspecto quando houver e as pistas do texto. Evite decidir apenas pela tradução isolada de uma palavra.",
+    example: "Retire uma frase do contexto de estudo, identifique a estrutura e explique seu sentido. Em seguida, altere sujeito, tempo ou conectivo e observe as mudanças necessárias.",
+    method: "Leia o contexto antes de traduzir. Identifique sujeito, verbo, auxiliares, conectivos e referentes; justifique a interpretação com pistas textuais e gramaticais."
+  };
+  if (/enfermagem/.test(name)) return {
+    explanation: "Estude “" + title + "” relacionando fundamento científico, finalidade do cuidado, avaliação, riscos, competências profissionais, segurança, registro e reavaliação. Diferencie princípios gerais de condutas que dependem de prescrição, protocolo atualizado ou supervisão.",
+    example: "Analise uma situação didática identificando dados relevantes, riscos, avaliação necessária, limites de atuação, comunicação e registro. Não transforme o exemplo em orientação clínica para um caso real.",
+    method: "Organize o raciocínio em avaliação → identificação de riscos → planejamento → atuação dentro da competência → comunicação/registro → reavaliação. Consulte normas e protocolos oficiais vigentes."
+  };
+  if (/português|portuguesa/.test(name)) return {
+    explanation: "Analise “" + title + "” em contexto. Identifique a estrutura linguística, a função que exerce, o sentido produzido e as pistas do enunciado. Diferencie classificação gramatical, função sintática e efeito semântico.",
+    example: "Use uma frase completa, identifique a construção e substitua ou desloque um elemento. Explique como a alteração afeta sentido, concordância, regência, coesão ou pontuação.",
+    method: "Localize o contexto antes de classificar. Justifique cada resposta com a pista textual e teste se a interpretação permanece válida após uma pequena alteração."
+  };
   return {
-    explanation: "O item do edital exige domínio de “" + title + "”. Comece delimitando exatamente o conceito e sua finalidade dentro de " + subject + ". Identifique os termos técnicos, as partes que compõem o assunto, as classificações aceitas e as relações com os tópicos anteriores e posteriores. Não basta reconhecer o nome: é necessário explicar o mecanismo e justificar sua aplicação.",
-    example: "Construa um caso simples em que “" + title + "” apareça. Identifique os dados relevantes, explique qual conceito está sendo usado, descreva as etapas do raciocínio e conclua. Depois modifique uma condição do caso e observe se a resposta muda.",
-    method: "Faça uma ficha com: definição precisa; elementos; classificação; regra geral; exceções; exemplo; conceito parecido; erro comum; e uma questão autoral. Revise a ficha sem consultar o material."
+    explanation: "O item “" + title + "” deve ser delimitado por definição, finalidade, elementos constitutivos, condições de aplicação e limites. Relacione o conceito aos pré-requisitos e aos assuntos próximos, distinguindo o que é regra, exemplo e exceção.",
+    example: "Construa um caso didático com dados suficientes para aplicar o conceito. Identifique as informações decisivas, explique cada etapa e altere uma condição para verificar se a conclusão muda.",
+    method: "Registre definição, elementos, condições, exceções, exemplo, contraexemplo e erro recorrente. Resolva uma situação sem consulta e justifique a conclusão com evidências do próprio enunciado."
   };
 }
 
@@ -522,7 +553,8 @@ function explainUnit(subject: Subject, title: string) {
     : geographyUnit(title) && /geografia/.test(name) ? geographyUnit(title)!
     : musicUnit(title) && /musical/.test(name) ? musicUnit(title)!
     : nursingUnit(title) && /enfermagem/.test(name) ? nursingUnit(title)!
-    : lawUnit(subject.name, title);
+    : /direito|legislação|humanos|penal|processo/.test(name) ? lawUnit(subject.name, title)
+    : genericUnit(subject.name, title);
 }
 
 function hardQuestions(subject: Subject, unit: { code: string; title: string }, guide: { explanation: string; example: string; method: string }) {
