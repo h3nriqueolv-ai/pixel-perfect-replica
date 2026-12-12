@@ -14,7 +14,7 @@ export const generatedPayloadSchema = z.object({
   }
 });
 
-export type GeneratedQuestion = Question & { generated: true; explanation: string; kind: string; difficulty: string; topicId: string };
+export type GeneratedQuestion = Question & { generated: true; explanation: string; kind: string; difficulty: string; topicId: string; qualityStatus: "pending" | "reviewed" | "approved" | "flagged" };
 
 /** Normalização conservadora para detectar duplicatas textuais sem depender de pontuação ou acentuação. */
 export function normalizeQuestionText(value: string) {
