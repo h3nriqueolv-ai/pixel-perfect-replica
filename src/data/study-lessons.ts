@@ -524,6 +524,38 @@ function explainUnit(subject: Subject, title: string) {
     : lawUnit(subject.name, title);
 }
 
+function hardQuestions(subject: Subject, unit: { code: string; title: string }, guide: { explanation: string; example: string; method: string }) {
+  const name = lower(subject.name);
+  const isMath = /matemática/.test(name);
+  const isLanguage = /português|inglês/.test(name);
+  const isLaw = /direito|legislação|humanos/.test(name);
+  const isHealth = /enfermagem/.test(name);
+  const basis = isMath
+    ? "Apresente a propriedade que autoriza cada transformação, explicite as condições de validade, desenvolva os cálculos sem saltos e faça uma verificação independente do resultado."
+    : isLanguage
+      ? "Sustente a interpretação com marcas linguísticas precisas, diferencie informação explícita de inferência e explique por que uma leitura alternativa plausível não se sustenta no contexto."
+      : isLaw
+        ? "Identifique o fundamento normativo pertinente, os elementos do caso, a regra, a exceção eventualmente aplicável e a consequência. Não atribua ao texto legal conteúdo que ele não contém."
+        : isHealth
+          ? "Organize a resposta por avaliação, risco, segurança, competência profissional, comunicação e registro. Diferencie princípio geral de conduta que depende de protocolo e supervisão."
+          : "Construa uma cadeia argumentativa explícita entre evidência, conceito, causa ou mecanismo e conclusão; diferencie correlação, condição necessária e condição suficiente quando pertinente.";
+  const questions = [
+    {
+      title: "Questão 1 · Inferência e condição-limite",
+      prompt: "Um caso apresenta os seguintes dados: " + guide.example + " Considere, porém, que uma das condições inicialmente pressupostas foi alterada, sem que os demais dados tenham sido modificados. Analise se a conclusão original continua necessariamente válida para **" + unit.title + "**. Delimite o que decorre dos dados, o que depende de uma hipótese adicional e qual informação seria indispensável para fechar o raciocínio."
+    },
+    {
+      title: "Questão 2 · Discriminação conceitual",
+      prompt: "Dois candidatos analisam uma situação relacionada a **" + unit.title + "**. O primeiro aplica a regra de maneira ampla, tratando como equivalentes situações apenas semelhantes; o segundo restringe a aplicação aos elementos que efetivamente definem o conceito. Formule o critério técnico que permite decidir entre as duas abordagens. Em seguida, apresente um contraexemplo capaz de invalidar uma resposta baseada apenas na semelhança superficial."
+    },
+    {
+      title: "Questão 3 · Transferência e justificativa",
+      prompt: "Uma questão inédita combina **" + unit.title + "** com outro conteúdo da mesma matéria e inclui uma informação acessória destinada a desviar a atenção do candidato. Explique como separar dados relevantes e irrelevantes, qual sequência de análise deve ser seguida e como justificar uma conclusão sem pressupor fatos não apresentados. Inclua uma hipótese em que a resposta mudaria."
+    }
+  ];
+  return questions.map((q, i) => "**" + q.title + "**\n\n" + q.prompt + "\n\n**Padrão de resposta exigido:** " + basis + " A resposta deve ainda citar a pista decisiva do enunciado, explicitar a etapa de raciocínio e afastar pelo menos uma interpretação concorrente.").join("\n\n");
+}
+
 function renderUnits(subject: Subject, units: { code: string; title: string }[]) {
   return units.map((unit) => {
     const guide = explainUnit(subject, unit.title);
@@ -553,8 +585,8 @@ function renderUnits(subject: Subject, units: { code: string; title: string }[])
       + "\n\n**Conceito e explicação:** " + guide.explanation
       + "\n\n**Exemplo explicado:** " + guide.example
       + "\n\n**Aplicação passo a passo:** " + guide.method + " " + application
-      + "\n\n**Exercício de fixação:** usando o conceito de “" + unit.title + "”, explique como resolveria uma situação nova que apresente os mesmos elementos essenciais do exemplo, mas com dados ou contexto diferentes."
-      + "\n\n**Resposta-modelo / critérios de correção:** " + expected
+      + "\n\n**Bateria automática de questões · nível muito difícil**\n\n" + hardQuestions(subject, unit, guide)
+      + "\n\n**Critérios de correção:** " + expected
       + "\n\n**Pegadinha para evitar:** não confunda o nome do assunto com o domínio dele. Identifique a condição que define o conceito, confira os limites e explique por que uma situação parecida pode exigir outra resposta."
       + "\n\n**Verificação de domínio:** feche o material e explique o conceito em voz alta, crie um segundo exemplo e um contraexemplo e responda: qual condição faria a regra deixar de se aplicar?";
   }).join("\n\n---\n\n");
@@ -586,7 +618,7 @@ export function buildStudyLesson(subject: Subject, topic: Topic): StudyLesson {
       { title: "2. Fundamentos e conexões entre os assuntos", content: "O conhecimento não deve ficar fragmentado. Relacione cada item aos seus pré-requisitos e às consequências que produz. Pergunte: **qual problema esse conceito resolve? De que informação depende? Com qual conceito pode ser confundido? Em que situação deixa de valer?**\n\n" + studyMethod + "\n\n**Mapa de conexões:**\n" + units.map((u, i) => (i + 1) + ". " + u.title + (i < units.length - 1 ? " → compare com " + units[i + 1]!.title : " → integre com o tópico completo")).join("\n") },
       { title: "3. Comparações que evitam confusões", content: "Para cada par de conceitos próximos, faça uma tabela com definição, elemento distintivo, exemplo e contraexemplo. Em questões objetivas, a banca costuma trocar uma condição, um sujeito, uma unidade, um tempo verbal ou uma exceção para tornar uma alternativa quase correta.\n\n" + units.map((u) => "- **" + u.title + "**: diferencie a definição central das aplicações semelhantes; procure a condição que delimita seu uso.").join("\n") },
       { title: "4. Erros frequentes e estratégia de prova", content: "1. Decorar o título sem saber explicar o mecanismo.\n2. Ignorar condições, exceções, unidades ou contexto.\n3. Confundir termos próximos por semelhança de nome.\n4. Responder por intuição sem localizar a pista do enunciado.\n5. Não revisar o motivo do erro.\n\n**Estratégia:** leia o comando, delimite o assunto, elimine alternativas incompatíveis com a regra e confirme a resposta com uma justificativa. Em legislação e saúde, confira a versão vigente da norma/protocolo." },
-      { title: "5. Exercícios de fixação comentados", content: units.map((u, i) => "**Questão " + (i + 1) + " · " + u.title + "**\n\nExplique o conceito central de “" + u.title + "” e dê um exemplo em que ele se aplica.\n\n**Resolução esperada:** a resposta deve apresentar a definição, mencionar os elementos essenciais descritos na seção 1, aplicar corretamente a regra ao exemplo e explicar por que uma situação diferente não se enquadra. Respostas que apenas repetem o nome do tópico não demonstram domínio.").join("\n\n") + "\n\n**Questão integradora:** escolha dois itens desta aula e explique como se relacionam. Depois crie uma alternativa errada que confunda os dois conceitos e escreva o motivo do erro." },
+      { title: "5. Banco de questões difíceis por subtema", content: units.map((u) => "**Subtema: " + u.title + "**\n\n" + hardQuestions(subject, u, explainUnit(subject, u.title))).join("\n\n---\n\n") + "\n\n**Questão integradora de alta complexidade:** selecione três subtemas desta aula e construa um caso único em que os três sejam necessários. Resolva em etapas, indique qual informação é decisiva para cada subtema e explique por que a retirada de uma dessas informações altera ou impede a conclusão." },
       { title: "6. Revisão ativa: teste sem consulta", content: "Responda por escrito, sem abrir a aula:\n\n1. Defina o tema com precisão.\n2. Explique cada item do roteiro em até três frases.\n3. Dê um exemplo e um contraexemplo de cada item.\n4. Quais condições, exceções ou limites precisam ser observados?\n5. Qual é a confusão mais provável em uma questão objetiva?\n6. Como você justificaria a resposta citando a regra, o cálculo, o texto ou o processo correto?\n\n**Critério:** se não conseguir explicar sem consultar, marque o item para revisão. Não considere leitura concluída como sinônimo de aprendizagem." },
       { title: "7. Plano de domínio e revisão espaçada", content: "**Primeiro contato:** estude a seção 1 e escreva dúvidas.\n\n**Após 24 horas:** refaça os exemplos sem olhar e responda à revisão ativa.\n\n**Após 7 dias:** resolva questões inéditas e revise somente os erros.\n\n**Após 30 dias:** faça revisão cumulativa misturando este tópico com outros da mesma matéria.\n\n**Domínio real:** você explica todos os itens do edital, aplica o conceito em situações novas, reconhece exceções e justifica por que alternativas incorretas estão erradas." },
     ],
