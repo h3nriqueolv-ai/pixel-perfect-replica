@@ -47,7 +47,7 @@ function AuthPage() {
       } else {
         void go();
       }
-    }, 1420);
+    }, 1650);
   }
 
   useEffect(() => {
