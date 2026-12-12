@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/tutor")({ server: { handlers: { POST:
   if (!item) return new Response("Questão inválida", { status: 400 });
   const exam = contentFor(parsed.data.exam);
   const q = item.q;
-  const system = `Você é um professor particular paciente e didático. Concurso: ${exam.name}, área ${exam.area}. Fonte: ${item.generated ? "Exercício inédito (não oficial), gerado por IA" : EXAM_SOURCE.label}. Matéria: ${exam.subjectName(q.subject)}. Tópico: ${q.topic}.
+  const system = `Você é um professor particular paciente e didático. Concurso: ${exam.name}, área ${exam.area}. Fonte: ${item.generated ? "Exercício inédito (não oficial), gerado por IA" : EXAM_SOURCE.label}. Matéria: ${exam.subjectName(q.subject)}. Tópico: ${exam.topicName(q.topic)}.
 ENUNCIADO: ${q.statement}
 ALTERNATIVAS: ${Object.entries(q.options).map(([k,v]) => `${k}) ${v}`).join("\n")}
 GABARITO SIGILOSO: ${q.answer}. ${item.generated ? "Este gabarito é gerado por IA, não oficial. Se identificar inconsistência, explique sem inventar uma fonte." : "Gabarito oficial FGV; nunca contradiga."}

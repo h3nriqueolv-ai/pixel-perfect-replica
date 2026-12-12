@@ -11,5 +11,5 @@
 - [x] Planejamento diário/semanal, horas líquidas, alertas de atraso
 - [x] Chat livre com professor IA
 - [x] Data oficial da prova no painel (indefinida até sair o edital)
-- [ ] Expansão ESA + PMERJ: tela de escolha, ambientes separados, gerador por concurso; aprovada, em implementação e testes.
+- [x] Expansão ESA + PMERJ: tela de escolha, ambientes separados, gerador por concurso; testes de geração, simulado, professor, persistência e celular realizados.
 - [x] Priorizar ESA área Geral (Combatente/Logística), mantendo Música e Saúde separadas.

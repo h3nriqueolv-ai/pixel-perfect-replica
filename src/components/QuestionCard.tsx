@@ -104,7 +104,7 @@ export function QuestionCard({ q, onNext, showComments = true }: { q: Question; 
         <span className="text-muted-foreground">{generated ? `${exam.name} · gerado por IA` : `${EXAM_SOURCE.banca} · ${EXAM_SOURCE.ano} · PMERJ · Soldado`} · Q{q.number}</span>
         <span className="text-muted-foreground">·</span>
         <span className="font-medium">{subjectName(q.subject)}</span>
-        <span className="text-muted-foreground">— {q.topic}</span>
+        <span className="text-muted-foreground">— {exam.topicName(q.topic)}</span>
         <button onClick={fav} className={cn("ml-auto rounded px-2 py-1 font-medium", isFav ? "bg-accent text-accent-foreground" : "hover:bg-muted")}>
           {isFav ? "★ Favorita" : "☆ Favoritar"}
         </button>

@@ -28,6 +28,16 @@ export function contentFor(scope: ExamScope) {
     source: scope === "pmerj" ? EDITAL_SOURCE : ESA_SOURCE,
     nextExam: scope === "pmerj" ? NEXT_EXAM : { date: null, status: "Edição de admissão para matrícula em 2027. Consulte o calendário do edital; não é anúncio de um novo concurso.", checkedAt: "2026-05-04" },
     subjectName: (id: string) => subjects.find((s) => s.id === id)?.name ?? id,
+    topicName: (id: string) => {
+      for (const subject of subjects) {
+        for (const topic of subject.topics) {
+          if (topic.id === id) return topic.title;
+          const subtopic = topic.subtopics.find((item) => item.id === id);
+          if (subtopic) return subtopic.title;
+        }
+      }
+      return id;
+    },
   };
 }
 export function rememberExam(search: ExamSearch) {

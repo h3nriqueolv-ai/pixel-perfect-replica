@@ -16,3 +16,6 @@
 - Client navigation guards read the managed session locally; authorization remains enforced by owner-only RLS and bearer-verified AI handlers, avoiding a remote identity lookup on every page change.
 - Text streams use the shared decoder with batched UI updates and final flushing; cancellable question streams fence stale requests to prevent cross-question content contamination.
 - Store future ESA syllabus editions as separate versioned data with explicit formation-area applicability; review extracted text against the source before activation and preserve topic identifiers across revisions to retain progress.
+- Scope every study query, write and cache key by user and exam environment (including ESA formation area); existing unscoped records default to PMERJ to preserve compatibility.
+- Keep generated questions and attempts owner-scoped and separate from official question statistics; generation and answer validation run server-side so private exercises never enter the shared official explanation cache.
+- Preserve PMERJ goals in the legacy table and store other exam goals by user and environment in exam_study_goals to avoid changing the legacy primary key.
