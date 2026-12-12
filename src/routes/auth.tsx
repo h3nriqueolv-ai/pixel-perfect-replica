@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,13 +30,29 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const redirecting = useRef(false);
+
+  function enterSelection() {
+    if (redirecting.current) return;
+    redirecting.current = true;
+    setLeaving(true);
+    window.setTimeout(() => {
+      const go = () => navigate({ to: "/", replace: true });
+      if ("startViewTransition" in document) {
+        document.startViewTransition(() => go());
+      } else {
+        void go();
+      }
+    }, 420);
+  }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/", replace: true });
+      if (data.session) enterSelection();
     });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate({ to: "/", replace: true });
+      if (s) enterSelection();
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
@@ -66,7 +82,7 @@ function AuthPage() {
   }
 
   return (
-    <main className="auth-shell relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 sm:px-6">
+    <main className={`auth-shell relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 sm:px-6 ${leaving ? "auth-leaving" : ""}`}>
       <div className="auth-noise pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="auth-glow auth-glow-one pointer-events-none absolute" aria-hidden="true" />
       <div className="auth-glow auth-glow-two pointer-events-none absolute" aria-hidden="true" />
