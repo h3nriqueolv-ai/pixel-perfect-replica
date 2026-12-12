@@ -59,7 +59,7 @@ function Page() {
       {exam.concurso === "esa" && <div className="mt-4 space-y-2 text-sm text-muted-foreground"><p>Área: {exam.area === "geral" ? "Geral · Combatente/Logística" : exam.area === "musica" ? "Música" : "Saúde"} · edição para matrícula em 2027.</p><p>Retificação nº 2/SCA: inscrições prorrogadas até 18/05/2026; conteúdo programático mantido.</p>{exam.area === "musica" && <p>Exame de Habilitação Musical: prova prática com estudo de método e peça de confronto do naipe escolhido. É uma exigência separada da prova objetiva; consulte o edital para repertório e calendário.</p>}</div>}
       <div className="mt-8 space-y-3">
         {SUBJECTS.map((s) => {
-          const subjectLessons = s.topics.map((topic) => { const generated = lessonFor(s, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ? { ...special, quizQuestions: generated.quizQuestions ?? special.quizQuestions } : generated }; });
+          const subjectLessons = s.topics.map((topic) => { const generated = lessonFor(s, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ?? generated }; });
           const simulationItems = subjectLessons.flatMap(({ topic, lesson }) => (lesson?.quizQuestions ?? []).slice((simulationRounds[s.id] ?? 0) % 3, ((simulationRounds[s.id] ?? 0) % 3) + 1).map((q) => ({ key: topic.id + ":" + q.id, topicTitle: topic.title, q })));
           const allIndividualAnswered = subjectLessons.every(({ topic, lesson }) => { const questions = lesson?.quizQuestions ?? []; const visible = questions.filter((_, index) => index % 3 === (questionRounds[topic.id] ?? 0) % 3); return visible.length > 0 && visible.every((q) => quizAnswers[topic.id + ":" + q.id] !== undefined); });
           const allSectionsRead = subjectLessons.every(({ topic, lesson }) => !!lesson && lesson.sections.every((section) => readSections[topic.id + ":" + section.title]));
@@ -81,7 +81,7 @@ function Page() {
                   {s.topics.map((t) => {
                     const generatedLesson = lessonFor(s, t);
                     const specialLesson = PORTUGUESE_LESSONS[t.id] ?? PORTUGUESE_LESSONS[t.id.split(":").at(-1) ?? t.id];
-                    const lesson = specialLesson ? { ...specialLesson, quizQuestions: generatedLesson.quizQuestions ?? specialLesson.quizQuestions } : generatedLesson;
+                    const lesson = specialLesson ?? generatedLesson;
                     return (
                       <li key={t.id} className="px-5 py-3">
                         <div className="flex flex-wrap items-start gap-3">
