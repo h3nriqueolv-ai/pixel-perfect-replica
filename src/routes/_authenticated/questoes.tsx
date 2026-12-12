@@ -57,7 +57,7 @@ function Page() {
       const raw = window.localStorage.getItem(queueKey);
       if (!raw) return;
       const saved = JSON.parse(raw) as GenerationQueue;
-      if (saved.exam === exam.scope && Array.isArray(saved.selected) && saved.selected.length && saved.status !== "running") {
+      if (saved.exam === exam.scope && Array.isArray(saved.selected) && saved.selected.length) {
         setQueue(saved);
         setSelected(saved.selected);
         setQuantity(saved.quantity);
