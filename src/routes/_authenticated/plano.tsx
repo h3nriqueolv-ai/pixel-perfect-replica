@@ -64,7 +64,7 @@ function Page() {
 
   const bySubject = useMemo(() => SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) })), [SUBJECTS, sessions, sum]);
   const weakSubjects = useMemo(() => SUBJECTS.map((s) => {
-    const recent = attempts.filter((attempt) => attempt.subject === s.id).slice(-30);
+    const recent = attempts.filter((attempt) => attempt.subject === s.id).slice(0, 30);
     const correct = recent.filter((attempt) => attempt.correct).length;
     return { subject: s, total: recent.length, correct, rate: recent.length ? correct / recent.length : null };
   }).filter((item) => item.total >= 3 && item.rate !== null).sort((a, b) => (a.rate ?? 1) - (b.rate ?? 1)), [SUBJECTS, attempts]);
