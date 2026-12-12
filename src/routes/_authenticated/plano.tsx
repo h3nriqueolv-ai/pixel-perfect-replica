@@ -1,5 +1,5 @@
 import { useExam } from "@/lib/exam-context";
-import { useStudyUserId } from "@/lib/study";
+import { useAttempts, useStudyUserId } from "@/lib/study";
 import { goalOptions, sessionsOptions, DEFAULT_GOAL, studyKey } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
@@ -32,6 +32,7 @@ function Page() {
   const { subjects: SUBJECTS, questions: QUESTIONS, nextExam: NEXT_EXAM, source: EDITAL_SOURCE, subjectName } = exam;
   const qc = useQueryClient();
   const userId = useStudyUserId();
+  const attempts = useAttempts().data;
   const goal = useSuspenseQuery(goalOptions(userId, exam.scope)).data;
   const sessions = useSuspenseQuery(sessionsOptions(userId, exam.scope)).data;
   const date = localIso();
@@ -62,6 +63,11 @@ function Page() {
   }
 
   const bySubject = useMemo(() => SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) })), [SUBJECTS, sessions, sum]);
+  const weakSubjects = useMemo(() => SUBJECTS.map((s) => {
+    const recent = attempts.filter((attempt) => attempt.subject === s.id).slice(-30);
+    const correct = recent.filter((attempt) => attempt.correct).length;
+    return { subject: s, total: recent.length, correct, rate: recent.length ? correct / recent.length : null };
+  }).filter((item) => item.total >= 3 && item.rate !== null).sort((a, b) => (a.rate ?? 1) - (b.rate ?? 1)), [SUBJECTS, attempts]);
   const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
 
   return (
@@ -109,6 +115,21 @@ function Page() {
           </div>
         </div>
       </section>
+
+      {weakSubjects.length > 0 && (
+        <section className="mt-8 rounded-xl border bg-card p-5">
+          <h2 className="font-bold">Prioridade de revisão</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Sugestões calculadas pelas suas últimas tentativas registradas. Use-as para ajustar a próxima sessão.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {weakSubjects.slice(0, 3).map((item) => (
+              <div key={item.subject.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                <span className="text-sm font-medium">{item.subject.name}</span>
+                <span className="text-sm tabular-nums text-destructive">{Math.round((item.rate ?? 0) * 100)}% · {item.total} questões</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="text-lg font-bold">Semana atual</h2>
