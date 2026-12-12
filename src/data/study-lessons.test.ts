@@ -8,7 +8,7 @@ describe("study lesson coverage", () => {
     for (const subject of exam.subjects) {
       for (const topic of subject.topics) {
         const lesson = buildStudyLesson(subject, topic);
-        const unitCount = topic.subtopics.length || Math.max(1, topic.title.split(/;\\s*/).filter((part) => part.trim()).length);
+        const unitCount = topic.subtopics.length || Math.max(1, topic.title.split(/;\s*/).filter((part) => part.trim()).length);
         expect(lesson.sections).toHaveLength(7);
         expect(lesson.quizQuestions).toHaveLength(unitCount * 3);
         for (const question of lesson.quizQuestions) {
