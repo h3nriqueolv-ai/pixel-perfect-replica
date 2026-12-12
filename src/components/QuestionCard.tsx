@@ -19,6 +19,7 @@ export function QuestionCard({ q, onNext, showComments = true }: { q: Question; 
   const generated = q.id.startsWith("gen-");
   const [chosen, setChosen] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [explanation, setExplanation] = useState("");
   const [loadingExp, setLoadingExp] = useState(false);
   const start = useRef(Date.now());
@@ -38,19 +39,23 @@ export function QuestionCard({ q, onNext, showComments = true }: { q: Question; 
     setLoadingExp(false);
     setChosen(null);
     setSubmitted(false);
+    setSaving(false);
     setExplanation("");
     start.current = Date.now();
     return () => { request.current?.abort(); };
   }, [q.id]);
 
   async function submit() {
-    if (!chosen || submitted) return;
-    setSubmitted(true);
+    if (!chosen || submitted || saving) return;
+    setSaving(true);
     try {
       await recordAttempt(q.id, chosen, Date.now() - start.current, exam.scope);
+      setSubmitted(true);
       invalidate();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error((e as Error).message || "Não foi possível registrar sua resposta. Tente novamente.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -138,7 +143,7 @@ export function QuestionCard({ q, onNext, showComments = true }: { q: Question; 
         </ul>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {!submitted ? (
-            <Button onClick={submit} disabled={!chosen}>Responder</Button>
+            <Button onClick={submit} disabled={!chosen || saving}>{saving ? "Salvando resposta…" : "Responder"}</Button>
           ) : (
             <>
               <span className={cn("anim-rise font-display font-bold", correct ? "text-success" : "text-destructive")}>
