@@ -47,8 +47,8 @@ function Page() {
     return () => cancelAnimationFrame(frame);
   }, [msgs]);
 
-  async function send() {
-    const message = input.trim();
+  async function send(prompt?: string) {
+    const message = (prompt ?? input).trim();
     if (!message || sending.current) return;
     sending.current = true;
     const run = ++generation.current;
@@ -100,8 +100,11 @@ function Page() {
 
       <div className="mt-6 space-y-4">
         {msgs.length === 0 && (
-          <div className="rounded-md border bg-card p-5 text-sm text-muted-foreground">
-            {exam.concurso === "pmerj" ? "Exemplos: Explique crase com exemplos; qual a diferença entre crime e contravenção?" : "Exemplos: Explique funções quadráticas; me ensine a Independência do Brasil; como interpretar textos em inglês?"}
+          <div className="rounded-md border bg-card p-5">
+            <p className="text-sm text-muted-foreground">Escolha por onde começar. O professor usa o edital e seu histórico recente de acertos para orientar as explicações.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["Explique um assunto do edital desde o zero.", "Faça perguntas para descobrir o que eu ainda não entendi.", "Crie um exercício inédito (não oficial) e espere minha resposta.", "Monte um plano rápido para melhorar minhas matérias mais fracas."].map((prompt) => <Button key={prompt} type="button" variant="outline" size="sm" onClick={() => void send(prompt)} disabled={busy}>{prompt}</Button>)}
+            </div>
           </div>
         )}
         {msgs.map((m, i) => (
