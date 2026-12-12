@@ -47,7 +47,7 @@ function AuthPage() {
       } else {
         void go();
       }
-    }, 420);
+    }, 980);
   }
 
   useEffect(() => {
@@ -125,6 +125,22 @@ function AuthPage() {
           </div>
         </section>
       </div>
+      {leaving && (
+        <div className="auth-departure" aria-live="polite" role="status">
+          <div className="auth-departure-flare" />
+          <div className="auth-departure-ring auth-departure-ring-a" />
+          <div className="auth-departure-ring auth-departure-ring-b" />
+          <div className="auth-departure-core">
+            <div className="auth-departure-emblem"><ShieldCheck size={34} strokeWidth={1.5} /></div>
+            <span className="auth-departure-kicker">AUTENTICAÇÃO CONCLUÍDA</span>
+            <strong>PREPARE-SE.</strong>
+            <span className="auth-departure-caption">SUA MISSÃO COMEÇA AGORA</span>
+            <div className="auth-departure-progress"><span /></div>
+          </div>
+          <div className="auth-departure-edge auth-departure-edge-top" />
+          <div className="auth-departure-edge auth-departure-edge-bottom" />
+        </div>
+      )}
     </main>
   );
 }
