@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { QuestionCard } from "@/components/QuestionCard";
 import { useExam } from "@/lib/exam-context";
 import { useStudyUserId } from "@/lib/study";
-import { generatedOptions, useGeneratedBank } from "@/lib/generated-queries";
+import { generatedOptions, generatedTopicIndexOptions, useGeneratedBank } from "@/lib/generated-queries";
 import { supabase } from "@/integrations/supabase/client";
 import { consumeTextStream } from "@/lib/text-stream";
 
@@ -63,7 +63,10 @@ function Generator() {
         }
       }, ctrl.signal);
       if (failure || resultIds.length !== count) throw new Error(failure || "A geração não foi concluída");
-      await qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey }),
+        qc.invalidateQueries({ queryKey: generatedTopicIndexOptions(userId, exam.scope).queryKey }),
+      ]);
       if (mounted.current) { setIds(resultIds); setIndex(0); setActive(null); toast.success(`${resultIds.length} exercícios salvos.`); }
     } catch (error) {
       if (!ctrl.signal.aborted && mounted.current) toast.error(error instanceof Error ? error.message : "Falha ao gerar exercícios");
