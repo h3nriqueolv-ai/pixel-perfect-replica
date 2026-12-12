@@ -50,3 +50,16 @@ describe("PMERJ legislative study warnings", () => {
     expect(lesson.sections[0]!.content).toContain("Lei nº 14.751/2023");
   });
 });
+
+describe("discipline-aware lesson fallbacks", () => {
+  it.each(["pmerj", "esa-geral", "esa-musica", "esa-saude"] as const)("never routes non-law subjects into legal explanations for %s", (scope) => {
+    const exam = contentFor(scope);
+    for (const subject of exam.subjects) {
+      if (/direito|legislação|humanos|penal|processo/i.test(subject.name)) continue;
+      for (const topic of subject.topics) {
+        const lesson = buildStudyLesson(subject, topic);
+        expect(lesson.sections[0]!.content).not.toContain("O estudo de legislação deve partir");
+      }
+    }
+  });
+});
