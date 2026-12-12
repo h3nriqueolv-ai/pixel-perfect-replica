@@ -10,7 +10,13 @@ export const generatedOptions = (id: string, exam: ExamScope) => queryOptions({
   queryFn: async ({ signal }) => {
     const rows: { id: string; subject: string; topic_id: string; kind: string; difficulty: string; payload: unknown; explanation: string; quality_status: string }[] = [];
     for (let from = 0; ; from += 500) {
-      const { data, error } = await supabase.from("generated_questions").select("id,subject,topic_id,kind,difficulty,payload,explanation,quality_status").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).range(from, from + 499).abortSignal(signal);
+      let { data, error } = await supabase.from("generated_questions").select("id,subject,topic_id,kind,difficulty,payload,explanation,quality_status").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).range(from, from + 499).abortSignal(signal);
+      if (error?.code === "42703") {
+        const fallback = await supabase.from("generated_questions").select("id,subject,topic_id,kind,difficulty,payload,explanation").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).range(from, from + 499).abortSignal(signal);
+        if (fallback.error) throw fallback.error;
+        data = fallback.data.map((row) => ({ ...row, quality_status: "pending" }));
+        error = null;
+      }
       if (error) throw error;
       rows.push(...data);
       if (data.length < 500) break;
