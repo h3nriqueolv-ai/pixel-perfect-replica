@@ -183,6 +183,24 @@ function Page() {
   const bankBySubject = useMemo(() => new Map(subjects.map((s) => [s.id, generated.filter((q) => q.subject === s.id).length])), [subjects, generated]);
   const totalQuestionTarget = subjects.length * QUESTION_TARGET_PER_SUBJECT;
   const totalTargetProgress = Math.min(100, totalQuestionTarget ? generated.length / totalQuestionTarget * 100 : 0);
+  const qualityCounts = useMemo(() => ({
+    pending: generated.filter((q) => q.qualityStatus === "pending").length,
+    reviewed: generated.filter((q) => q.qualityStatus === "reviewed").length,
+    approved: generated.filter((q) => q.qualityStatus === "approved").length,
+    flagged: generated.filter((q) => q.qualityStatus === "flagged").length,
+  }), [generated]);
+
+  async function updateQuality(questionId: string, status: "pending" | "reviewed" | "approved" | "flagged") {
+    const { error } = await supabase.from("generated_questions").update({
+      quality_status: status,
+      reviewed_at: status === "pending" ? null : new Date().toISOString(),
+      reviewed_by: status === "pending" ? null : userId,
+    }).eq("id", questionId).eq("user_id", userId).eq("exam", exam.scope);
+    if (error) { toast.error("Não foi possível atualizar a revisão desta questão."); return; }
+    await qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey });
+    toast.success("Classificação de qualidade atualizada.");
+  }
+
 
   return (
     <div className="space-y-6">
@@ -236,7 +254,7 @@ function Page() {
 
       {mode === "official" && <section className="space-y-4"><div><h2 className="text-xl font-bold">Questões de provas oficiais</h2><p className="mt-1 text-sm text-muted-foreground">{exam.concurso==="pmerj" ? <>Fonte: {EXAM_SOURCE.label}. <a className="underline" href={EXAM_SOURCE.answerKeyUrl} target="_blank" rel="noreferrer">{EXAM_SOURCE.answerKey}</a>. Questões anuladas foram excluídas.</> : "Ainda não há provas oficiais da ESA cadastradas com gabarito verificado."}</p></div><div className="flex flex-wrap gap-2">{[{id:"all",name:"Todas"},...subjects].map((s)=><button key={s.id} onClick={()=>{setOfficialSubject(s.id);setIndex(0);}} className={cn("rounded-lg border px-3 py-2 text-sm",officialSubject===s.id?"border-primary bg-primary text-primary-foreground":"bg-card hover:bg-muted")}>{s.name}</button>)}<label className="ml-1 flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyUnseen} onChange={(e)=>{setOnlyUnseen(e.target.checked);setIndex(0);}}/>Só não resolvidas</label></div>{officialCurrent ? <><p className="text-sm text-muted-foreground">{index+1} de {officialList.length}</p><QuestionCard key={officialCurrent.id} q={officialCurrent} onNext={()=>setIndex((i)=>i+1)}/></> : <p className="rounded-xl border p-5 text-sm text-muted-foreground">Não há questões oficiais para este filtro.</p>}</section>}
 
-      {mode === "library" && <section className="space-y-4"><div><h2 className="text-xl font-bold">Meu banco de exercícios</h2><p className="mt-1 text-sm text-muted-foreground">Questões inéditas geradas para sua conta, separadas por matéria e conteúdo.</p></div>{subjects.map((s)=>{const items=generated.filter((q)=>q.subject===s.id);if(!items.length)return null;return <div key={s.id} className="rounded-xl border p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-bold">{s.name}</h3><span className="text-xs text-muted-foreground">{items.length} questões</span></div><div className="mt-2 divide-y">{items.map((q)=> <button key={q.id} onClick={()=>{setActiveIds([q.id]);setIndex(0);setMode("builder");}} className="block w-full py-3 text-left text-sm hover:text-primary"><span className="font-medium">{q.statement.slice(0,180)}{q.statement.length>180?"…":""}</span><span className="mt-1 block text-xs text-muted-foreground">{exam.topicName(q.topic)} · {q.difficulty==="dificil"?"Difícil":q.difficulty==="facil"?"Fácil":"Médio"} · Inédita</span></button>)}</div></div>})}{generated.length===0&&<p className="rounded-xl border p-5 text-sm text-muted-foreground">Seu banco ainda está vazio. Monte um treino para começar a criar seu acervo.</p>}</section>}
+      {mode === "library" && <section className="space-y-4"><div><h2 className="text-xl font-bold">Meu banco de exercícios</h2><p className="mt-1 text-sm text-muted-foreground">Questões inéditas geradas para sua conta. A classificação é manual: gerar ou conferir automaticamente não significa aprovação.</p><div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full border px-2 py-1">Pendentes: {qualityCounts.pending}</span><span className="rounded-full border px-2 py-1">Revisadas: {qualityCounts.reviewed}</span><span className="rounded-full border px-2 py-1">Aprovadas: {qualityCounts.approved}</span><span className="rounded-full border px-2 py-1">Sinalizadas: {qualityCounts.flagged}</span></div></div>{subjects.map((s)=>{const items=generated.filter((q)=>q.subject===s.id);if(!items.length)return null;return <div key={s.id} className="rounded-xl border p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-bold">{s.name}</h3><span className="text-xs text-muted-foreground">{items.length} questões</span></div><div className="mt-2 divide-y">{items.map((q)=> <div key={q.id} className="flex flex-wrap items-center gap-3 py-3"><button onClick={()=>{setActiveIds([q.id]);setIndex(0);setMode("builder");}} className="min-w-0 flex-1 text-left text-sm hover:text-primary"><span className="font-medium">{q.statement.slice(0,180)}{q.statement.length>180?"…":""}</span><span className="mt-1 block text-xs text-muted-foreground">{exam.topicName(q.topic)} · {q.difficulty==="dificil"?"Difícil":q.difficulty==="facil"?"Fácil":"Médio"} · Inédita</span></button><label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">Qualidade<select aria-label={`Qualidade da questão: ${q.statement.slice(0,60)}`} value={q.qualityStatus} onChange={(e)=>void updateQuality(q.id,e.target.value as "pending"|"reviewed"|"approved"|"flagged")} className="max-w-36 rounded-md border bg-background px-2 py-1.5 text-xs text-foreground"><option value="pending">Pendente</option><option value="reviewed">Revisada</option><option value="approved">Aprovada</option><option value="flagged">Sinalizada</option></select></label></div>)}</div></div>})}{generated.length===0&&<p className="rounded-xl border p-5 text-sm text-muted-foreground">Seu banco ainda está vazio. Monte um treino para começar a criar seu acervo.</p>}</section>}
     </div>
   );
 }
