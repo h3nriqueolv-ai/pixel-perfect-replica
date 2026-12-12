@@ -42,10 +42,13 @@ function Page() {
   const favs = useFavorites();
   const now = Date.now();
 
-  const due = (reviews.data ?? []).filter((r) => (r.question_id.startsWith("gen-") === (source === "generated")) && new Date(r.due_at).getTime() <= now);
+  const sourceReviews = (reviews.data ?? []).filter((r) => r.question_id.startsWith("gen-") === (source === "generated"));
+  const due = sourceReviews.filter((r) => new Date(r.due_at).getTime() <= now);
   const generatedAttempts = generatedAttemptsQuery.data ?? [];
   const errors = [...new Set((source === "generated" ? generatedAttempts : (attempts.data ?? [])).filter((a) => !a.correct).map((a) => a.question_id))];
-  const ids = tab === "due" ? due.map((r) => r.question_id) : tab === "errors" ? errors : [...(favs.data ?? [])].filter((id) => id.startsWith("gen-") === (source === "generated"));
+  const favoriteIds = [...(favs.data ?? [])].filter((id) => id.startsWith("gen-") === (source === "generated"));
+  const ids = tab === "due" ? due.map((r) => r.question_id) : tab === "errors" ? errors : favoriteIds;
+  const isLoading = source === "generated" && (tab === "errors" ? generatedAttemptsQuery.isPending : generatedQuery.isPending);
 
   return (
     <div>
@@ -54,17 +57,18 @@ function Page() {
       <p className="mt-2 text-sm text-muted-foreground">Cada erro entra no ciclo: revisão em {REVIEW_INTERVALS_DAYS.join(", ")} dias. Errou na revisão, o ciclo reinicia.</p>
       <label className="mt-4 block text-sm">Origem<select aria-label="Origem das questões" value={source} onChange={(e) => { setSource(e.target.value); setOpen(null); }} className="ml-2 rounded border bg-background p-2"><option value="official">Questões oficiais</option><option value="generated">Inédito (não oficial)</option></select></label>
       <div className="mt-6 flex flex-wrap gap-2">
-        {([["due", `Para hoje (${due.length})`], ["errors", `Caderno de erros (${errors.length})`], ["favs", `Favoritas (${favs.data?.size ?? 0})`]] as const).map(([k, l]) => (
+        {([["due", `Para hoje (${due.length})`], ["errors", `Caderno de erros (${errors.length})`], ["favs", `Favoritas (${favoriteIds.length})`]] as const).map(([k, l]) => (
           <button key={k} onClick={() => { setTab(k); setOpen(null); }} className={cn("rounded border px-3 py-1.5 text-sm", tab === k ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>{l}</button>
         ))}
       </div>
-      {tab === "due" && (reviews.data?.length ?? 0) > due.length && (
+      {tab === "due" && sourceReviews.length > due.length && (
         <p className="mt-4 text-sm text-muted-foreground">
-          Próximas: {(reviews.data ?? []).filter((r) => new Date(r.due_at).getTime() > now).slice(0, 5).map((r) => `Q${questionById(r.question_id)?.number} em ${new Date(r.due_at).toLocaleDateString("pt-BR")} (${STAGE[r.stage]})`).join(" · ")}
+          Próximas: {sourceReviews.filter((r) => new Date(r.due_at).getTime() > now).slice(0, 5).map((r) => `Q${questionById(r.question_id)?.number} em ${new Date(r.due_at).toLocaleDateString("pt-BR")} (${STAGE[r.stage]})`).join(" · ")}
         </p>
       )}
       <div className="mt-6 space-y-3">
-        {ids.length === 0 && <p className="rounded border bg-card p-6 text-muted-foreground">Nada aqui por enquanto.</p>}
+        {isLoading && <p className="rounded border bg-card p-6 text-muted-foreground">Carregando questões...</p>}
+        {!isLoading && ids.length === 0 && <p className="rounded border bg-card p-6 text-muted-foreground">Nada aqui por enquanto.</p>}
         {ids.map((id) => {
           const q = questionById(id);
           if (!q) return null;
