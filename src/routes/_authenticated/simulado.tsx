@@ -1,6 +1,6 @@
 import { generatedOptions } from "@/lib/generated-queries";
 import { useExam } from "@/lib/exam-context";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useStudyUserId } from "@/lib/study";
 import { historyOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
