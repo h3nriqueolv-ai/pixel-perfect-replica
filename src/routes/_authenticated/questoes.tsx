@@ -50,7 +50,6 @@ function Page() {
   const [phase, setPhase] = useState("");
   const [completedBatches, setCompletedBatches] = useState(0);
   const [queue, setQueue] = useState<GenerationQueue | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
   const pauseRequestedRef = useRef(false);
   const queueKey = `prontidao-generation-queue:${userId}:${exam.scope}`;
   useEffect(() => {
@@ -112,7 +111,6 @@ function Page() {
   async function runQueue(initial: GenerationQueue) {
     if (busy) return;
     const controller = new AbortController();
-    abortRef.current = controller;
     pauseRequestedRef.current = false;
     setBusy(true); setActiveIds(null); setIndex(0);
     const currentQueue: GenerationQueue = { ...initial, status: "running" };
@@ -165,7 +163,7 @@ function Page() {
       if (allIds.length) setActiveIds(allIds);
       setQueue({ ...currentQueue, status: "paused", updatedAt: new Date().toISOString() });
     } finally {
-      abortRef.current = null; setBusy(false); setPhase("");
+      setBusy(false); setPhase("");
     }
   }
   function generate() {
