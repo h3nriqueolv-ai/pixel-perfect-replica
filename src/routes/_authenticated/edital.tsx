@@ -10,6 +10,7 @@ import { setTopicStatus, useProgress, useStudyUserId, type TopicStatus } from "@
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { PORTUGUESE_LESSONS } from "@/data/portuguese-lessons";
+import { lessonFor } from "@/data/study-lessons";
 
 const ReactMarkdown = lazy(() => import("react-markdown"));
 
@@ -68,7 +69,7 @@ function Page() {
               {open === s.id && (
                 <ol className="divide-y border-t">
                   {s.topics.map((t) => {
-                    const lesson = PORTUGUESE_LESSONS[t.id] ?? PORTUGUESE_LESSONS[t.id.split(":").at(-1) ?? t.id];
+                    const lesson = PORTUGUESE_LESSONS[t.id] ?? PORTUGUESE_LESSONS[t.id.split(":").at(-1) ?? t.id] ?? lessonFor(s, t);
                     return (
                       <li key={t.id} className="px-5 py-3">
                         <div className="flex flex-wrap items-start gap-3">
@@ -81,7 +82,7 @@ function Page() {
                           <div className="flex flex-wrap gap-1">{STATUSES.map((x) => <button key={x.v} onClick={() => set(t.id, x.v)} className={cn("rounded px-2 py-1 text-xs", (p[t.id] ?? "pendente") === x.v ? x.cls + " font-semibold" : "border hover:bg-muted")}>{x.l}</button>)}</div>
                         </div>
                         {lessonOpen === t.id && lesson && <div className="mt-5 rounded-lg border bg-muted/20 p-4 sm:p-6">
-                          <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Aula de Português · {exam.name}</p><h3 className="mt-1 text-xl font-extrabold">{lesson.title}</h3><p className="mt-2 max-w-3xl text-sm text-muted-foreground">{lesson.objective}</p></div><span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">⏱ {lesson.estimatedMinutes} min</span></div>
+                          <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Aula guiada · {exam.name}</p><h3 className="mt-1 text-xl font-extrabold">{lesson.title}</h3><p className="mt-2 max-w-3xl text-sm text-muted-foreground">{lesson.objective}</p></div><span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">⏱ {lesson.estimatedMinutes} min</span></div>
                           <div className="mt-4 space-y-5">{lesson.sections.map((section, index) => <details key={section.title} open={index === 0} className="group rounded-md border bg-card"><summary className="cursor-pointer list-none px-4 py-3 font-semibold marker:hidden"><span className="mr-2 text-primary">▸</span>{section.title}</summary><div className="prose prose-sm max-w-none border-t px-4 py-4 text-foreground dark:prose-invert prose-headings:font-bold prose-strong:text-foreground prose-li:my-1"><Suspense fallback={<p className="text-sm text-muted-foreground">Carregando aula...</p>}><ReactMarkdown>{section.content}</ReactMarkdown></Suspense></div></details>)}</div>
                           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4"><p className="text-xs text-muted-foreground">Estude as seções, resolva o treino comentado e marque o tópico como concluído quando dominar o conteúdo.</p><button type="button" onClick={() => set(t.id, "concluido")} className="rounded-md bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90">Marcar tópico como concluído</button></div>
                         </div>}
