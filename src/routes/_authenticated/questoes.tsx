@@ -56,9 +56,12 @@ function Page() {
   const estimated = selected.length * quantity;
 
   function toggleSelection(item: Selection) {
-    setSelected((old) => old.some((x) => x.topicId === item.topicId && x.subjectId === item.subjectId)
-      ? old.filter((x) => !(x.topicId === item.topicId && x.subjectId === item.subjectId))
-      : [...old, item]);
+    setSelected((old) => {
+      const exists = old.some((x) => x.topicId === item.topicId && x.subjectId === item.subjectId);
+      if (exists) return old.filter((x) => !(x.topicId === item.topicId && x.subjectId === item.subjectId));
+      if (old.length >= 10) { toast.info("Selecione até 10 conteúdos por lote. Depois, monte outro lote para continuar."); return old; }
+      return [...old, item];
+    });
   }
   function selectSubject(subjectId: string) {
     const subject = subjects.find((s) => s.id === subjectId);
@@ -68,7 +71,13 @@ function Page() {
       : [{ subjectId, topicId: topic.id, label: topic.title }]);
     setSelected((old) => {
       const allSelected = items.every((item) => old.some((x) => x.topicId === item.topicId));
-      return allSelected ? old.filter((x) => x.subjectId !== subjectId) : [...old.filter((x) => x.subjectId !== subjectId), ...items];
+      if (allSelected) return old.filter((x) => x.subjectId !== subjectId);
+      const withoutSubject = old.filter((x) => x.subjectId !== subjectId);
+      if (withoutSubject.length + items.length > 10) {
+        toast.info("Esta matéria tem mais conteúdos do que cabem em um lote. Selecione até 10 subassuntos por vez.");
+        return old;
+      }
+      return [...withoutSubject, ...items];
     });
   }
   function parseEvents(raw: string): StreamEvent[] {
@@ -145,7 +154,7 @@ function Page() {
       </div>
 
       {mode === "builder" && <section className="rounded-2xl border bg-card p-4 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-bold">Monte sua lista personalizada</h2><p className="mt-1 text-sm text-muted-foreground">Selecione conteúdos de quantas matérias quiser. Cada conteúdo selecionado entra no mesmo lote de exercícios.</p></div><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{selected.length} conteúdos</span></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-bold">Monte sua lista personalizada</h2><p className="mt-1 text-sm text-muted-foreground">Selecione até 10 conteúdos, inclusive de matérias diferentes. Gere um lote e depois monte o próximo para continuar ampliando seu banco.</p></div><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{selected.length}/10 conteúdos</span></div>
         <div className="mt-5 space-y-3">
           {subjects.map((subject) => {
             const items = subject.topics.flatMap((topic) => topic.subtopics.length ? topic.subtopics.map((sub) => ({subjectId:subject.id,topicId:sub.id,label:sub.title})) : [{subjectId:subject.id,topicId:topic.id,label:topic.title}]);
@@ -165,7 +174,7 @@ function Page() {
         <div className="mt-5 grid gap-3 rounded-xl bg-muted/30 p-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="text-sm font-medium">Questões por conteúdo<select value={quantity} onChange={(e)=>setQuantity(Number(e.target.value))} disabled={busy} className="mt-1 w-full rounded-lg border bg-background p-2.5"><option value={3}>3 questões</option><option value={5}>5 questões</option><option value={10}>10 questões</option><option value={15}>15 questões</option><option value={20}>20 questões</option><option value={30}>30 questões</option></select></label>
           <label className="text-sm font-medium">Dificuldade<select value={difficulty} onChange={(e)=>setDifficulty(e.target.value)} disabled={busy} className="mt-1 w-full rounded-lg border bg-background p-2.5"><option value="facil">Fácil · fundamentos</option><option value="medio">Média · consolidação</option><option value="dificil">Difícil · nível prova</option></select></label>
-          <div className="flex flex-col justify-end"><p className="text-xs text-muted-foreground">Previsão do lote</p><p className="text-2xl font-extrabold tabular-nums">{estimated.toLocaleString("pt-BR")} questões</p></div>
+          <div className="flex flex-col justify-end"><p className="text-xs text-muted-foreground">Previsão do lote · limite controlado para manter a geração estável</p><p className="text-2xl font-extrabold tabular-nums">{estimated.toLocaleString("pt-BR")} questões</p></div>
         </div>
         {busy && <div className="mt-4 rounded-xl border bg-background p-4" role="status"><div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{phase}</span><span className="tabular-nums">{completedBatches}/{selected.length}</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-300" style={{width:`${selected.length ? completedBatches/selected.length*100 : 0}%`}}/></div><p className="mt-2 text-xs text-muted-foreground">Cada lote é validado e salvo antes de iniciar o próximo. Se interromper, os lotes concluídos continuam disponíveis.</p></div>}
         <div className="mt-4 flex flex-wrap gap-2"><Button onClick={()=>void generate()} disabled={busy || selected.length===0}> {busy ? "Gerando questões…" : `Gerar ${estimated.toLocaleString("pt-BR")} questões`}</Button>{busy && <Button variant="outline" onClick={()=>abortRef.current?.abort()}>Interromper geração</Button>}<Button type="button" variant="ghost" onClick={()=>setSelected([])} disabled={busy || selected.length===0}>Limpar seleção</Button></div>
