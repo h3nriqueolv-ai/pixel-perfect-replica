@@ -42,6 +42,18 @@ export type Database = {
         }
         Relationships: []
       }
+      lesson_study_state: {
+        Row: { exam: string; state: NonNullable<Json>; updated_at: string; user_id: string }
+        Insert: { exam: string; state?: NonNullable<Json>; updated_at?: string; user_id?: string }
+        Update: { exam?: string; state?: NonNullable<Json>; updated_at?: string; user_id?: string }
+        Relationships: []
+      }
+      tutor_messages: {
+        Row: { content: string; created_at: string; exam: string; id: string; question_id: string; role: string; user_id: string }
+        Insert: { content: string; created_at?: string; exam: string; id?: string; question_id: string; role: string; user_id?: string }
+        Update: { content?: string; created_at?: string; exam?: string; id?: string; question_id?: string; role?: string; user_id?: string }
+        Relationships: []
+      }
       exam_study_goals: {
         Row: {
           daily_minutes: number
@@ -135,6 +147,10 @@ export type Database = {
           id: string
           kind: string
           payload: NonNullable<Json>
+          quality_notes: string | null
+          quality_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           subject: string
           topic_id: string
           user_id: string
@@ -148,6 +164,10 @@ export type Database = {
           id: string
           kind: string
           payload: NonNullable<Json>
+          quality_notes?: string | null
+          quality_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           subject: string
           topic_id: string
           user_id?: string
@@ -160,6 +180,10 @@ export type Database = {
           id?: string
           kind?: string
           payload?: NonNullable<Json>
+          quality_notes?: string | null
+          quality_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           subject?: string
           topic_id?: string
           user_id?: string
