@@ -634,7 +634,7 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Uma garrafa contém 1,75 L. Quantos mililitros isso representa?", "1.750 mL", ["175 mL", "17.500 mL", "750 mL"], "1 L=1.000 mL. Portanto, 1,75×1.000=1.750 mL.");
     add("Um recipiente de 2,4 L recebe doses de 150 mL. Quantas doses completas cabem?", "16", ["14", "15", "18"], "2,4 L=2.400 mL. 2.400÷150=16 doses.");
     add("Qual volume é maior?", "0,85 L", ["750 mL", "0,8 L", "800 mL"], "0,85 L=850 mL, maior que 750 mL e 800 mL. Converta para a mesma unidade antes de comparar.");
-  } else if (math && /geometr|perímetro|área|volume|pitágoras|comprimento|superfície|capacidade/.test(t)) {
+  } else if (math && /geometr|perímetro|área|volume|pitágoras|comprimento|superfície|capacidade/.test(t) && !/prisma|pirâmide|cilindro|cone|esfera|sólidos|geometria analítica|circunferência|elipse|hipérbole|parábola/.test(t)) {
     add("Um terreno retangular mede 18 m por 12 m. Será cercado com três voltas de arame, sem descontar portões. Quantos metros de arame são necessários?", "180 m", ["60 m", "360 m", "216 m"], "O perímetro é 2(18+12)=60 m. Três voltas exigem 3×60=180 m. Não se deve confundir perímetro com área.");
     add("Uma caixa retangular mede 40 cm × 30 cm × 20 cm. Qual é seu volume em litros?", "24 L", ["2,4 L", "240 L", "90 L"], "V=40×30×20=24.000 cm³. Como 1.000 cm³ equivalem a 1 L, o volume é 24 L.");
     add("Uma escada de 10 m está apoiada em uma parede. A base está a 6 m da parede. Qual altura alcança?", "8 m", ["6 m", "7 m", "9 m"], "Pelo teorema de Pitágoras, h²+6²=10². Então h²=64 e h=8 m. A escada é a hipotenusa.");
@@ -642,11 +642,11 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Qual é o resultado de −18 + 7 × (−2)?", "−32", ["−50", "−4", "32"], "A multiplicação vem antes da adição: 7×(−2)=−14. Depois, −18+(−14)=−32. Respeite a prioridade operacional e a regra de sinais.");
     add("Qual é o módulo de −13 e seu oposto, respectivamente?", "13 e 13", ["−13 e 13", "13 e −13", "−13 e −13"], "Módulo é a distância até zero, portanto |−13|=13. O oposto de −13 é 13. Módulo e oposto são conceitos diferentes.");
     add("Qual número é irracional?", "√3", ["0,125", "−7/4", "0,333... periódico"], "√3 não pode ser escrito como fração de inteiros e possui decimal infinito não periódico. Os demais são racionais: decimal finito, fração e dízima periódica.");
-  } else if (math && /inequação/.test(t) && !/trigonom/.test(t)) {
+  } else if (math && /inequação/.test(t) && !/trigonom|exponencial|logarítmic|modular/.test(t)) {
     add("A solução de (x−2)(x+3)>0 é:", "x<−3 ou x>2.", ["−3<x<2.", "x>−3.", "x<2."], "O produto é positivo quando os fatores têm o mesmo sinal. Isso ocorre para x<−3 ou x>2. As raízes dividem a reta em intervalos que devem ser testados.");
     add("Para a inequação (x−1)/(x+2)≤0, qual conjunto solução?", "−2<x≤1.", ["x≤−2 ou x≥1.", "−2≤x<1.", "x<−2 ou x>1."], "Os pontos críticos são −2 (denominador, excluído) e 1 (numerador, incluído). A análise de sinais mostra o quociente não positivo entre eles: (−2,1].");
     add("Ao resolver uma inequação racional, por que o zero do denominador deve ser excluído?", "Porque a expressão não está definida nesse ponto, mesmo que o sinal do quociente indique inclusão.", ["Porque todo zero do numerador também deve ser excluído.", "Porque o denominador pode ser cancelado sem restrições.", "Porque inequações racionais não admitem intervalos."], "O domínio exclui valores que anulam o denominador. A análise de sinais deve respeitar essa restrição; zero do numerador pode ser incluído se a desigualdade permitir.");
-  } else if (math && /equação/.test(t) && !/sistema|trigonom|elipse|hipérbole|parábola|cônicas/.test(t)) {
+  } else if (math && /equação/.test(t) && !/sistema|trigonom|elipse|hipérbole|parábola|cônicas|exponencial|logarítmic|modular|polinomial|polinômio|binomial|reta|circunferência/.test(t)) {
     add("Qual valor de x satisfaz 3(2x−1)−2(x+4)=9?", "5", ["3", "4", "6"], "Distribuindo: 6x−3−2x−8=9. Assim, 4x−11=9, 4x=20 e x=5.");
     add("Um número somado ao seu dobro resulta em 42. Qual é esse número?", "14", ["12", "21", "28"], "Se x+2x=42, então 3x=42 e x=14. A tradução do enunciado para uma equação é a etapa central.");
     add("A solução de 5(x−2)=3x+8 é:", "9", ["7", "8", "10"], "5x−10=3x+8. Subtraindo 3x e somando 10: 2x=18, logo x=9.");
@@ -668,7 +668,7 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Uma esfera tem raio 3 cm. Qual é sua área superficial?", "36π cm²", ["9π cm²", "27π cm²", "12π cm²"], "A área da esfera é A=4πr²=4π×9=36π cm². Não confunda área com volume, que usa r³.");
   } else if (math && /geometria analítica|plano cartesiano|ponto médio|distância entre dois pontos|equação da reta|circunferência/.test(t)) {
     add("Qual é a distância entre os pontos A(1,2) e B(4,6)?", "5", ["4", "6", "7"], "d=√[(4−1)²+(6−2)²]=√(9+16)=√25=5.");
-    add("Qual é o ponto médio do segmento com extremos (−2,4) e (6,8)?", "(2,6)", "(4,6)", "(2,4)", "(−4,12)"], "O ponto médio é ((−2+6)/2,(4+8)/2)=(2,6).");
+    add("Qual é o ponto médio do segmento com extremos (−2,4) e (6,8)?", "(2,6)", ["(4,6)", "(2,4)", "(−4,12)"], "O ponto médio é ((−2+6)/2,(4+8)/2)=(2,6).");
     add("Qual é a equação reduzida da reta de coeficiente angular 2 que passa por (1,3)?", "y=2x+1", ["y=2x+3", "y=x+2", "y=3x−2"], "Na forma y=mx+b, m=2. Substituindo (1,3): 3=2+b, então b=1.");
   } else if (math && /polinômio|polinomial|briot|d'alembert|teorema do resto|raízes de polinômios/.test(t)) {
     add("Qual é o resto da divisão de P(x)=x³−2x+5 por x−2?", "9", ["5", "7", "13"], "Pelo teorema do resto, o resto é P(2)=8−4+5=9.");
