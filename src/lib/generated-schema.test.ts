@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeQuestionText, validateGeneratedBatch } from "./generated-schema";
+import { isNearDuplicate, normalizeQuestionText, textualSimilarity, validateGeneratedBatch } from "./generated-schema";
 
 function question(overrides: Record<string, unknown> = {}) {
   return {
@@ -54,5 +54,15 @@ describe("generated question validation", () => {
   it("accepts true/false questions only with A and B", () => {
     const item = question({ options: { A: "Verdadeiro", B: "Falso" }, answer: "A" });
     expect(validateGeneratedBatch({ questions: [item] }, 1, "true_false")).toHaveLength(1);
+  });
+});
+
+describe("textual similarity safeguards", () => {
+  it("scores highly overlapping question wording", () => {
+    expect(textualSimilarity("Qual é a definição correta do poder de polícia administrativa?", "Qual a definição correta do poder de polícia administrativa?")).toBeGreaterThan(0.75);
+  });
+  it("flags near-identical statements but not unrelated topics", () => {
+    expect(isNearDuplicate("Qual é a definição correta do poder de polícia administrativa?", ["Qual a definição correta do poder de polícia administrativa?"])).toBe(true);
+    expect(isNearDuplicate("Resolva a equação do segundo grau apresentada abaixo.", ["Qual a definição correta do poder de polícia administrativa?"])).toBe(false);
   });
 });
