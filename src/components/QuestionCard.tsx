@@ -2,7 +2,6 @@ import { useExam } from "@/lib/exam-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { consumeTextStream } from "@/lib/text-stream";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-const ReactMarkdown = lazy(() => import("react-markdown"));
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { EXAM_SOURCE, type Question } from "@/lib/content";
 import { recordAttempt, toggleFavorite, useFavorites, useInvalidateStudy } from "@/lib/study";
 import { useRegisterTutorQuestion } from "@/lib/tutor-context";
+
+const ReactMarkdown = lazy(() => import("react-markdown"));
 
 export function QuestionCard({ q, onNext, showComments = true }: { q: Question; onNext?: () => void; showComments?: boolean }) {
   const exam = useExam();
