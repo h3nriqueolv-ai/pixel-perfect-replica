@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +33,7 @@ function AuthPage() {
   const [leaving, setLeaving] = useState(false);
   const redirecting = useRef(false);
 
-  function enterSelection() {
+  const enterSelection = useCallback(() => {
     if (redirecting.current) return;
     redirecting.current = true;
     setLeaving(true);
@@ -49,7 +49,7 @@ function AuthPage() {
         void go();
       }
     }, prefersReducedMotion ? 0 : 1650);
-  }
+  }, [navigate]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -59,7 +59,7 @@ function AuthPage() {
       if (s) enterSelection();
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate]);
+  }, [enterSelection]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
