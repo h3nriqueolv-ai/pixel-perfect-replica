@@ -634,6 +634,10 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Uma garrafa contém 1,75 L. Quantos mililitros isso representa?", "1.750 mL", ["175 mL", "17.500 mL", "750 mL"], "1 L=1.000 mL. Portanto, 1,75×1.000=1.750 mL.");
     add("Um recipiente de 2,4 L recebe doses de 150 mL. Quantas doses completas cabem?", "16", ["14", "15", "18"], "2,4 L=2.400 mL. 2.400÷150=16 doses.");
     add("Qual volume é maior?", "0,85 L", ["750 mL", "0,8 L", "800 mL"], "0,85 L=850 mL, maior que 750 mL e 800 mL. Converta para a mesma unidade antes de comparar.");
+  } else if (math && /circunferência/.test(t) && /equação|tangência|posição relativa/.test(t)) {
+    add("Qual é a equação reduzida da circunferência de centro (2,−1) e raio 3?", "(x−2)²+(y+1)²=9", ["(x+2)²+(y−1)²=9", "(x−2)²+(y+1)²=3", "(x+2)²+(y−1)²=3"], "A equação é (x−a)²+(y−b)²=r². Com centro (2,−1) e raio 3, resulta (x−2)²+(y+1)²=9.");
+    add("A distância entre o centro de uma circunferência e uma reta é igual ao raio. Qual é a posição relativa?", "A reta é tangente à circunferência.", ["A reta é secante e corta em dois pontos.", "A reta é externa e não possui ponto comum.", "A reta coincide com o centro."], "Quando a distância do centro à reta é igual ao raio, há exatamente um ponto comum: tangência.");
+    add("Uma circunferência tem equação x²+y²−6x+4y−12=0. Qual é o centro?", "(3,−2)", ["(−3,2)", "(6,−4)", "(−6,4)"], "Completando quadrados: (x−3)²+(y+2)²=25. O centro é (3,−2) e o raio é 5.");
   } else if (math && /semelhança de triângulos|teorema de tales|bissetriz|triângulo|ângulo|polígono|círculo|circunferência/.test(t)) {
     add("Dois triângulos semelhantes têm lados correspondentes na razão 2:3. Se um lado do menor mede 8 cm, quanto mede o correspondente no maior?", "12 cm", ["10 cm", "16 cm", "24 cm"], "A razão de semelhança é 2:3. O lado correspondente do maior é 8×3/2=12 cm.");
     add("Dois ângulos internos de um triângulo medem 48° e 67°. Qual é o terceiro ângulo?", "65°", ["55°", "75°", "85°"], "A soma dos ângulos internos de um triângulo é 180°. Logo, 180−48−67=65°.");
