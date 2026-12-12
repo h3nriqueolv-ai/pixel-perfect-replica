@@ -17,9 +17,9 @@ export const Route = createFileRoute("/api/tutor")({ server: { handlers: {
     if (!parsed.success) return new Response("Conversa inválida", { status: 400 });
     const item = await apiQuestion(auth, parsed.data.exam, parsed.data.questionId);
     if (!item) return new Response("Questão inválida", { status: 404 });
-    const { data, error } = await auth.sb.from("tutor_messages").select("role,content").eq("user_id", auth.userId).eq("exam", parsed.data.exam).eq("question_id", parsed.data.questionId).order("created_at", { ascending: true }).limit(100);
+    const { data, error } = await auth.sb.from("tutor_messages").select("role,content").eq("user_id", auth.userId).eq("exam", parsed.data.exam).eq("question_id", parsed.data.questionId).order("created_at", { ascending: false }).limit(100);
     if (error) return new Response("Não foi possível carregar a conversa", { status: 503 });
-    return Response.json(data ?? [], { headers: { "cache-control": "no-store" } });
+    return Response.json((data ?? []).reverse(), { headers: { "cache-control": "no-store" } });
   },
   DELETE: async ({ request }) => {
     const { studyApiUser, apiQuestion } = await import("@/lib/study-api.server");
