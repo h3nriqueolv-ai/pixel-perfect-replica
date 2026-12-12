@@ -29,6 +29,13 @@
       "when": 1796784952916,
       "tag": "0003_separate_exam_study_environments",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797112800000,
+      "tag": "0004_exam_scope_integrity",
+      "breakpoints": true
     }
   ]
 }
