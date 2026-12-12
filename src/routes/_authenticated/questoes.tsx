@@ -133,7 +133,10 @@ function Page() {
       abortRef.current = null; setBusy(false); setPhase("");
     }
   }
+  const QUESTION_TARGET_PER_SUBJECT = 1000;
   const bankBySubject = useMemo(() => new Map(subjects.map((s) => [s.id, generated.filter((q) => q.subject === s.id).length])), [subjects, generated]);
+  const totalQuestionTarget = subjects.length * QUESTION_TARGET_PER_SUBJECT;
+  const totalTargetProgress = Math.min(100, totalQuestionTarget ? generated.length / totalQuestionTarget * 100 : 0);
 
   return (
     <div className="space-y-6">
@@ -142,10 +145,11 @@ function Page() {
         <p className="eyebrow text-muted-foreground">CENTRAL DE TREINAMENTO · {exam.name}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Questões</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Monte seu próprio treino escolhendo várias matérias e conteúdos do edital. As questões inéditas são geradas, salvas na sua conta e identificadas separadamente das provas oficiais.</p>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border bg-background/70 p-3"><p className="text-2xl font-extrabold tabular-nums">{generated.length.toLocaleString("pt-BR")}</p><p className="text-xs text-muted-foreground">Inéditas no seu banco</p></div>
           <div className="rounded-xl border bg-background/70 p-3"><p className="text-2xl font-extrabold tabular-nums">{officialQuestions.length.toLocaleString("pt-BR")}</p><p className="text-xs text-muted-foreground">Oficiais cadastradas</p></div>
-          <div className="col-span-2 rounded-xl border bg-background/70 p-3 sm:col-span-1"><p className="text-2xl font-extrabold tabular-nums">{subjects.length}</p><p className="text-xs text-muted-foreground">Matérias neste edital</p></div>
+          <div className="rounded-xl border bg-background/70 p-3"><p className="text-2xl font-extrabold tabular-nums">{subjects.length}</p><p className="text-xs text-muted-foreground">Matérias neste edital</p></div>
+          <div className="col-span-2 rounded-xl border bg-background/70 p-3 lg:col-span-1"><div className="flex items-baseline justify-between gap-2"><p className="text-lg font-extrabold tabular-nums">{generated.length.toLocaleString("pt-BR")} <span className="text-xs font-medium text-muted-foreground">/ {totalQuestionTarget.toLocaleString("pt-BR")}</span></p><span className="text-xs font-semibold text-primary">{totalTargetProgress.toFixed(1)}%</span></div><p className="text-xs text-muted-foreground">Meta de 1.000 por matéria</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{width:`${totalTargetProgress}%`}}/></div></div>
         </div>
       </section>
 
@@ -163,7 +167,7 @@ function Page() {
             return <div key={subject.id} className="overflow-hidden rounded-xl border">
               <div className="flex items-center gap-2 bg-muted/30 p-3">
                 <button type="button" onClick={() => selectSubject(subject.id)} className="rounded-lg border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted">{selectedCount === items.length ? "Desmarcar tudo" : "Selecionar matéria"}</button>
-                <button type="button" onClick={() => setExpanded((old) => isOpen ? old.filter((id) => id !== subject.id) : [...old, subject.id])} className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"><span className="truncate font-semibold">{subject.name}</span><span className="shrink-0 text-xs text-muted-foreground">{selectedCount}/{items.length} selecionados · {bankBySubject.get(subject.id) ?? 0} no banco {isOpen ? "−" : "+"}</span></button>
+                <button type="button" onClick={() => setExpanded((old) => isOpen ? old.filter((id) => id !== subject.id) : [...old, subject.id])} className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"><span className="truncate font-semibold">{subject.name}</span><span className="shrink-0 text-xs text-muted-foreground">{selectedCount}/{items.length} selecionados · {bankBySubject.get(subject.id) ?? 0}/{QUESTION_TARGET_PER_SUBJECT} questões {isOpen ? "−" : "+"}</span></button>
               </div>
               {isOpen && <div className="grid gap-1 p-3 sm:grid-cols-2">
                 {subject.topics.map((topic) => topic.subtopics.length ? <div key={topic.id} className="rounded-lg border border-dashed p-2"><p className="mb-2 text-xs font-bold text-muted-foreground">{topic.code} · {topic.title}</p>{topic.subtopics.map((sub) => {const item={subjectId:subject.id,topicId:sub.id,label:sub.title};const checked=selected.some((x)=>x.topicId===sub.id);return <label key={sub.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted"><input type="checkbox" checked={checked} onChange={()=>toggleSelection(item)} className="mt-1 accent-primary"/><span>{sub.code} {sub.title}</span></label>;})}</div> : <label key={topic.id} className="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-2 text-sm hover:bg-muted"><input type="checkbox" checked={selected.some((x)=>x.topicId===topic.id)} onChange={()=>toggleSelection({subjectId:subject.id,topicId:topic.id,label:topic.title})} className="mt-1 accent-primary"/><span>{topic.code} {topic.title}</span></label>)}
