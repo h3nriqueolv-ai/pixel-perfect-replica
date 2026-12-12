@@ -1,4 +1,3 @@
-import { rememberedExam } from "@/lib/exams";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -34,10 +33,10 @@ function AuthPage() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/painel", search: rememberedExam() ?? { concurso: "pmerj", area: "geral" }, replace: true });
+      if (data.session) navigate({ to: "/", replace: true });
     });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate({ to: "/painel", search: rememberedExam() ?? { concurso: "pmerj", area: "geral" }, replace: true });
+      if (s) navigate({ to: "/", replace: true });
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
