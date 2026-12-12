@@ -83,9 +83,13 @@ export const lessonStateOptions = (id: string, exam: ExamScope) => queryOptions(
   queryKey: studyKey("lesson-state", id, exam),
   queryFn: async ({ signal }) => {
     const { data, error } = await supabase.from("lesson_study_state").select("state,updated_at").eq("user_id", id).eq("exam", exam).maybeSingle().abortSignal(signal);
-    if (error?.code === "42P01") return {};
+    const storageKey = `prontidao:lesson-state:${id}:${exam}`;
+    if (error?.code === "42P01") {
+      try { return JSON.parse(window.localStorage.getItem(storageKey) ?? "{}") as Record<string, unknown>; } catch { return {}; }
+    }
     if (error) throw error;
-    return data?.state ?? {};
+    if (data?.state) return data.state;
+    try { return JSON.parse(window.localStorage.getItem(storageKey) ?? "{}") as Record<string, unknown>; } catch { return {}; }
   },
   staleTime: 15_000,
 });
