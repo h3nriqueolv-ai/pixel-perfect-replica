@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { FloatingTutor } from "@/components/FloatingTutor";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Check, ChevronDown, GraduationCap, Shield } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -45,11 +47,52 @@ function Layout() {
       <header className="study-topbar sticky top-0 z-20">
         <div className="study-topbar-inner mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
           <Link to="/painel" search={search} className="study-brand font-display font-extrabold tracking-tight"><span className="study-brand-mark">P</span><span>PRONTIDÃO <span className="study-brand-exam">{search.concurso.toUpperCase()}</span><small className="study-brand-caption">CENTRO DE PREPARAÇÃO OPERACIONAL</small></span></Link>
-          <label className="text-xs">Concurso
-            <select aria-label="Concurso" className="ml-2 rounded border border-sidebar-border bg-sidebar px-2 py-1 text-sidebar-foreground" value={search.concurso} onChange={(e) => { const next = { ...search, concurso: e.target.value === "esa" ? "esa" as const : "pmerj" as const }; rememberExam(next); void navigate({ to: "/painel", search: next }); }}>
-              <option value="pmerj">PMERJ</option><option value="esa">ESA</option>
-            </select>
-          </label>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label="Trocar concurso"
+                className="contest-switcher group h-10 gap-2 rounded-xl border px-3.5 text-xs font-bold tracking-[0.12em]"
+              >
+                <span className="contest-switcher-icon">{search.concurso === "esa" ? <GraduationCap className="h-4 w-4" /> : <Shield className="h-4 w-4" />}</span>
+                <span className="flex flex-col items-start gap-0.5 leading-none">
+                  <span className="contest-switcher-caption">CONCURSOS</span>
+                  <span className="contest-switcher-current">{search.concurso.toUpperCase()}</span>
+                </span>
+                <ChevronDown className="contest-switcher-chevron ml-1 h-3.5 w-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" sideOffset={10} className="contest-menu w-60 rounded-2xl p-2">
+              <DropdownMenuLabel className="contest-menu-label px-3 pb-2 pt-2">SELECIONE SEU CONCURSO</DropdownMenuLabel>
+              <DropdownMenuSeparator className="contest-menu-separator" />
+              <DropdownMenuItem
+                className={`contest-menu-item ${search.concurso === "pmerj" ? "contest-menu-item-active" : ""}`}
+                onSelect={() => { const next = { ...search, concurso: "pmerj" as const }; rememberExam(next); void navigate({ to: "/painel", search: next }); }}
+              >
+                <span className="contest-option-icon contest-option-pmerj"><Shield className="h-[18px] w-[18px]" /></span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="contest-option-name">PMERJ</span>
+                  <span className="contest-option-description">Polícia Militar do Estado do Rio</span>
+                </span>
+                {search.concurso === "pmerj" && <Check className="contest-option-check h-4 w-4" />}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={`contest-menu-item ${search.concurso === "esa" ? "contest-menu-item-active" : ""}`}
+                onSelect={() => { const next = { ...search, concurso: "esa" as const, area: search.area }; rememberExam(next); void navigate({ to: "/painel", search: next }); }}
+              >
+                <span className="contest-option-icon contest-option-esa"><GraduationCap className="h-[19px] w-[19px]" /></span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="contest-option-name">ESA</span>
+                  <span className="contest-option-description">Escola de Sargentos das Armas</span>
+                </span>
+                {search.concurso === "esa" && <Check className="contest-option-check h-4 w-4" />}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="contest-menu-separator" />
+              <div className="contest-menu-footnote px-3 py-2">PRONTIDÃO · CENTRAL DE PREPARAÇÃO</div>
+            </DropdownMenuContent>
+          </DropdownMenu>
           {search.concurso === "esa" && <select aria-label="Área da ESA" className="max-w-full rounded border border-sidebar-border bg-sidebar px-2 py-1 text-xs text-sidebar-foreground" value={search.area} onChange={(e) => { const next = parseExamSearch({ ...search, area: e.target.value }); rememberExam(next); void navigate({ to: "/painel", search: next }); }}>{Object.entries(AREA_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>}
           <nav aria-label="Navegação principal" className="study-nav order-last flex w-full gap-1 overflow-x-auto">
             {NAV.map((n, index) => (
