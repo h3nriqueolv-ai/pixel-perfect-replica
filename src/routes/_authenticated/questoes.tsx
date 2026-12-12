@@ -2,66 +2,181 @@ import { useExam } from "@/lib/exam-context";
 import { attemptsOptions, favoritesOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { EXAM_SOURCE } from "@/lib/content";
 import { QuestionCard } from "@/components/QuestionCard";
-import { useAttempts } from "@/lib/study";
+import { useAttempts, useStudyUserId } from "@/lib/study";
 import { cn } from "@/lib/utils";
+import { useGeneratedBank, generatedOptions, generatedTopicIndexOptions } from "@/lib/generated-queries";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { consumeTextStream } from "@/lib/text-stream";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/questoes")({
-  head: () => ({ meta: [{ title: "Banco de questões — Prontidão ESA e PMERJ" }, { name: "description", content: "Questões reais da PMERJ com gabarito oficial." }, { property: "og:title", content: "Banco de questões — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Questões reais da PMERJ com gabarito oficial." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Central de questões — Prontidão ESA e PMERJ" }, { name: "description", content: "Monte listas de exercícios de várias matérias, assuntos e níveis de dificuldade." }, { property: "og:title", content: "Central de questões — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Treinamento personalizado, questões oficiais e exercícios inéditos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loaderDeps: ({ search }) => search,
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(attemptsOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(favoritesOptions(context.user.id, context.exam))]);
+    await Promise.all([context.queryClient.ensureQueryData(attemptsOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(favoritesOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(generatedOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(generatedTopicIndexOptions(context.user.id, context.exam))]);
   },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
   component: Page,
 });
 
+type Selection = { subjectId: string; topicId: string; label: string };
+type StreamEvent = { phase?: string; ids?: string[]; error?: string };
+
 function Page() {
   const exam = useExam();
-  const { subjects: SUBJECTS, questions: QUESTIONS, nextExam: NEXT_EXAM, source: EDITAL_SOURCE, subjectName } = exam;
-  const [subject, setSubject] = useState<string>("all");
-  const [onlyUnseen, setOnlyUnseen] = useState(false);
-  const [idx, setIdx] = useState(0);
+  const userId = useStudyUserId();
+  const qc = useQueryClient();
+  const generated = useGeneratedBank();
+  const { subjects, questions: officialQuestions, subjectName } = exam;
   const attempts = useAttempts();
   const seen = useMemo(() => new Set(attempts.data?.map((a) => a.question_id)), [attempts.data]);
+  const [mode, setMode] = useState<"builder" | "official" | "library">("builder");
+  const [selected, setSelected] = useState<Selection[]>([]);
+  const [expanded, setExpanded] = useState<string[]>(subjects.slice(0, 2).map((s) => s.id));
+  const [quantity, setQuantity] = useState(5);
+  const [difficulty, setDifficulty] = useState("medio");
+  const [onlyUnseen, setOnlyUnseen] = useState(false);
+  const [officialSubject, setOfficialSubject] = useState("all");
+  const [activeIds, setActiveIds] = useState<string[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState("");
+  const [completedBatches, setCompletedBatches] = useState(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const list = activeIds ? generated.filter((q) => activeIds.includes(q.id)).sort((a, b) => activeIds.indexOf(a.id) - activeIds.indexOf(b.id)) : [];
+  const current = list[index];
+  const officialList = officialQuestions.filter((q) => (officialSubject === "all" || q.subject === officialSubject) && (!onlyUnseen || !seen.has(q.id)));
+  const officialCurrent = officialList[index % Math.max(officialList.length, 1)];
+  const estimated = selected.length * quantity;
 
-  const list = QUESTIONS.filter((q) => (subject === "all" || q.subject === subject) && (!onlyUnseen || !seen.has(q.id)));
-  const q = list[idx % Math.max(list.length, 1)];
+  function toggleSelection(item: Selection) {
+    setSelected((old) => old.some((x) => x.topicId === item.topicId && x.subjectId === item.subjectId)
+      ? old.filter((x) => !(x.topicId === item.topicId && x.subjectId === item.subjectId))
+      : [...old, item]);
+  }
+  function selectSubject(subjectId: string) {
+    const subject = subjects.find((s) => s.id === subjectId);
+    if (!subject) return;
+    const items = subject.topics.flatMap((topic) => topic.subtopics.length
+      ? topic.subtopics.map((sub) => ({ subjectId, topicId: sub.id, label: sub.title }))
+      : [{ subjectId, topicId: topic.id, label: topic.title }]);
+    setSelected((old) => {
+      const allSelected = items.every((item) => old.some((x) => x.topicId === item.topicId));
+      return allSelected ? old.filter((x) => x.subjectId !== subjectId) : [...old.filter((x) => x.subjectId !== subjectId), ...items];
+    });
+  }
+  function parseEvents(raw: string): StreamEvent[] {
+    return raw.split("\n").filter(Boolean).flatMap((line) => {
+      try { return [JSON.parse(line) as StreamEvent]; } catch { return []; }
+    });
+  }
+  async function generate() {
+    if (busy || selected.length === 0) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setBusy(true); setCompletedBatches(0); setActiveIds(null); setIndex(0);
+    const allIds: string[] = [];
+    let failure = "";
+    try {
+      const { data } = await supabase.auth.getSession();
+      for (let i = 0; i < selected.length; i++) {
+        if (controller.signal.aborted) break;
+        const item = selected[i]!;
+        setPhase(`Criando questões: ${item.label} · ${i + 1} de ${selected.length}`);
+        const response = await fetch("/api/generate", {
+          method: "POST", signal: controller.signal,
+          headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token}` },
+          body: JSON.stringify({ exam: exam.scope, subject: item.subjectId, topicId: item.topicId, count: quantity, difficulty, kind: "multiple_choice" }),
+        });
+        if (!response.ok || !response.body) throw new Error((await response.text()) || "Não foi possível iniciar a geração.");
+        const raw = await consumeTextStream(response.body, () => undefined, controller.signal);
+        const events = parseEvents(raw);
+        const error = events.find((event) => event.error)?.error;
+        if (error) { failure = error; break; }
+        const ids = events.find((event) => Array.isArray(event.ids))?.ids ?? [];
+        if (ids.length !== quantity) { failure = `A geração de "${item.label}" não foi concluída.`; break; }
+        allIds.push(...ids);
+        setCompletedBatches(i + 1);
+      }
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey }),
+        qc.invalidateQueries({ queryKey: generatedTopicIndexOptions(userId, exam.scope).queryKey }),
+      ]);
+      if (allIds.length) {
+        setActiveIds(allIds); setIndex(0);
+        toast.success(`${allIds.length} questões geradas e salvas.`);
+      }
+      if (failure) toast.error(failure);
+      else if (controller.signal.aborted) toast.info(`Geração interrompida. ${allIds.length} questões foram preservadas.`);
+    } catch (error) {
+      if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : "Falha ao gerar questões.");
+      if (allIds.length) {
+        await qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey });
+        setActiveIds(allIds);
+      }
+    } finally {
+      abortRef.current = null; setBusy(false); setPhase("");
+    }
+  }
+  const bankBySubject = useMemo(() => new Map(subjects.map((s) => [s.id, generated.filter((q) => q.subject === s.id).length])), [subjects, generated]);
 
   return (
-    <div>
-      <p className="eyebrow text-muted-foreground">Banco de questões reais</p>
-      <h1 className="mt-1 text-3xl font-extrabold">Questões</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {exam.concurso === "pmerj" ? <>Fonte: {EXAM_SOURCE.label}. Gabarito: <a className="underline" href={EXAM_SOURCE.answerKeyUrl} target="_blank" rel="noreferrer">{EXAM_SOURCE.answerKey}</a>. Questões anuladas (35 e 40) foram excluídas.</> : "Ainda não há provas oficiais da ESA cadastradas com gabarito verificado. Exercícios da IA ficam separados no Gerador."}
-      </p>
-      <div className="mt-6 flex flex-wrap gap-2">
-        {[{ id: "all", name: "Todas" }, ...SUBJECTS].map((s) => {
-          const n = s.id === "all" ? QUESTIONS.length : QUESTIONS.filter((x) => x.subject === s.id).length;
-          return (
-            <button key={s.id} onClick={() => { setSubject(s.id); setIdx(0); }}
-              className={cn("rounded border px-3 py-1.5 text-sm", subject === s.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
-              {s.name} <span className="opacity-60">({n})</span>
-            </button>
-          );
-        })}
-        <label className="ml-2 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={onlyUnseen} onChange={(e) => { setOnlyUnseen(e.target.checked); setIdx(0); }} /> Só não resolvidas
-        </label>
+    <div className="space-y-6">
+      <section className="relative overflow-hidden rounded-2xl border bg-card p-5 sm:p-7">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
+        <p className="eyebrow text-muted-foreground">CENTRAL DE TREINAMENTO · {exam.name}</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Questões</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Monte seu próprio treino escolhendo várias matérias e conteúdos do edital. As questões inéditas são geradas, salvas na sua conta e identificadas separadamente das provas oficiais.</p>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border bg-background/70 p-3"><p className="text-2xl font-extrabold tabular-nums">{generated.length.toLocaleString("pt-BR")}</p><p className="text-xs text-muted-foreground">Inéditas no seu banco</p></div>
+          <div className="rounded-xl border bg-background/70 p-3"><p className="text-2xl font-extrabold tabular-nums">{officialQuestions.length.toLocaleString("pt-BR")}</p><p className="text-xs text-muted-foreground">Oficiais cadastradas</p></div>
+          <div className="col-span-2 rounded-xl border bg-background/70 p-3 sm:col-span-1"><p className="text-2xl font-extrabold tabular-nums">{subjects.length}</p><p className="text-xs text-muted-foreground">Matérias neste edital</p></div>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Modos de questões">
+        {[{id:"builder",label:"Montar treino"},{id:"official",label:"Provas oficiais"},{id:"library",label:"Meu banco"}].map((tab) => <button key={tab.id} role="tab" aria-selected={mode === tab.id} onClick={() => {setMode(tab.id as typeof mode);setIndex(0);}} className={cn("rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all",mode===tab.id?"border-primary bg-primary text-primary-foreground shadow-sm":"bg-card hover:bg-muted")}>{tab.label}</button>)}
       </div>
-      <div className="mt-6">
-        {q ? (
-          <>
-            <p className="mb-2 text-sm text-muted-foreground">{(idx % list.length) + 1} de {list.length}</p>
-            <QuestionCard q={q} onNext={() => setIdx((i) => i + 1)} />
-          </>
-        ) : (
-          <p className="rounded border bg-card p-6 text-muted-foreground">Nenhuma questão oficial cadastrada para este filtro ainda.</p>
-        )}
-      </div>
+
+      {mode === "builder" && <section className="rounded-2xl border bg-card p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-bold">Monte sua lista personalizada</h2><p className="mt-1 text-sm text-muted-foreground">Selecione conteúdos de quantas matérias quiser. Cada conteúdo selecionado entra no mesmo lote de exercícios.</p></div><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{selected.length} conteúdos</span></div>
+        <div className="mt-5 space-y-3">
+          {subjects.map((subject) => {
+            const items = subject.topics.flatMap((topic) => topic.subtopics.length ? topic.subtopics.map((sub) => ({subjectId:subject.id,topicId:sub.id,label:sub.title})) : [{subjectId:subject.id,topicId:topic.id,label:topic.title}]);
+            const selectedCount = items.filter((item) => selected.some((x) => x.topicId === item.topicId)).length;
+            const isOpen = expanded.includes(subject.id);
+            return <div key={subject.id} className="overflow-hidden rounded-xl border">
+              <div className="flex items-center gap-2 bg-muted/30 p-3">
+                <button type="button" onClick={() => selectSubject(subject.id)} className="rounded-lg border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted">{selectedCount === items.length ? "Desmarcar tudo" : "Selecionar matéria"}</button>
+                <button type="button" onClick={() => setExpanded((old) => isOpen ? old.filter((id) => id !== subject.id) : [...old, subject.id])} className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"><span className="truncate font-semibold">{subject.name}</span><span className="shrink-0 text-xs text-muted-foreground">{selectedCount}/{items.length} selecionados · {bankBySubject.get(subject.id) ?? 0} no banco {isOpen ? "−" : "+"}</span></button>
+              </div>
+              {isOpen && <div className="grid gap-1 p-3 sm:grid-cols-2">
+                {subject.topics.map((topic) => topic.subtopics.length ? <div key={topic.id} className="rounded-lg border border-dashed p-2"><p className="mb-2 text-xs font-bold text-muted-foreground">{topic.code} · {topic.title}</p>{topic.subtopics.map((sub) => {const item={subjectId:subject.id,topicId:sub.id,label:sub.title};const checked=selected.some((x)=>x.topicId===sub.id);return <label key={sub.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted"><input type="checkbox" checked={checked} onChange={()=>toggleSelection(item)} className="mt-1 accent-primary"/><span>{sub.code} {sub.title}</span></label>;})}</div> : <label key={topic.id} className="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-2 text-sm hover:bg-muted"><input type="checkbox" checked={selected.some((x)=>x.topicId===topic.id)} onChange={()=>toggleSelection({subjectId:subject.id,topicId:topic.id,label:topic.title})} className="mt-1 accent-primary"/><span>{topic.code} {topic.title}</span></label>)}
+              </div>}
+            </div>;
+          })}
+        </div>
+        <div className="mt-5 grid gap-3 rounded-xl bg-muted/30 p-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="text-sm font-medium">Questões por conteúdo<select value={quantity} onChange={(e)=>setQuantity(Number(e.target.value))} disabled={busy} className="mt-1 w-full rounded-lg border bg-background p-2.5"><option value={3}>3 questões</option><option value={5}>5 questões</option><option value={10}>10 questões</option><option value={15}>15 questões</option><option value={20}>20 questões</option><option value={30}>30 questões</option></select></label>
+          <label className="text-sm font-medium">Dificuldade<select value={difficulty} onChange={(e)=>setDifficulty(e.target.value)} disabled={busy} className="mt-1 w-full rounded-lg border bg-background p-2.5"><option value="facil">Fácil · fundamentos</option><option value="medio">Média · consolidação</option><option value="dificil">Difícil · nível prova</option></select></label>
+          <div className="flex flex-col justify-end"><p className="text-xs text-muted-foreground">Previsão do lote</p><p className="text-2xl font-extrabold tabular-nums">{estimated.toLocaleString("pt-BR")} questões</p></div>
+        </div>
+        {busy && <div className="mt-4 rounded-xl border bg-background p-4" role="status"><div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{phase}</span><span className="tabular-nums">{completedBatches}/{selected.length}</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-300" style={{width:`${selected.length ? completedBatches/selected.length*100 : 0}%`}}/></div><p className="mt-2 text-xs text-muted-foreground">Cada lote é validado e salvo antes de iniciar o próximo. Se interromper, os lotes concluídos continuam disponíveis.</p></div>}
+        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={()=>void generate()} disabled={busy || selected.length===0}> {busy ? "Gerando questões…" : `Gerar ${estimated.toLocaleString("pt-BR")} questões`}</Button>{busy && <Button variant="outline" onClick={()=>abortRef.current?.abort()}>Interromper geração</Button>}<Button type="button" variant="ghost" onClick={()=>setSelected([])} disabled={busy || selected.length===0}>Limpar seleção</Button></div>
+      </section>}
+
+      {mode === "builder" && current && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="eyebrow text-muted-foreground">SEU TREINO PERSONALIZADO</p><h2 className="text-lg font-bold">Questão {index+1} de {list.length}</h2></div><Button variant="outline" onClick={()=>setMode("library")}>Ver banco completo</Button></div><QuestionCard key={current.id} q={current} onNext={()=>setIndex((i)=>i+1)}/></section>}
+      {mode === "builder" && activeIds && !current && <p className="rounded-xl border bg-card p-5 text-sm text-muted-foreground">Você concluiu esta lista. Consulte o resultado no seu banco ou monte um novo treino.</p>}
+
+      {mode === "official" && <section className="space-y-4"><div><h2 className="text-xl font-bold">Questões de provas oficiais</h2><p className="mt-1 text-sm text-muted-foreground">{exam.concurso==="pmerj" ? <>Fonte: {EXAM_SOURCE.label}. <a className="underline" href={EXAM_SOURCE.answerKeyUrl} target="_blank" rel="noreferrer">{EXAM_SOURCE.answerKey}</a>. Questões anuladas foram excluídas.</> : "Ainda não há provas oficiais da ESA cadastradas com gabarito verificado."}</p></div><div className="flex flex-wrap gap-2">{[{id:"all",name:"Todas"},...subjects].map((s)=><button key={s.id} onClick={()=>{setOfficialSubject(s.id);setIndex(0);}} className={cn("rounded-lg border px-3 py-2 text-sm",officialSubject===s.id?"border-primary bg-primary text-primary-foreground":"bg-card hover:bg-muted")}>{s.name}</button>)}<label className="ml-1 flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyUnseen} onChange={(e)=>{setOnlyUnseen(e.target.checked);setIndex(0);}}/>Só não resolvidas</label></div>{officialCurrent ? <><p className="text-sm text-muted-foreground">{index+1} de {officialList.length}</p><QuestionCard key={officialCurrent.id} q={officialCurrent} onNext={()=>setIndex((i)=>i+1)}/></> : <p className="rounded-xl border p-5 text-sm text-muted-foreground">Não há questões oficiais para este filtro.</p>}</section>}
+
+      {mode === "library" && <section className="space-y-4"><div><h2 className="text-xl font-bold">Meu banco de exercícios</h2><p className="mt-1 text-sm text-muted-foreground">Questões inéditas geradas para sua conta, separadas por matéria e conteúdo.</p></div>{subjects.map((s)=>{const items=generated.filter((q)=>q.subject===s.id);if(!items.length)return null;return <div key={s.id} className="rounded-xl border p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-bold">{s.name}</h3><span className="text-xs text-muted-foreground">{items.length} questões</span></div><div className="mt-2 divide-y">{items.map((q)=> <button key={q.id} onClick={()=>{setActiveIds([q.id]);setIndex(0);setMode("builder");}} className="block w-full py-3 text-left text-sm hover:text-primary"><span className="font-medium">{q.statement.slice(0,180)}{q.statement.length>180?"…":""}</span><span className="mt-1 block text-xs text-muted-foreground">{exam.topicName(q.topic)} · {q.difficulty==="dificil"?"Difícil":q.difficulty==="facil"?"Fácil":"Médio"} · Inédita</span></button>)}</div></div>})}{generated.length===0&&<p className="rounded-xl border p-5 text-sm text-muted-foreground">Seu banco ainda está vazio. Monte um treino para começar a criar seu acervo.</p>}</section>}
     </div>
   );
 }
