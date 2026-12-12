@@ -1451,3 +1451,21 @@ body:has(.study-shell-pmerj)::-webkit-scrollbar-corner,
     transform:none!important;
   }
 }
+
+
+/* Native select menus: keep option text readable while hovering/focused. */
+@layer base {
+  select {
+    color: var(--color-foreground);
+    color-scheme: light;
+  }
+  select option,
+  select optgroup {
+    color: var(--color-popover-foreground);
+    background-color: var(--color-popover);
+  }
+  select option:checked {
+    color: var(--color-accent-foreground);
+    background-color: var(--color-accent);
+  }
+}
