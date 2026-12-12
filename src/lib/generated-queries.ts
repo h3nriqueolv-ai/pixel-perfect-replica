@@ -8,16 +8,16 @@ import { getRouteApi } from "@tanstack/react-router";
 export const generatedOptions = (id: string, exam: ExamScope) => queryOptions({
   queryKey: ["generated", id, exam],
   queryFn: async ({ signal }) => {
-    const rows: { id: string; subject: string; topic_id: string; kind: string; difficulty: string; payload: unknown; explanation: string }[] = [];
+    const rows: { id: string; subject: string; topic_id: string; kind: string; difficulty: string; payload: unknown; explanation: string; quality_status: string }[] = [];
     for (let from = 0; ; from += 500) {
-      const { data, error } = await supabase.from("generated_questions").select("id,subject,topic_id,kind,difficulty,payload,explanation").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).range(from, from + 499).abortSignal(signal);
+      const { data, error } = await supabase.from("generated_questions").select("id,subject,topic_id,kind,difficulty,payload,explanation,quality_status").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).range(from, from + 499).abortSignal(signal);
       if (error) throw error;
       rows.push(...data);
       if (data.length < 500) break;
     }
     return rows.map((r, i): GeneratedQuestion => {
       const q = generatedPayloadSchema.parse({ ...(typeof r.payload === "object" && r.payload !== null ? r.payload : {}), explanation: r.explanation });
-      return { ...q, id: r.id, number: i + 1, subject: r.subject, topic: r.topic_id, topicId: r.topic_id, bankDiscipline: r.subject, annulled: false, generated: true, difficulty: r.difficulty, kind: r.kind };
+      return { ...q, id: r.id, number: i + 1, subject: r.subject, topic: r.topic_id, topicId: r.topic_id, bankDiscipline: r.subject, annulled: false, generated: true, difficulty: r.difficulty, kind: r.kind, qualityStatus: r.quality_status };
     });
   },
   staleTime: 60_000,
