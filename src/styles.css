@@ -291,3 +291,205 @@
   .auth-leaving .auth-frame,.auth-leaving .auth-showcase,.auth-leaving .auth-form-side,
   ::view-transition-old(auth-page),::view-transition-new(mission-page) { animation:none!important; }
 }
+
+
+/* Cinematic login-to-mission reveal */
+.auth-leaving .auth-frame {
+  animation: auth-cinematic-exit .98s cubic-bezier(.76,0,.24,1) both;
+}
+.auth-leaving .auth-showcase {
+  animation: auth-showcase-exit .82s cubic-bezier(.7,0,.25,1) .04s both;
+}
+.auth-leaving .auth-form-side {
+  animation: auth-form-exit .72s cubic-bezier(.7,0,.25,1) .12s both;
+}
+.auth-departure {
+  position:absolute;
+  inset:0;
+  z-index:40;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  isolation:isolate;
+  background:radial-gradient(ellipse at center,rgba(17,48,38,.96) 0%,rgba(7,15,14,.985) 48%,#050909 100%);
+  animation:auth-departure-appear .32s ease-out both;
+}
+.auth-departure::before {
+  content:"";
+  position:absolute;
+  inset:-50%;
+  z-index:-1;
+  opacity:.22;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(159,231,190,.13) 0deg 1deg,transparent 1deg 15deg);
+  animation:auth-departure-rays 28s linear infinite;
+}
+.auth-departure-flare {
+  position:absolute;
+  width:12rem;
+  height:12rem;
+  border-radius:50%;
+  background:#9ce8bb;
+  filter:blur(90px);
+  opacity:0;
+  animation:auth-flare-bloom .9s ease-out .08s both;
+}
+.auth-departure-ring {
+  position:absolute;
+  width:min(72vw,560px);
+  aspect-ratio:1;
+  border:1px solid rgba(157,229,185,.28);
+  border-radius:50%;
+  box-shadow:0 0 45px rgba(87,198,133,.08),inset 0 0 45px rgba(87,198,133,.04);
+  opacity:0;
+  transform:scale(.38);
+  animation:auth-ring-expand 1.05s cubic-bezier(.16,1,.3,1) .04s both;
+}
+.auth-departure-ring::before,.auth-departure-ring::after {
+  content:"";
+  position:absolute;
+  inset:9%;
+  border:1px dashed rgba(181,227,198,.2);
+  border-radius:50%;
+}
+.auth-departure-ring::after { inset:20%;border-style:solid;border-color:rgba(181,227,198,.1); }
+.auth-departure-ring-b {
+  width:min(92vw,760px);
+  border-color:rgba(197,174,119,.18);
+  animation-delay:.14s;
+  animation-duration:1.25s;
+}
+.auth-departure-core {
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+  opacity:0;
+  transform:translateY(22px) scale(.92);
+  animation:auth-core-reveal .65s cubic-bezier(.16,1,.3,1) .2s both;
+}
+.auth-departure-emblem {
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:76px;
+  margin-bottom:25px;
+  border:1px solid rgba(164,231,190,.42);
+  border-radius:23px;
+  color:#c3f3d3;
+  background:linear-gradient(145deg,rgba(55,146,94,.3),rgba(255,255,255,.035));
+  box-shadow:0 0 55px rgba(104,219,151,.17),inset 0 1px rgba(255,255,255,.15);
+  animation:auth-emblem-pulse 1.8s ease-in-out .5s infinite alternate;
+}
+.auth-departure-kicker {
+  color:#9dddb5;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.28em;
+}
+.auth-departure-core strong {
+  margin-top:12px;
+  color:#f5faf6;
+  font-family:var(--font-display,inherit);
+  font-size:clamp(2rem,6vw,3.4rem);
+  font-weight:900;
+  letter-spacing:-.055em;
+  text-shadow:0 0 38px rgba(146,226,174,.22);
+}
+.auth-departure-caption {
+  margin-top:10px;
+  color:rgba(255,255,255,.46);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.24em;
+}
+.auth-departure-progress {
+  width:150px;
+  height:2px;
+  margin-top:28px;
+  overflow:hidden;
+  background:rgba(255,255,255,.12);
+}
+.auth-departure-progress span {
+  display:block;
+  width:100%;
+  height:100%;
+  transform:scaleX(0);
+  transform-origin:left;
+  background:linear-gradient(90deg,#76d69a,#d4c18e);
+  box-shadow:0 0 12px rgba(125,222,158,.7);
+  animation:auth-progress-fill .88s cubic-bezier(.65,0,.35,1) .08s both;
+}
+.auth-departure-edge {
+  position:absolute;
+  left:0;
+  width:100%;
+  height:1px;
+  opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(166,231,190,.6),transparent);
+  box-shadow:0 0 25px rgba(137,223,169,.25);
+  animation:auth-edge-sweep .9s ease-in .12s both;
+}
+.auth-departure-edge-top { top:18%; }
+.auth-departure-edge-bottom { bottom:18%;animation-delay:.24s; }
+::view-transition-old(auth-page) {
+  animation:auth-snapshot-out .55s cubic-bezier(.7,0,.25,1) both;
+}
+::view-transition-new(mission-page) {
+  animation:mission-cinematic-arrival 1.12s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes auth-cinematic-exit {
+  0% { opacity:1;transform:scale(1);filter:blur(0); }
+  45% { opacity:.78;transform:scale(.985);filter:blur(1px); }
+  100% { opacity:0;transform:scale(.94) translateY(-22px);filter:blur(12px); }
+}
+@keyframes auth-showcase-exit {
+  0% { opacity:1;transform:translateX(0); }
+  100% { opacity:0;transform:translateX(-34px); }
+}
+@keyframes auth-form-exit {
+  0% { opacity:1;transform:translateX(0); }
+  100% { opacity:0;transform:translateX(34px); }
+}
+@keyframes auth-departure-appear { from {opacity:0} to {opacity:1} }
+@keyframes auth-departure-rays { to {transform:rotate(360deg)} }
+@keyframes auth-flare-bloom {
+  0% {opacity:0;transform:scale(.25)}
+  45% {opacity:.24;transform:scale(1.5)}
+  100% {opacity:.1;transform:scale(2.3)}
+}
+@keyframes auth-ring-expand {
+  0% {opacity:0;transform:scale(.38) rotate(-35deg)}
+  35% {opacity:1}
+  100% {opacity:.38;transform:scale(1.12) rotate(18deg)}
+}
+@keyframes auth-core-reveal {
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes auth-emblem-pulse {
+  from {box-shadow:0 0 28px rgba(104,219,151,.1),inset 0 1px rgba(255,255,255,.1)}
+  to {box-shadow:0 0 65px rgba(104,219,151,.28),inset 0 1px rgba(255,255,255,.18)}
+}
+@keyframes auth-progress-fill { to {transform:scaleX(1)} }
+@keyframes auth-edge-sweep {
+  0% {opacity:0;transform:scaleX(.05)}
+  35% {opacity:1}
+  100% {opacity:0;transform:scaleX(1)}
+}
+@keyframes auth-snapshot-out { to {opacity:0;filter:blur(12px);transform:scale(1.035)} }
+@keyframes mission-cinematic-arrival {
+  0% {opacity:0;clip-path:circle(0% at 50% 48%);filter:blur(12px);transform:scale(1.025)}
+  58% {opacity:1;filter:blur(2px)}
+  100% {opacity:1;clip-path:circle(150% at 50% 48%);filter:blur(0);transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .auth-leaving .auth-frame,.auth-leaving .auth-showcase,.auth-leaving .auth-form-side,
+  .auth-departure,.auth-departure::before,.auth-departure-flare,.auth-departure-ring,
+  .auth-departure-core,.auth-departure-emblem,.auth-departure-progress span,.auth-departure-edge,
+  ::view-transition-old(auth-page),::view-transition-new(mission-page) {
+    animation:none!important;
+  }
+  .auth-departure {opacity:1}
+  .auth-departure-core {opacity:1;transform:none}
+}
