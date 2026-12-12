@@ -96,8 +96,8 @@ function Page() {
   ].filter(Boolean).sort((a, b) => b!.at.getTime() - a!.at.getTime())[0];
 
   return (
-    <div>
-      <p className="eyebrow text-muted-foreground">Visão geral</p>
+    <div className="esa-dashboard">
+      <p className="eyebrow text-muted-foreground">CENTRO DE OPERAÇÕES · ESA</p>
       <h1 className="mt-1 text-3xl font-extrabold">Painel de estudos</h1>
 
       <div className="mt-4 rounded-md border bg-card p-4 text-sm">
