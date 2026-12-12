@@ -61,7 +61,7 @@ function Page() {
     qc.invalidateQueries({ queryKey: studyKey("goal", userId, exam.scope) });
   }
 
-  const bySubject = useMemo(() => SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) })), [sessions, sum]);
+  const bySubject = useMemo(() => SUBJECTS.map((s) => ({ s, m: sessions.filter((x) => x.subject === s.id && sum.week.some((w) => w.day === x.studied_on)).reduce((a, x) => a + x.minutes, 0) })), [SUBJECTS, sessions, sum]);
   const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
 
   return (
