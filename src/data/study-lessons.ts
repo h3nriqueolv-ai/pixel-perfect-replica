@@ -14,7 +14,7 @@ const bullets = (items: string[]) => items.map((x) => "- " + x).join("\n");
 function unitsOf(topic: Topic) {
   if (topic.subtopics.length) return topic.subtopics.map((x) => ({ code: x.code, title: clean(x.title) }));
   // Alguns editais agrupam diversos conteúdos em um único tópico, especialmente Música e Saúde.
-  const parts = topic.title.split(/;\\s*/).map((x) => clean(x)).filter(Boolean);
+  const parts = topic.title.split(/;\s*/).map((x) => clean(x)).filter(Boolean);
   return parts.length > 1 ? parts.map((title, i) => ({ code: String(i + 1), title })) : [{ code: topic.code, title: clean(topic.title) }];
 }
 
