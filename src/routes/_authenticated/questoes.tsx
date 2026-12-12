@@ -51,6 +51,7 @@ function Page() {
   const [completedBatches, setCompletedBatches] = useState(0);
   const [queue, setQueue] = useState<GenerationQueue | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const pauseRequestedRef = useRef(false);
   const queueKey = `prontidao-generation-queue:${userId}:${exam.scope}`;
   useEffect(() => {
     try {
@@ -112,6 +113,7 @@ function Page() {
     if (busy) return;
     const controller = new AbortController();
     abortRef.current = controller;
+    pauseRequestedRef.current = false;
     setBusy(true); setActiveIds(null); setIndex(0);
     const currentQueue: GenerationQueue = { ...initial, status: "running" };
     setQueue(currentQueue);
@@ -121,7 +123,7 @@ function Page() {
       const { data } = await supabase.auth.getSession();
       if (!data.session?.access_token) throw new Error("Sua sessão expirou. Entre novamente para continuar.");
       for (let i = 0; i < currentQueue.selected.length; i++) {
-        if (controller.signal.aborted) break;
+        if (controller.signal.aborted || pauseRequestedRef.current) break;
         const item = currentQueue.selected[i]!;
         const key = `${item.subjectId}::${item.topicId}`;
         if (currentQueue.completed[key]?.length) continue;
@@ -156,7 +158,7 @@ function Page() {
         window.localStorage.removeItem(queueKey);
         toast.success(`Fila concluída: ${allIds.length} questões geradas e salvas.`);
       } else if (failure) toast.error(failure);
-      else if (controller.signal.aborted) toast.info("Fila pausada. Os lotes concluídos foram preservados e podem ser retomados.");
+      else if (controller.signal.aborted || pauseRequestedRef.current) toast.info("Fila pausada após o lote atual. Os lotes concluídos foram preservados e podem ser retomados.");
     } catch (error) {
       if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : "Falha ao gerar questões.");
       await qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey });
@@ -222,7 +224,7 @@ function Page() {
           <div className="flex flex-col justify-end"><p className="text-xs text-muted-foreground">Previsão do lote · limite controlado para manter a geração estável</p><p className="text-2xl font-extrabold tabular-nums">{estimated.toLocaleString("pt-BR")} questões</p></div>
         </div>
         {(busy || queue) && <div className="mt-4 rounded-xl border bg-background p-4" role="status"><div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="font-semibold">{busy ? phase : "Fila pausada. Você pode retomá-la neste navegador."}</span><span className="tabular-nums">{queuedBatches}/{queue?.selected.length ?? selected.length} lotes · {queuedDone} questões salvas</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-300" style={{width:`${(queue?.selected.length ?? selected.length) ? queuedBatches/(queue?.selected.length ?? selected.length)*100 : 0}%`}}/></div><p className="mt-2 text-xs text-muted-foreground">A fila e os lotes concluídos ficam registrados neste navegador. As questões concluídas já estão salvas na sua conta.</p></div>}
-        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={()=>queue ? void runQueue(queue) : generate()} disabled={busy || (!queue && selected.length===0)}>{busy ? "Gerando questões…" : queue ? "Retomar fila salva" : `Gerar ${estimated.toLocaleString("pt-BR")} questões`}</Button>{busy && <Button variant="outline" onClick={()=>abortRef.current?.abort()}>Pausar fila</Button>}{queue && !busy && <Button type="button" variant="outline" onClick={()=>{setQueue(null);window.localStorage.removeItem(queueKey);toast.info("Fila removida. As questões já geradas continuam no banco.");}}>Descartar fila</Button>}<Button type="button" variant="ghost" onClick={()=>setSelected([])} disabled={busy || selected.length===0}>Limpar seleção</Button></div>
+        <div className="mt-4 flex flex-wrap gap-2"><Button onClick={()=>queue ? void runQueue(queue) : generate()} disabled={busy || (!queue && selected.length===0)}>{busy ? "Gerando questões…" : queue ? "Retomar fila salva" : `Gerar ${estimated.toLocaleString("pt-BR")} questões`}</Button>{busy && <Button variant="outline" onClick={()=>{pauseRequestedRef.current=true;toast.info("A fila será pausada assim que o lote atual terminar.");}}>Pausar após lote atual</Button>}{queue && !busy && <Button type="button" variant="outline" onClick={()=>{setQueue(null);window.localStorage.removeItem(queueKey);toast.info("Fila removida. As questões já geradas continuam no banco.");}}>Descartar fila</Button>}<Button type="button" variant="ghost" onClick={()=>setSelected([])} disabled={busy || selected.length===0}>Limpar seleção</Button></div>
       </section>}
 
       {mode === "builder" && current && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="eyebrow text-muted-foreground">SEU TREINO PERSONALIZADO</p><h2 className="text-lg font-bold">Questão {index+1} de {list.length}</h2></div><Button variant="outline" onClick={()=>setMode("library")}>Ver banco completo</Button></div><QuestionCard key={current.id} q={current} onNext={()=>setIndex((i)=>i+1)}/></section>}
