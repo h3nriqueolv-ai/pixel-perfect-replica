@@ -1,4 +1,5 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { generatedPayloadSchema, type GeneratedQuestion } from "./generated-schema";
 import type { ExamScope } from "./exams";
@@ -14,6 +15,7 @@ export const generatedOptions = (id: string, exam: ExamScope) => queryOptions({
       return { ...q, id: r.id, number: i + 1, subject: r.subject, topic: r.topic_id, topicId: r.topic_id, bankDiscipline: r.subject, annulled: false, generated: true, difficulty: r.difficulty, kind: r.kind };
     });
   },
+  staleTime: 60_000,
 });
 export function useGeneratedBank() {
   const user = getRouteApi("/_authenticated").useRouteContext().user;
@@ -26,6 +28,7 @@ export const generatedAttemptsOptions = (id: string, exam: ExamScope) => queryOp
     if (error) throw error;
     return data;
   },
+  staleTime: 30_000,
 });
 export function useGeneratedAttempts() {
   const user = getRouteApi("/_authenticated").useRouteContext().user;
@@ -34,5 +37,9 @@ export function useGeneratedAttempts() {
 export function useQuestionLookup() {
   const exam = useExam();
   const generated = useGeneratedBank();
-  return (id: string) => exam.questions.find((q) => q.id === id) ?? generated.find((q) => q.id === id);
+  return useMemo(() => {
+    const index = new Map(exam.questions.map((question) => [question.id, question]));
+    for (const question of generated) index.set(question.id, question);
+    return (id: string) => index.get(id);
+  }, [exam.scope, generated]);
 }
