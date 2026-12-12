@@ -23,13 +23,28 @@ export const Route = createFileRoute("/api/generate")({ server: { handlers: { PO
   if (!subject || !topic) return new Response("Conteúdo fora do edital selecionado", { status: 400 });
   const subtopic = topic.subtopics.find((t) => t.id === data.topicId);
   const userId = auth.user.id;
+  const { data: previousRows, error: previousError } = await sb.from("generated_questions")
+    .select("payload")
+    .eq("user_id", userId)
+    .eq("exam", data.exam)
+    .eq("subject", data.subject)
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (previousError) return new Response("Não foi possível consultar seu banco para evitar repetições.", { status: 503 });
+  const previousStatements = (previousRows ?? []).flatMap((row) => {
+    const payload = row.payload;
+    if (typeof payload !== "object" || payload === null || !("statement" in payload) || typeof payload.statement !== "string") return [];
+    return [payload.statement];
+  });
+  const normalizeStatement = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
+  const previousSet = new Set(previousStatements.map(normalizeStatement));
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({ async start(controller) {
     const send = (v: unknown) => controller.enqueue(encoder.encode(JSON.stringify(v) + "\n"));
     try {
       const { streamResponse } = await import("@lovable.dev/ai-gateway");
       const schema = { type: "object", properties: { questions: { type: "array", items: { type: "object", properties: { statement: { type: "string" }, options: { type: "object", properties: Object.fromEntries((data.kind === "true_false" ? ["A", "B"] : ["A", "B", "C", "D", "E"]).map((k) => [k, { type: "string" }])), required: data.kind === "true_false" ? ["A", "B"] : ["A", "B", "C", "D", "E"], additionalProperties: false }, answer: { type: "string" }, explanation: { type: "string" } }, required: ["statement", "options", "answer", "explanation"], additionalProperties: false } } }, required: ["questions"], additionalProperties: false };
-      const brief = `Concurso ${exam.name}, área ${exam.area}. Fonte: ${exam.source.title}. Matéria ${subject.name}. Conteúdo EXCLUSIVO: ${subtopic?.title ?? topic.title}. Programa: ${subtopic ? subtopic.title : topic.subtopics.map((t) => t.title).join("; ")}. Quantidade ${data.count}. Dificuldade ${data.difficulty}. Tipo ${data.kind}. ${data.kind === "true_false" ? 'A=Verdadeiro; B=Falso.' : 'Cinco alternativas A a E, só uma correta.'} Estilo ${exam.concurso === "pmerj" ? "FGV PMERJ Soldado" : "ESA área " + exam.area}. Nunca alegue que são oficiais. Não repetir enunciados nem alternativas. Explicações: raciocínio passo a passo, análise de TODAS as alternativas, teoria, regras, exceções e pegadinhas.`;
+      const brief = `Concurso ${exam.name}, área ${exam.area}. Fonte programática: ${exam.source.title}. Matéria: ${subject.name}. Conteúdo EXCLUSIVO desta lista: ${subtopic?.title ?? topic.title}. Programa relacionado: ${subtopic ? subtopic.title : topic.subtopics.map((t) => t.title).join("; ")}. Quantidade exata: ${data.count}. Dificuldade: ${data.difficulty}. Tipo: ${data.kind}. ${data.kind === "true_false" ? 'A=Verdadeiro; B=Falso.' : 'Cinco alternativas A a E, apenas uma correta.'} Estilo de cobrança: ${exam.concurso === "pmerj" ? "FGV PMERJ Soldado" : "ESA área " + exam.area}. São questões autorais inéditas, nunca oficiais. Cada questão deve avaliar uma habilidade ou aspecto diferente do conteúdo; varie contexto, raciocínio e formulação. Evite perguntas triviais, enunciados vagos, pistas gramaticais, alternativas absurdas, pegadinhas ambíguas e conteúdo fora do edital. Distratores devem ser plausíveis e representar erros reais de compreensão. A explicação deve ensinar: fundamento teórico, resolução passo a passo, análise individual de cada alternativa e motivo preciso de estar certa ou errada. Não invente leis, artigos, súmulas, datas, citações ou fontes.${previousStatements.length ? ` Não reutilize nem parafraseie estas questões já existentes no banco desta matéria: ${previousStatements.slice(0, 40).map((s, i) => `${i + 1}) ${s.slice(0, 220)}`).join(" | ")}` : ""}`;
       let text = "";
       for (const phase of ["Criando exercícios…", "Conferindo gabaritos e alternativas…"]) {
         send({ phase });
@@ -42,6 +57,11 @@ export const Route = createFileRoute("/api/generate")({ server: { handlers: { PO
         validateGeneratedBatch(JSON.parse(text), data.count, data.kind);
       }
       const questions = validateGeneratedBatch(JSON.parse(text), data.count, data.kind);
+      for (const question of questions) {
+        const normalized = normalizeStatement(question.statement);
+        if (previousSet.has(normalized)) throw new Error("O lote contém uma questão repetida do seu banco. Tente gerar novamente para obter questões diferentes.");
+        previousSet.add(normalized);
+      }
       const rows = questions.map((q) => ({ id: `gen-${crypto.randomUUID()}`, user_id: userId, exam: data.exam, subject: data.subject, topic_id: data.topicId, difficulty: data.difficulty, kind: data.kind, payload: { statement: q.statement, options: q.options, answer: q.answer }, explanation: q.explanation }));
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const saved = await supabaseAdmin.from("generated_questions").insert(rows);
