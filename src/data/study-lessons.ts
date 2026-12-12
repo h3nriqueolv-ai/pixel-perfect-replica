@@ -566,38 +566,37 @@ function buildInteractiveQuestions(subject: Subject, units: { code: string; titl
     const law = /direito|legislação|humanos/.test(name);
     const health = /enfermagem/.test(name);
     const correct = math
-      ? "Aplicar a propriedade pertinente, explicitar as condições, desenvolver as etapas e conferir o resultado."
+      ? "Aplicar a propriedade adequada, explicitar as condições, desenvolver as etapas e conferir o resultado."
       : language
-        ? "Interpretar a estrutura no contexto, localizar a pista linguística e justificar a leitura sem extrapolar."
+        ? "Analisar a estrutura no contexto, localizar a pista linguística e justificar a interpretação."
         : law
-          ? "Identificar a norma aplicável, verificar seus requisitos e exceções e fundamentar a consequência jurídica."
+          ? "Identificar a norma aplicável, verificar requisitos e exceções e fundamentar a consequência."
           : health
-            ? "Priorizar avaliação e segurança, respeitar competência e protocolo, comunicar e registrar adequadamente."
-            : "Relacionar evidências e conceitos, demonstrar o mecanismo e justificar a conclusão sem saltos lógicos.";
+            ? "Avaliar a situação, priorizar segurança, respeitar a competência profissional e seguir protocolo."
+            : "Relacionar os dados aos conceitos, demonstrar o mecanismo e justificar a conclusão.";
     const distractors = math
-      ? ["Escolher a fórmula pela aparência dos números, mesmo sem verificar suas condições de uso.", "Ignorar etapas intermediárias e aceitar o primeiro resultado numericamente plausível.", "Substituir a análise do problema por uma regra memorizada sem conferir unidades e restrições."]
+      ? ["Escolher uma fórmula pela aparência dos números, sem verificar suas hipóteses.", "Ignorar restrições e unidades e aceitar um resultado apenas por parecer plausível.", "Aplicar uma regra memorizada sem conferir as etapas nem testar o resultado."]
       : language
-        ? ["Escolher a interpretação mais familiar, mesmo que não seja sustentada pelo contexto.", "Classificar a expressão isoladamente, ignorando sua função na frase.", "Tratar uma inferência possível como informação explicitamente afirmada."]
+        ? ["Classificar a expressão isoladamente, sem considerar sua função no enunciado.", "Escolher a interpretação mais familiar, mesmo que o contexto não a sustente.", "Transformar uma possibilidade inferida em informação expressamente afirmada."]
         : law
-          ? ["Aplicar a regra geral sem verificar hipótese, sujeito, competência ou exceção.", "Concluir pela finalidade aparente, dispensando fundamento normativo específico.", "Estender a consequência jurídica a situação semelhante sem conferir os requisitos legais."]
+          ? ["Aplicar a regra geral sem verificar sujeito, competência, requisitos ou exceções.", "Concluir pela finalidade aparente sem identificar o fundamento normativo.", "Estender uma consequência a caso semelhante sem conferir os pressupostos legais."]
           : health
-            ? ["Executar imediatamente a conduta presumida, sem avaliação ou verificação de protocolo.", "Ignorar limites profissionais quando a situação parecer urgente.", "Deixar de registrar e comunicar porque o procedimento aparentou ter resultado satisfatório."]
-            : ["Concluir pela semelhança superficial, sem demonstrar relação causal.", "Tratar toda informação do enunciado como igualmente relevante.", "Generalizar uma observação particular como regra universal."];
+            ? ["Executar uma conduta presumida sem avaliação nem conferência do protocolo.", "Ultrapassar os limites profissionais porque a situação parece urgente.", "Omitir comunicação e registro porque o procedimento aparentou funcionar."]
+            : ["Generalizar um caso particular como se fosse regra sem exceções.", "Tratar todos os dados como igualmente relevantes, sem analisar sua relação.", "Concluir por semelhança superficial, sem demonstrar o vínculo entre os conceitos."];
     const prompts = [
-      "Qual procedimento demonstra domínio técnico de **" + unit.title + "** diante de uma situação nova?",
-      "Ao analisar **" + unit.title + "**, qual alternativa apresenta o raciocínio mais rigoroso e defensável?",
-      "Qual critério deve orientar a resolução de um problema complexo envolvendo **" + unit.title + "**?"
+      "Em uma situação-problema inédita sobre **" + unit.title + "**, qual procedimento permite chegar a uma conclusão tecnicamente defensável?",
+      "Considere os fundamentos de **" + unit.title + "**. Qual análise respeita as condições e os limites do conceito?",
+      "Ao resolver uma questão contextualizada sobre **" + unit.title + "**, qual caminho evita o erro conceitual mais comum?"
     ];
-    return prompts.map((prompt, i) => ({
-      id: unit.code + "-q" + (i + 1),
-      prompt: prompt + "\n\nConsidere como referência o conteúdo desta aula: " + guide.explanation,
-      options: [correct, ...distractors].sort((a, b) => ((unit.code.length + i + a.length) % 7) - ((unit.code.length + i + b.length) % 7)),
-      answer: 0,
-      explanation: "A alternativa correta é a que exige análise fundamentada, e não reconhecimento superficial. " + guide.explanation + " " + guide.method + " As demais alternativas representam erros porque dispensam condições, contexto, etapas de verificação ou limites essenciais."
-    })).map((q) => {
-      const options = q.options;
-      const correctIndex = options.indexOf(correct);
-      return { ...q, answer: correctIndex };
+    return prompts.map((prompt, i) => {
+      const options = [correct, ...distractors].sort((a, b) => ((unit.code.length * 7 + i * 11 + a.length) % 13) - ((unit.code.length * 7 + i * 11 + b.length) % 13));
+      return {
+        id: unit.code + "-q" + (i + 1),
+        prompt: prompt + "\n\n**Referência para resolver:** " + guide.example,
+        options,
+        answer: options.indexOf(correct),
+        explanation: "**Fundamento:** " + guide.explanation + "\n\n**Aplicação:** " + guide.example + "\n\n**Como pensar na prova:** " + guide.method + "\n\nA alternativa correta exige conectar o conceito às condições do enunciado e conferir se a conclusão decorre dos dados. As demais opções descrevem atalhos que ignoram contexto, requisitos, limites ou etapas de verificação."
+      };
     });
   });
 }
@@ -628,9 +627,9 @@ function renderUnits(subject: Subject, units: { code: string; title: string }[])
             ? "A resposta deve priorizar segurança, avaliação, limites de atuação, protocolo atualizado, comunicação e registro. Condutas clínicas dependem de supervisão e do contexto."
             : "A resposta deve apresentar os conceitos corretos, relacioná-los com os dados do caso e justificar a conclusão sem saltar etapas.";
     return "### " + unit.code + " · " + unit.title
-      + "\n\n**Conceito e explicação:** " + guide.explanation
-      + "\n\n**Exemplo explicado:** " + guide.example
-      + "\n\n**Aplicação passo a passo:** " + guide.method + " " + application
+      + "\n\n**Conceito e explicação aprofundada:** " + guide.explanation + " Este conceito deve ser compreendido em três níveis: definição formal, condições de aplicação e limites que impedem generalizações indevidas. Em prova, a banca pode preservar quase toda a definição e alterar apenas uma condição; observe sujeito, contexto, unidade, exceção e finalidade.
+      + "\n\n**Exemplo explicado:** " + guide.example + " Refaça o exemplo sem consultar, altere um dado e observe qual etapa precisa mudar. Se o resultado não mudar quando deveria, revise a propriedade utilizada.
+      + "\n\n**Aplicação passo a passo:** " + guide.method + " " + application + " Ao finalizar, confira se cada etapa responde ao comando e se a conclusão é compatível com todas as informações apresentadas.
       + "\n\n**Bateria automática de questões · nível muito difícil**\n\n" + hardQuestions(subject, unit, guide)
       + "\n\n**Critérios de correção:** " + expected
       + "\n\n**Pegadinha para evitar:** não confunda o nome do assunto com o domínio dele. Identifique a condição que define o conceito, confira os limites e explique por que uma situação parecida pode exigir outra resposta."
