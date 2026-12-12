@@ -35,7 +35,7 @@ const QUESTION_STOP_WORDS = new Set([
   "em", "no", "na", "nos", "nas", "por", "para", "com", "sem", "que", "qual", "quais",
   "e", "ou", "se", "ao", "aos", "à", "às", "é", "ser", "são", "foi", "seria", "correta",
   "correto", "incorreta", "incorreto", "assinale", "alternativa", "apresenta", "apresentar",
-  "acordo", "segundo", "conteúdo", "estudado", "abaixo", "respectivamente",
+  "acordo", "segundo", "conteúdo", "estudado", "abaixo", "respectivamente", "marque", "marcar", "opcao", "referente", "sobre",
 ]);
 
 function questionFeatures(value: string) {
