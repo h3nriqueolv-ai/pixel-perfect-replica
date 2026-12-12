@@ -68,5 +68,5 @@ export function useQuestionLookup() {
     for (const question of exam.questions) index.set(question.id, { topic: question.topic });
     for (const question of generatedTopics) index.set(question.id, { topic: question.topic_id });
     return (id: string) => index.get(id);
-  }, [exam.scope, generatedTopics]);
+  }, [exam.scope, exam.questions, generatedTopics]);
 }
