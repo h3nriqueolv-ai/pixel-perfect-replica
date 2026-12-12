@@ -196,6 +196,7 @@ function Page() {
       reviewed_at: status === "pending" ? null : new Date().toISOString(),
       reviewed_by: status === "pending" ? null : userId,
     }).eq("id", questionId).eq("user_id", userId).eq("exam", exam.scope);
+    if (error?.code === "42703") { toast.info("A classificação de qualidade depende da migração 0005 do banco de dados."); return; }
     if (error) { toast.error("Não foi possível atualizar a revisão desta questão."); return; }
     await qc.invalidateQueries({ queryKey: generatedOptions(userId, exam.scope).queryKey });
     toast.success("Classificação de qualidade atualizada.");
