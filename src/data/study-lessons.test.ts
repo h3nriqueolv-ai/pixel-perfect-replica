@@ -63,3 +63,14 @@ describe("discipline-aware lesson fallbacks", () => {
     }
   });
 });
+
+describe("Portuguese reading instruction", () => {
+  it("teaches text-based inference instead of generic legal concepts", () => {
+    const exam = contentFor("pmerj");
+    const subject = exam.subjects.find((item) => /língua portuguesa/i.test(item.name))!;
+    const topic = subject.topics.find((item) => /leitura e interpretação/i.test(item.title))!;
+    const lesson = buildStudyLesson(subject, topic);
+    expect(lesson.sections[0]!.content).toContain("inferência autorizada");
+    expect(lesson.sections[0]!.content).toContain("pistas textuais");
+  });
+});
