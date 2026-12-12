@@ -36,6 +36,7 @@ function Page() {
   const qc = useQueryClient();
   const [open, setOpen] = useState<string | null>(SUBJECTS[0]?.id ?? null);
   const [lessonOpen, setLessonOpen] = useState<string | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const p = progress.data;
   const userId = useStudyUserId();
 
@@ -84,6 +85,31 @@ function Page() {
                         {lessonOpen === t.id && lesson && <div className="mt-5 rounded-lg border bg-muted/20 p-4 sm:p-6">
                           <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Aula guiada · {exam.name}</p><h3 className="mt-1 text-xl font-extrabold">{lesson.title}</h3><p className="mt-2 max-w-3xl text-sm text-muted-foreground">{lesson.objective}</p></div><span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">⏱ {lesson.estimatedMinutes} min</span></div>
                           <div className="mt-4 space-y-5">{lesson.sections.map((section, index) => <details key={section.title} open={index === 0} className="group rounded-md border bg-card"><summary className="cursor-pointer list-none px-4 py-3 font-semibold marker:hidden"><span className="mr-2 text-primary">▸</span>{section.title}</summary><div className="prose prose-sm max-w-none border-t px-4 py-4 text-foreground dark:prose-invert prose-headings:font-bold prose-strong:text-foreground prose-li:my-1"><Suspense fallback={<p className="text-sm text-muted-foreground">Carregando aula...</p>}><ReactMarkdown>{section.content}</ReactMarkdown></Suspense></div></details>)}</div>
+                          {lesson.quizQuestions && lesson.quizQuestions.length > 0 && <section className="mt-6 space-y-4 border-t pt-5">
+                            <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Avaliação interativa</p><h4 className="text-lg font-extrabold">Teste de domínio · nível avançado</h4><p className="text-sm text-muted-foreground">Selecione uma alternativa. O resultado e a explicação aparecem imediatamente.</p></div><span className="rounded-full border px-3 py-1 text-xs">{lesson.quizQuestions.filter((q) => quizAnswers[t.id + ":" + q.id] !== undefined && quizAnswers[t.id + ":" + q.id] === q.answer).length}/{lesson.quizQuestions.filter((q) => quizAnswers[t.id + ":" + q.id] !== undefined).length} acertos</span></div>
+                            {lesson.quizQuestions.map((q, qi) => {
+                              const key = t.id + ":" + q.id;
+                              const selected = quizAnswers[key];
+                              return <article key={q.id} className="rounded-lg border bg-card p-4">
+                                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Questão {qi + 1} · {q.id.split("-q")[0]}</p>
+                                <div className="prose prose-sm mt-2 max-w-none dark:prose-invert"><ReactMarkdown>{q.prompt}</ReactMarkdown></div>
+                                <div className="mt-3 grid gap-2">{q.options.map((option, oi) => {
+                                  const answered = selected !== undefined;
+                                  const isCorrect = oi === q.answer;
+                                  const isSelected = selected === oi;
+                                  return <button key={oi} type="button" disabled={answered} onClick={() => setQuizAnswers((old) => ({ ...old, [key]: oi }))} className={cn("flex items-start gap-3 rounded-md border p-3 text-left text-sm transition-colors", answered && isCorrect ? "border-success bg-success/10" : answered && isSelected ? "border-destructive bg-destructive/10" : "hover:border-primary hover:bg-primary/5", answered && !isCorrect && !isSelected ? "opacity-60" : "")}>
+                                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold">{String.fromCharCode(65 + oi)}</span><span>{option}</span>{answered && isCorrect && <span className="ml-auto text-success">✓</span>}{answered && isSelected && !isCorrect && <span className="ml-auto text-destructive">✕</span>}
+                                  </button>;
+                                })}</div>
+                                {selected !== undefined && <div className={cn("mt-3 rounded-md border p-3 text-sm", selected === q.answer ? "border-success bg-success/5" : "border-destructive bg-destructive/5")}>
+                                  <p className="font-bold">{selected === q.answer ? "Resposta correta!" : "Resposta incorreta."} {selected === q.answer ? "Você acertou." : "A alternativa correta é " + String.fromCharCode(65 + q.answer) + "."}</p>
+                                  <p className="mt-2 font-semibold">Explicação</p><p className="mt-1 leading-relaxed">{q.explanation}</p>
+                                  <button type="button" onClick={() => setQuizAnswers((old) => { const next = { ...old }; delete next[key]; return next; })} className="mt-3 rounded-md border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Refazer questão</button>
+                                </div>}
+                              </article>;
+                            })}
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted/40 p-3"><p className="text-sm font-semibold">Desempenho: {lesson.quizQuestions.filter((q) => quizAnswers[t.id + ":" + q.id] === q.answer).length} de {lesson.quizQuestions.filter((q) => quizAnswers[t.id + ":" + q.id] !== undefined).length} respondidas corretamente.</p><button type="button" onClick={() => setQuizAnswers((old) => { const next = { ...old }; lesson.quizQuestions?.forEach((q) => delete next[t.id + ":" + q.id]); return next; })} className="rounded-md border px-3 py-2 text-xs font-semibold hover:bg-muted">Reiniciar avaliação</button></div>
+                          </section>}
                           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4"><p className="text-xs text-muted-foreground">Estude as seções, resolva o treino comentado e marque o tópico como concluído quando dominar o conteúdo.</p><button type="button" onClick={() => set(t.id, "concluido")} className="rounded-md bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90">Marcar tópico como concluído</button></div>
                         </div>}
                       </li>
