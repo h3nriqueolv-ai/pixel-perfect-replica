@@ -1394,3 +1394,60 @@ body:has(.study-shell-esa)::-webkit-scrollbar-corner,
 html:has(.study-shell-pmerj)::-webkit-scrollbar-corner,
 body:has(.study-shell-pmerj)::-webkit-scrollbar-corner,
 .study-shell-pmerj *::-webkit-scrollbar-corner { background:#090b0d; }
+
+/* Route transitions: replay on every tab change, not only on exam changes. */
+.study-shell-pmerj .study-page-content {
+  transform-origin:50% 8%;
+  animation:pmerj-route-transition .72s cubic-bezier(.16,1,.3,1) both;
+}
+.study-shell-pmerj .study-page-content > * {
+  animation:pmerj-route-content .62s cubic-bezier(.16,1,.3,1) both;
+}
+.study-shell-pmerj .study-page-content > *:nth-child(2) { animation-delay:.045s; }
+.study-shell-pmerj .study-page-content > *:nth-child(3) { animation-delay:.09s; }
+.study-shell-pmerj .study-page-content > *:nth-child(4) { animation-delay:.135s; }
+.study-shell-pmerj .study-page-content > *:nth-child(5) { animation-delay:.18s; }
+.study-shell-pmerj .study-page-content > *:nth-child(n+6) { animation-delay:.21s; }
+
+.study-shell-esa .study-page-content {
+  transform-origin:50% 8%;
+  animation:esa-route-transition .78s cubic-bezier(.16,1,.3,1) both;
+}
+.study-shell-esa .study-page-content > * {
+  animation:esa-route-content .66s cubic-bezier(.16,1,.3,1) both;
+}
+.study-shell-esa .study-page-content > *:nth-child(2) { animation-delay:.05s; }
+.study-shell-esa .study-page-content > *:nth-child(3) { animation-delay:.10s; }
+.study-shell-esa .study-page-content > *:nth-child(4) { animation-delay:.15s; }
+.study-shell-esa .study-page-content > *:nth-child(5) { animation-delay:.20s; }
+.study-shell-esa .study-page-content > *:nth-child(n+6) { animation-delay:.24s; }
+
+@keyframes pmerj-route-transition {
+  0% { opacity:0;transform:perspective(1400px) translate3d(0,24px,0) scale(.982) rotateX(1.1deg);filter:blur(8px); }
+  58% { opacity:1;filter:blur(.6px); }
+  100% { opacity:1;transform:perspective(1400px) translate3d(0,0,0) scale(1) rotateX(0);filter:blur(0); }
+}
+@keyframes pmerj-route-content {
+  0% { opacity:0;transform:translate3d(0,16px,0) scale(.992); }
+  100% { opacity:1;transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes esa-route-transition {
+  0% { opacity:0;clip-path:inset(0 0 7% 0 round 16px);transform:perspective(1400px) translate3d(0,26px,0) scale(.98);filter:blur(9px); }
+  62% { opacity:1;filter:blur(.5px); }
+  100% { opacity:1;clip-path:inset(0 0 0 0 round 0);transform:perspective(1400px) translate3d(0,0,0) scale(1);filter:blur(0); }
+}
+@keyframes esa-route-content {
+  0% { opacity:0;transform:translate3d(0,17px,0) scale(.99); }
+  100% { opacity:1;transform:translate3d(0,0,0) scale(1); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .study-shell-pmerj .study-page-content,
+  .study-shell-pmerj .study-page-content > *,
+  .study-shell-esa .study-page-content,
+  .study-shell-esa .study-page-content > * {
+    animation:none!important;
+    filter:none!important;
+    clip-path:none!important;
+    transform:none!important;
+  }
+}
