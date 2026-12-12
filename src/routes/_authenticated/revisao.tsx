@@ -1,12 +1,13 @@
-import { useQuestionLookup, useGeneratedAttempts } from "@/lib/generated-queries";
+import { generatedOptions, generatedAttemptsOptions } from "@/lib/generated-queries";
 import { useExam } from "@/lib/exam-context";
 import { attemptsOptions, favoritesOptions, reviewsOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { REVIEW_INTERVALS_DAYS } from "@/lib/content";
 import { QuestionCard } from "@/components/QuestionCard";
-import { useAttempts, useFavorites, useReviews } from "@/lib/study";
+import { useAttempts, useFavorites, useReviews, useStudyUserId } from "@/lib/study";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/revisao")({
@@ -24,9 +25,16 @@ const STAGE = ["24 horas", "7 dias", "30 dias"];
 
 function Page() {
   const exam = useExam();
-  const questionById = useQuestionLookup();
-  const generatedAttempts = useGeneratedAttempts();
+  const userId = useStudyUserId();
   const [source, setSource] = useState(exam.concurso === "esa" ? "generated" : "official");
+  const generatedQuery = useQuery({ ...generatedOptions(userId, exam.scope), enabled: source === "generated" });
+  const generatedAttemptsQuery = useQuery({ ...generatedAttemptsOptions(userId, exam.scope), enabled: source === "generated" });
+  const questionById = useMemo(() => {
+    const index = new Map<string, (typeof exam.questions)[number]>();
+    for (const question of exam.questions) index.set(question.id, question);
+    for (const question of generatedQuery.data ?? []) index.set(question.id, question);
+    return (id: string) => index.get(id);
+  }, [exam.questions, generatedQuery.data]);
   const [tab, setTab] = useState<"due" | "errors" | "favs">("due");
   const [open, setOpen] = useState<string | null>(null);
   const reviews = useReviews();
@@ -35,6 +43,7 @@ function Page() {
   const now = Date.now();
 
   const due = (reviews.data ?? []).filter((r) => (r.question_id.startsWith("gen-") === (source === "generated")) && new Date(r.due_at).getTime() <= now);
+  const generatedAttempts = generatedAttemptsQuery.data ?? [];
   const errors = [...new Set((source === "generated" ? generatedAttempts : (attempts.data ?? [])).filter((a) => !a.correct).map((a) => a.question_id))];
   const ids = tab === "due" ? due.map((r) => r.question_id) : tab === "errors" ? errors : [...(favs.data ?? [])].filter((id) => id.startsWith("gen-") === (source === "generated"));
 
