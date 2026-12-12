@@ -27,6 +27,22 @@ export function normalizeQuestionText(value: string) {
     .replace(/\s+/g, " ");
 }
 
+/** Detecta paráfrases muito próximas por sobreposição de termos. Não substitui revisão semântica humana. */
+export function textualSimilarity(left: string, right: string) {
+  const tokens = (value: string) => new Set(normalizeQuestionText(value).split(" ").filter((word) => word.length > 2));
+  const a = tokens(left);
+  const b = tokens(right);
+  if (!a.size || !b.size) return 0;
+  let intersection = 0;
+  for (const token of a) if (b.has(token)) intersection++;
+  return intersection / (a.size + b.size - intersection);
+}
+
+export function isNearDuplicate(statement: string, previous: string[], threshold = 0.88) {
+  const normalized = normalizeQuestionText(statement);
+  return previous.some((candidate) => normalizeQuestionText(candidate) === normalized || textualSimilarity(statement, candidate) >= threshold);
+}
+
 export function validateGeneratedBatch(value: unknown, count: number, kind: string) {
   if (!Number.isInteger(count) || count < 1 || count > 30) {
     throw new Error("Quantidade de questões inválida");
