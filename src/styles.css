@@ -1098,7 +1098,7 @@
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
 }
-.study-shell-esa .study-brand { color:#f1f0e8;gap:11px;text-decoration:none; }
+.study-shell-esa .study-brand { display:flex;align-items:center;gap:11px;color:#f1f0e8;text-decoration:none;line-height:1.1;font-size:14px; }
 .study-shell-esa .study-brand-mark {
   display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;
   color:#f0dfb8;border:1px solid rgba(210,189,141,.32);
