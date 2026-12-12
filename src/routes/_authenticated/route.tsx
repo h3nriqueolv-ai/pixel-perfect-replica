@@ -41,19 +41,19 @@ function Layout() {
     navigate({ to: "/auth", replace: true });
   }
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 bg-sidebar text-sidebar-foreground">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-          <Link to="/painel" search={search} className="font-display font-extrabold tracking-tight">PRONTIDÃO <span className="text-sidebar-primary">{search.concurso.toUpperCase()}</span></Link>
+    <div className={`study-shell ${search.concurso === "pmerj" ? "study-shell-pmerj" : "study-shell-esa"}`} data-exam={search.concurso}>
+      <header className="study-topbar sticky top-0 z-20">
+        <div className="study-topbar-inner mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+          <Link to="/painel" search={search} className="study-brand font-display font-extrabold tracking-tight"><span className="study-brand-mark">P</span><span>PRONTIDÃO <span className="study-brand-exam">{search.concurso.toUpperCase()}</span><small className="study-brand-caption">CENTRO DE PREPARAÇÃO OPERACIONAL</small></span></Link>
           <label className="text-xs">Concurso
             <select aria-label="Concurso" className="ml-2 rounded border border-sidebar-border bg-sidebar px-2 py-1 text-sidebar-foreground" value={search.concurso} onChange={(e) => { const next = { ...search, concurso: e.target.value === "esa" ? "esa" as const : "pmerj" as const }; rememberExam(next); void navigate({ to: "/painel", search: next }); }}>
               <option value="pmerj">PMERJ</option><option value="esa">ESA</option>
             </select>
           </label>
           {search.concurso === "esa" && <select aria-label="Área da ESA" className="max-w-full rounded border border-sidebar-border bg-sidebar px-2 py-1 text-xs text-sidebar-foreground" value={search.area} onChange={(e) => { const next = parseExamSearch({ ...search, area: e.target.value }); rememberExam(next); void navigate({ to: "/painel", search: next }); }}>{Object.entries(AREA_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>}
-          <nav className="order-last flex w-full gap-1 overflow-x-auto">
-            {NAV.map((n) => (
-              <Link key={n.to} to={n.to} search={search} className="rounded px-3 py-1.5 text-sm transition-colors duration-150 hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-primary font-semibold" }}>
+          <nav aria-label="Navegação principal" className="study-nav order-last flex w-full gap-1 overflow-x-auto">
+            {NAV.map((n, index) => (
+              <Link key={n.to} to={n.to} search={search} className="study-nav-link rounded px-3 py-1.5 text-sm transition-colors duration-150" activeProps={{ className: "study-nav-link-active font-semibold" }}>
                 {n.label}
               </Link>
             ))}
@@ -61,8 +61,8 @@ function Layout() {
           <Button size="sm" variant="ghost" className="ml-auto hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={signOut}>Sair</Button>
         </div>
       </header>
-      <main className="page-transition mx-auto max-w-6xl px-6 py-10">
-        <div key={search.concurso + search.area}><Outlet /></div>
+      <main className="study-main page-transition mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
+        <div key={search.concurso + search.area} className="study-page-content"><Outlet /></div>
       </main>
       <FloatingTutor key={search.concurso + search.area} />
     </div>
