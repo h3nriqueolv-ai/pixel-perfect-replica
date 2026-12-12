@@ -7,7 +7,7 @@ import { EXAM_SOURCE } from "@/lib/content";
 import { QuestionCard } from "@/components/QuestionCard";
 import { useAttempts, useStudyUserId } from "@/lib/study";
 import { cn } from "@/lib/utils";
-import { useGeneratedBank, generatedOptions, generatedTopicIndexOptions } from "@/lib/generated-queries";
+import { useGeneratedBank, useGeneratedAttempts, generatedOptions, generatedTopicIndexOptions } from "@/lib/generated-queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { consumeTextStream } from "@/lib/text-stream";
@@ -36,6 +36,11 @@ function Page() {
   const generated = useGeneratedBank();
   const { subjects, questions: officialQuestions, subjectName } = exam;
   const attempts = useAttempts();
+  const generatedAttempts = useGeneratedAttempts();
+  const answerStats = useMemo(() => {
+    const all = [...(attempts.data ?? []), ...generatedAttempts];
+    return { correct: all.filter((item) => item.correct).length, incorrect: all.filter((item) => !item.correct).length };
+  }, [attempts.data, generatedAttempts]);
   const seen = useMemo(() => new Set(attempts.data?.map((a) => a.question_id)), [attempts.data]);
   const [mode, setMode] = useState<"builder" | "official" | "library">("builder");
   const [selected, setSelected] = useState<Selection[]>([]);
@@ -186,6 +191,7 @@ function Page() {
         <p className="eyebrow text-muted-foreground">CENTRAL DE TREINAMENTO · {exam.name}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Questões</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Monte seu próprio treino escolhendo várias matérias e conteúdos do edital. As questões inéditas são geradas, salvas na sua conta e identificadas separadamente das provas oficiais.</p>
+        <p className="mt-2 text-xs text-muted-foreground" aria-label={`Respostas registradas: ${answerStats.correct} acertos e ${answerStats.incorrect} erros`}><span className="font-medium text-success">{answerStats.correct.toLocaleString("pt-BR")} acertos</span><span className="px-2 text-muted-foreground/60">·</span><span className="font-medium text-destructive">{answerStats.incorrect.toLocaleString("pt-BR")} erros</span></p>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border bg-background/70 p-3"><p className="text-2xl font-extrabold tabular-nums">{generated.length.toLocaleString("pt-BR")}</p><p className="text-xs text-muted-foreground">Inéditas no seu banco</p></div>
           <div className="rounded-xl border bg-background/70 p-3"><p className="text-2xl font-extrabold tabular-nums">{officialQuestions.length.toLocaleString("pt-BR")}</p><p className="text-xs text-muted-foreground">Oficiais cadastradas</p></div>
