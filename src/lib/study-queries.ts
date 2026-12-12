@@ -83,6 +83,7 @@ export const lessonStateOptions = (id: string, exam: ExamScope) => queryOptions(
   queryKey: studyKey("lesson-state", id, exam),
   queryFn: async ({ signal }) => {
     const { data, error } = await supabase.from("lesson_study_state").select("state,updated_at").eq("user_id", id).eq("exam", exam).maybeSingle().abortSignal(signal);
+    if (error?.code === "42P01") return {};
     if (error) throw error;
     return data?.state ?? {};
   },
