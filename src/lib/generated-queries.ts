@@ -34,12 +34,24 @@ export function useGeneratedAttempts() {
   const user = getRouteApi("/_authenticated").useRouteContext().user;
   return useSuspenseQuery(generatedAttemptsOptions(user.id, useExam().scope)).data;
 }
+export const generatedTopicIndexOptions = (id: string, exam: ExamScope) => queryOptions({
+  queryKey: ["generated-topic-index", id, exam],
+  queryFn: async ({ signal }) => {
+    const { data, error } = await supabase.from("generated_questions").select("id,topic_id").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).limit(500).abortSignal(signal);
+    if (error) throw error;
+    return data;
+  },
+  staleTime: 60_000,
+});
+
 export function useQuestionLookup() {
   const exam = useExam();
-  const generated = useGeneratedBank();
+  const user = getRouteApi("/_authenticated").useRouteContext().user;
+  const generatedTopics = useSuspenseQuery(generatedTopicIndexOptions(user.id, exam.scope)).data;
   return useMemo(() => {
-    const index = new Map(exam.questions.map((question) => [question.id, question]));
-    for (const question of generated) index.set(question.id, question);
+    const index = new Map<string, { topic: string }>();
+    for (const question of exam.questions) index.set(question.id, { topic: question.topic });
+    for (const question of generatedTopics) index.set(question.id, { topic: question.topic_id });
     return (id: string) => index.get(id);
-  }, [exam.scope, generated]);
+  }, [exam.scope, generatedTopics]);
 }
