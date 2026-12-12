@@ -27,18 +27,39 @@ export function normalizeQuestionText(value: string) {
     .replace(/\s+/g, " ");
 }
 
-/** Detecta paráfrases muito próximas por sobreposição de termos. Não substitui revisão semântica humana. */
-export function textualSimilarity(left: string, right: string) {
-  const tokens = (value: string) => new Set(normalizeQuestionText(value).split(" ").filter((word) => word.length > 2));
-  const a = tokens(left);
-  const b = tokens(right);
-  if (!a.size || !b.size) return 0;
-  let intersection = 0;
-  for (const token of a) if (b.has(token)) intersection++;
-  return intersection / (a.size + b.size - intersection);
+/** Similaridade lexical ponderada por termos de conteúdo e pares de palavras.
+ * Ajuda a capturar paráfrases simples, mas não equivale a análise semântica.
+ */
+const QUESTION_STOP_WORDS = new Set([
+  "a", "as", "o", "os", "um", "uma", "uns", "umas", "de", "da", "das", "do", "dos",
+  "em", "no", "na", "nos", "nas", "por", "para", "com", "sem", "que", "qual", "quais",
+  "e", "ou", "se", "ao", "aos", "à", "às", "é", "ser", "são", "foi", "seria", "correta",
+  "correto", "incorreta", "incorreto", "assinale", "alternativa", "apresenta", "apresentar",
+  "acordo", "segundo", "conteúdo", "estudado", "abaixo", "respectivamente",
+]);
+
+function questionFeatures(value: string) {
+  const words = normalizeQuestionText(value).split(" ").filter((word) => word.length > 2 && !QUESTION_STOP_WORDS.has(word));
+  const tokens = new Set(words);
+  const bigrams = new Set(words.slice(1).map((word, index) => `${words[index]} ${word}`));
+  return { tokens, bigrams };
 }
 
-export function isNearDuplicate(statement: string, previous: string[], threshold = 0.88) {
+function dice(left: Set<string>, right: Set<string>) {
+  if (!left.size || !right.size) return 0;
+  let common = 0;
+  for (const token of left) if (right.has(token)) common++;
+  return (2 * common) / (left.size + right.size);
+}
+
+export function textualSimilarity(left: string, right: string) {
+  const a = questionFeatures(left);
+  const b = questionFeatures(right);
+  if (!a.tokens.size || !b.tokens.size) return 0;
+  return dice(a.tokens, b.tokens) * 0.7 + dice(a.bigrams, b.bigrams) * 0.3;
+}
+
+export function isNearDuplicate(statement: string, previous: string[], threshold = 0.78) {
   const normalized = normalizeQuestionText(statement);
   return previous.some((candidate) => normalizeQuestionText(candidate) === normalized || textualSimilarity(statement, candidate) >= threshold);
 }
