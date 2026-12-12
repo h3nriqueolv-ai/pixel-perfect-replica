@@ -1324,33 +1324,73 @@
   .contest-menu { animation:none!important; }
 }
 
-/* ESA scrollbar: dark track with olive thumb and restrained sand hover. */
+/* App scrollbars: themed at the document viewport and nested scroll containers. */
 html:has(.study-shell-esa) {
   scrollbar-width:thin;
   scrollbar-color:#78866a #0b100e;
 }
+html:has(.study-shell-pmerj) {
+  scrollbar-width:thin;
+  scrollbar-color:#858f98 #090b0d;
+}
 html:has(.study-shell-esa)::-webkit-scrollbar,
-.study-shell-esa *::-webkit-scrollbar {
+html:has(.study-shell-pmerj)::-webkit-scrollbar,
+body:has(.study-shell-esa)::-webkit-scrollbar,
+body:has(.study-shell-pmerj)::-webkit-scrollbar,
+.study-shell-esa::-webkit-scrollbar,
+.study-shell-pmerj::-webkit-scrollbar,
+.study-shell-esa *::-webkit-scrollbar,
+.study-shell-pmerj *::-webkit-scrollbar {
   width:10px;
   height:10px;
 }
 html:has(.study-shell-esa)::-webkit-scrollbar-track,
+body:has(.study-shell-esa)::-webkit-scrollbar-track,
+.study-shell-esa::-webkit-scrollbar-track,
 .study-shell-esa *::-webkit-scrollbar-track {
   background:#0b100e;
   border-left:1px solid rgba(205,195,161,.08);
 }
+html:has(.study-shell-pmerj)::-webkit-scrollbar-track,
+body:has(.study-shell-pmerj)::-webkit-scrollbar-track,
+.study-shell-pmerj::-webkit-scrollbar-track,
+.study-shell-pmerj *::-webkit-scrollbar-track {
+  background:#090b0d;
+  border-left:1px solid rgba(190,198,207,.08);
+}
 html:has(.study-shell-esa)::-webkit-scrollbar-thumb,
+body:has(.study-shell-esa)::-webkit-scrollbar-thumb,
+.study-shell-esa::-webkit-scrollbar-thumb,
 .study-shell-esa *::-webkit-scrollbar-thumb {
   min-height:36px;
   border:2px solid #0b100e;
   border-radius:999px;
   background:linear-gradient(180deg,#929d7c,#66765a);
 }
+html:has(.study-shell-pmerj)::-webkit-scrollbar-thumb,
+body:has(.study-shell-pmerj)::-webkit-scrollbar-thumb,
+.study-shell-pmerj::-webkit-scrollbar-thumb,
+.study-shell-pmerj *::-webkit-scrollbar-thumb {
+  min-height:36px;
+  border:2px solid #090b0d;
+  border-radius:999px;
+  background:linear-gradient(180deg,#aeb7bf,#69747e);
+}
 html:has(.study-shell-esa)::-webkit-scrollbar-thumb:hover,
+body:has(.study-shell-esa)::-webkit-scrollbar-thumb:hover,
+.study-shell-esa::-webkit-scrollbar-thumb:hover,
 .study-shell-esa *::-webkit-scrollbar-thumb:hover {
   background:linear-gradient(180deg,#d2bd8d,#a99462);
 }
-html:has(.study-shell-esa)::-webkit-scrollbar-corner,
-.study-shell-esa *::-webkit-scrollbar-corner {
-  background:#0b100e;
+html:has(.study-shell-pmerj)::-webkit-scrollbar-thumb:hover,
+body:has(.study-shell-pmerj)::-webkit-scrollbar-thumb:hover,
+.study-shell-pmerj::-webkit-scrollbar-thumb:hover,
+.study-shell-pmerj *::-webkit-scrollbar-thumb:hover {
+  background:linear-gradient(180deg,#d0d6db,#929da6);
 }
+html:has(.study-shell-esa)::-webkit-scrollbar-corner,
+body:has(.study-shell-esa)::-webkit-scrollbar-corner,
+.study-shell-esa *::-webkit-scrollbar-corner { background:#0b100e; }
+html:has(.study-shell-pmerj)::-webkit-scrollbar-corner,
+body:has(.study-shell-pmerj)::-webkit-scrollbar-corner,
+.study-shell-pmerj *::-webkit-scrollbar-corner { background:#090b0d; }
