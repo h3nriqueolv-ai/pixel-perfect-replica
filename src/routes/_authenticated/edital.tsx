@@ -62,7 +62,7 @@ function Page() {
       <div className="mt-8 space-y-3">
         {SUBJECTS.map((s) => {
           const subjectLessons = subjectLessonsBySubject.get(s.id) ?? [];
-          const simulationItems = subjectLessons.flatMap(({ topic, lesson }) => (lesson?.quizQuestions ?? []).slice((simulationRounds[s.id] ?? 0) % 3, ((simulationRounds[s.id] ?? 0) % 3) + 1).map((q) => ({ key: topic.id + ":" + q.id, topicTitle: topic.title, q })));
+          const simulationItems = subjectLessons.flatMap(({ topic, lesson }) => { const bank = lesson?.quizQuestions ?? []; const round = (simulationRounds[s.id] ?? 0) % 3; const unitCount = Math.floor(bank.length / 3); const question = bank[unitCount ? (round % unitCount) * 3 + round : -1]; return question ? [{ key: topic.id + ":" + question.id, topicTitle: topic.title, q: question }] : []; });
           const allIndividualAnswered = subjectLessons.every(({ topic, lesson }) => { const questions = lesson?.quizQuestions ?? []; const visible = questions.filter((_, index) => index % 3 === (questionRounds[topic.id] ?? 0) % 3); return visible.length > 0 && visible.every((q) => quizAnswers[topic.id + ":" + q.id] !== undefined); });
           const allSectionsRead = subjectLessons.every(({ topic, lesson }) => !!lesson && lesson.sections.every((section) => readSections[topic.id + ":" + section.title]));
           const allLessonsCompleted = s.topics.every((topic) => p[topic.id] === "concluido");
