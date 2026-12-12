@@ -589,7 +589,7 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
   if (math && /porcent|juros/.test(t)) {
     add("Um equipamento custa R$ 240. Recebe desconto de 15% e, sobre o preço já reduzido, incide acréscimo de 10%. Qual é o preço final?", "R$ 224,40", ["R$ 228,00", "R$ 216,00", "R$ 240,00"], "Primeiro: 240 × 0,85 = 204. Depois: 204 × 1,10 = 224,40. Percentuais sucessivos incidem sobre bases diferentes; não se somam nem se anulam diretamente.");
     add("Um capital de R$ 1.500 é aplicado a juros simples de 2% ao mês durante 5 meses. Qual é o montante?", "R$ 1.650", ["R$ 1.575", "R$ 1.653,06", "R$ 1.800"], "J = C·i·t = 1.500 × 0,02 × 5 = R$ 150. Montante = capital + juros = R$ 1.650. A fórmula de juros simples não capitaliza juros.");
-    add("Uma aplicação rende 10% ao ano, em regime composto, durante dois anos. Qual fator multiplica o capital inicial?", "1,21", ["1,20", "1,10", "1, waste"], "Em juros compostos, M = C(1+i)^t. O fator é 1,1² = 1,21. O segundo rendimento incide também sobre os juros acumulados.");
+    add("Uma aplicação rende 10% ao ano, em regime composto, durante dois anos. Qual fator multiplica o capital inicial?", "1,21", ["1,20", "1,10", "1,20"], "Em juros compostos, M = C(1+i)^t. O fator é 1,1² = 1,21. O segundo rendimento incide também sobre os juros acumulados.");
   } else if (math && /razão|proporção|regra de três|grandeza/.test(t)) {
     add("Seis trabalhadores, com produtividade idêntica, concluem um serviço em 12 dias. Mantidas as condições, quanto tempo levariam 8 trabalhadores?", "9 dias", ["16 dias", "10 dias", "14 dias"], "A relação entre número de trabalhadores e tempo é inversamente proporcional: 6 × 12 = 8 × x. Logo, x = 72/8 = 9 dias.");
     add("Uma receita para 4 pessoas usa 300 g de farinha. Mantida a proporção, quanto será necessário para 10 pessoas?", "750 g", ["600 g", "720 g", "900 g"], "A quantidade de farinha é diretamente proporcional ao número de pessoas: 300/4 = 75 g por pessoa; 75 × 10 = 750 g.");
@@ -612,12 +612,32 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Uma escada de 10 m está apoiada em uma parede. A base está a 6 m da parede. Qual altura alcança?", "8 m", ["6 m", "7 m", "9 m"], "Pelo teorema de Pitágoras, h²+6²=10². Então h²=64 e h=8 m. A escada é a hipotenusa.");
   } else if (math && /sistema|equação|primeiro grau/.test(t)) {
     add("A soma de dois números é 31 e a diferença entre o maior e o menor é 7. Qual é o maior número?", "19", ["17", "12", "24"], "Se x+y=31 e x−y=7, somando as equações: 2x=38, portanto x=19. O outro número é 12.");
-    add("Qual valor de x satisfaz 3(2x−1)−2(x+4)=9?", "4", ["3", "5", "6"], "Distribuindo: 6x−3−2x−8=9. Assim, 4x−11=9, 4x=20 e x=5. (Correção: a alternativa correta é 5.)");
+    add("Qual valor de x satisfaz 3(2x−1)−2(x+4)=9?", "5", ["3", "4", "6"], "Distribuindo: 6x−3−2x−8=9. Assim, 4x−11=9, 4x=20 e x=5.");
     add("Um sistema 2×2 tem determinante da matriz dos coeficientes diferente de zero. O que se conclui?", "O sistema possui solução única.", ["O sistema não possui solução.", "O sistema possui infinitas soluções.", "O sistema é necessariamente impossível de resolver."], "Para sistema quadrado, determinante não nulo indica matriz invertível e solução única. Determinante zero exige análise adicional; não define sozinho se há nenhuma ou infinitas soluções.");
   } else if (math && /lógica|proposição|negação|conectivo|condicional/.test(t)) {
     add("A proposição “Se estudo, então sou aprovado” é falsa em qual situação?", "Estudo e não sou aprovado.", ["Não estudo e sou aprovado.", "Não estudo e não sou aprovado.", "Estudo e sou aprovado."], "A condicional p→q só é falsa quando p é verdadeira e q é falsa. Nos demais casos, é verdadeira.");
     add("Qual é a negação lógica de “Todos os candidatos foram convocados”?", "Pelo menos um candidato não foi convocado.", ["Nenhum candidato foi convocado.", "Todos os candidatos não foram convocados.", "Alguns candidatos foram convocados."], "A negação de uma afirmação universal é existencial: existe ao menos um elemento que não satisfaz a propriedade.");
     add("A proposição p↔q é verdadeira quando:", "p e q possuem o mesmo valor lógico.", ["p é verdadeira e q é falsa.", "p é falsa e q é verdadeira.", "p e q possuem valores lógicos diferentes."], "A bicondicional expressa equivalência: é verdadeira quando ambas são verdadeiras ou ambas são falsas.");
+  } else if (math && /mínimo múltiplo comum|mmc|máximo divisor comum|mdc|divisor/.test(t)) {
+    add("Qual é o MMC de 18 e 24?", "72", ["36", "48", "96"], "Fatorando: 18=2×3² e 24=2³×3. O MMC utiliza os maiores expoentes: 2³×3²=72.");
+    add("Qual é o MDC de 84 e 126?", "42", ["21", "14", "63"], "84=2²×3×7 e 126=2×3²×7. O MDC usa fatores comuns com menores expoentes: 2×3×7=42.");
+    add("Dois eventos periódicos se repetem a cada 12 e 18 dias. Se coincidiram hoje, em quantos dias voltarão a coincidir?", "36 dias", ["6 dias", "30 dias", "216 dias"], "A próxima coincidência ocorre no MMC de 12 e 18: 36. O MMC é usado quando buscamos o primeiro instante comum de repetição.");
+  } else if (math && /trigonom|seno|cosseno|tangente/.test(t)) {
+    add("Em um triângulo retângulo, em relação ao ângulo θ, o cateto oposto mede 6 e a hipotenusa 10. Qual é sen θ?", "0,6", ["0,4", "0,8", "1,6"], "Seno é cateto oposto dividido pela hipotenusa: 6/10=0,6. Identifique os lados em relação ao ângulo indicado.");
+    add("Se cos θ=3/5 em um triângulo retângulo e θ é agudo, qual é sen θ?", "4/5", ["2/5", "3/4", "5/4"], "Pela identidade sen²θ+cos²θ=1: sen²θ=1−9/25=16/25. Como o ângulo é agudo, o seno é positivo: 4/5.");
+    add("No círculo trigonométrico, a coordenada x de um ponto associado ao ângulo θ representa:", "cos θ", ["sen θ", "tg θ", "cotg θ"], "No círculo trigonométrico unitário, a coordenada x corresponde ao cosseno e a coordenada y ao seno.");
+  } else if (math && /progressão aritmética|\bpa\b|progressão geométrica|\bpg\b|sequência/.test(t)) {
+    add("Em uma PA com primeiro termo 7 e razão −3, qual é o 8º termo?", "−14", ["−17", "−11", "−21"], "aₙ=a₁+(n−1)r. Logo, a₈=7+7(−3)=7−21=−14.");
+    add("Em uma PG, a₁=3 e razão 2. Qual é o 6º termo?", "96", ["48", "64", "192"], "aₙ=a₁·q^(n−1). Então a₆=3·2⁵=96.");
+    add("Uma sequência tem termos 2, 6, 18, 54. Qual é sua característica?", "É uma PG de razão 3.", ["É uma PA de razão 4.", "É uma PG de razão 2.", "Não possui regularidade."], "Cada termo é obtido multiplicando o anterior por 3. A razão geométrica é constante e igual a 3.");
+  } else if (math && /função|gráfico|domínio|imagem|raiz|afim|quadrática|exponencial|logarítmica/.test(t)) {
+    add("Para f(x)=−2x+6, qual é a raiz da função?", "x=3", ["x=−3", "x=6", "x=−2"], "A raiz satisfaz f(x)=0: −2x+6=0, então −2x=−6 e x=3.");
+    add("A função f(x)=x²−4x+3 possui quais raízes?", "1 e 3", ["−1 e −3", "2 e 3", "−1 e 3"], "Fatorando: x²−4x+3=(x−1)(x−3). As raízes são x=1 e x=3.");
+    add("Qual é o domínio real de f(x)=1/(x−5)?", "Todos os reais, exceto x=5.", ["Todos os reais.", "Somente x maior que 5.", "Somente números positivos."], "O denominador não pode ser zero. Assim, x−5≠0, logo x≠5.");
+  } else if (math && /matriz|determinante|sistema linear/.test(t)) {
+    add("Qual é o determinante da matriz [[2,1],[3,4]]?", "5", ["8", "11", "−5"], "Para matriz 2×2, det=ad−bc. Assim, 2×4−1×3=8−3=5.");
+    add("Se A tem dimensão 2×3 e B tem dimensão 3×4, qual é a dimensão de AB?", "2×4", ["3×3", "4×2", "2×3"], "O produto existe porque as colunas de A (3) igualam as linhas de B (3). A matriz resultante conserva as linhas de A e as colunas de B: 2×4.");
+    add("Um sistema linear quadrado tem determinante da matriz dos coeficientes igual a zero. Qual conclusão é correta?", "É necessário comparar os postos ou analisar as equações para saber se há nenhuma ou infinitas soluções.", ["Possui sempre solução única.", "Não possui solução em todos os casos.", "Possui sempre infinitas soluções."], "Determinante zero indica que não há solução única pelo critério de Cramer. O sistema pode ser impossível ou possível indeterminado; é necessária análise adicional.");
   } else if (math && /fração|racional|decimal/.test(t)) {
     add("Calcule 3/4 − 2/5.", "7/20", ["1/9", "1/20", "5/9"], "O mínimo denominador comum é 20. Então 3/4=15/20 e 2/5=8/20; a diferença é 7/20.");
     add("Qual fração representa 0,375 na forma irredutível?", "3/8", ["375/10", "5/8", "37/100"], "0,375=375/1000. Dividindo numerador e denominador por 125, obtemos 3/8.");
