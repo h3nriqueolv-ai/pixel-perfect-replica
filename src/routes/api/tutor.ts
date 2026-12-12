@@ -21,6 +21,19 @@ export const Route = createFileRoute("/api/tutor")({ server: { handlers: {
     if (error) return new Response("Não foi possível carregar a conversa", { status: 503 });
     return Response.json(data ?? [], { headers: { "cache-control": "no-store" } });
   },
+  DELETE: async ({ request }) => {
+    const { studyApiUser, apiQuestion } = await import("@/lib/study-api.server");
+    const auth = await studyApiUser(request);
+    if (!auth) return new Response("Não autenticado", { status: 401 });
+    const url = new URL(request.url);
+    const parsed = querySchema.safeParse({ questionId: url.searchParams.get("questionId"), exam: url.searchParams.get("exam") });
+    if (!parsed.success) return new Response("Conversa inválida", { status: 400 });
+    const item = await apiQuestion(auth, parsed.data.exam, parsed.data.questionId);
+    if (!item) return new Response("Questão inválida", { status: 404 });
+    const { error } = await auth.sb.from("tutor_messages").delete().eq("user_id", auth.userId).eq("exam", parsed.data.exam).eq("question_id", parsed.data.questionId);
+    if (error) return new Response("Não foi possível limpar a conversa", { status: 503 });
+    return new Response(null, { status: 204 });
+  },
   POST: async ({ request }) => {
     const { studyApiUser, apiQuestion } = await import("@/lib/study-api.server");
     const auth = await studyApiUser(request);
