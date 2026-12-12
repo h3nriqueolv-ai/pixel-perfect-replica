@@ -23,19 +23,23 @@ export const Route = createFileRoute("/api/generate")({ server: { handlers: { PO
   if (!subject || !topic) return new Response("Conteúdo fora do edital selecionado", { status: 400 });
   const subtopic = topic.subtopics.find((t) => t.id === data.topicId);
   const userId = auth.user.id;
-  const { data: previousRows, error: previousError } = await sb.from("generated_questions")
-    .select("payload")
-    .eq("user_id", userId)
-    .eq("exam", data.exam)
-    .eq("subject", data.subject)
-    .order("created_at", { ascending: false })
-    .limit(60);
-  if (previousError) return new Response("Não foi possível consultar seu banco para evitar repetições.", { status: 503 });
-  const previousStatements = (previousRows ?? []).flatMap((row) => {
-    const payload = row.payload;
-    if (typeof payload !== "object" || payload === null || !("statement" in payload) || typeof payload.statement !== "string") return [];
-    return [payload.statement];
-  });
+  const previousStatements: string[] = [];
+  for (let from = 0; ; from += 500) {
+    const { data: previousRows, error: previousError } = await sb.from("generated_questions")
+      .select("payload")
+      .eq("user_id", userId)
+      .eq("exam", data.exam)
+      .eq("subject", data.subject)
+      .order("created_at", { ascending: false })
+      .range(from, from + 499);
+    if (previousError) return new Response("Não foi possível consultar seu banco para evitar repetições.", { status: 503 });
+    previousStatements.push(...(previousRows ?? []).flatMap((row) => {
+      const payload = row.payload;
+      if (typeof payload !== "object" || payload === null || !("statement" in payload) || typeof payload.statement !== "string") return [];
+      return [payload.statement];
+    }));
+    if ((previousRows ?? []).length < 500) break;
+  }
   const normalizeStatement = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
   const previousSet = new Set(previousStatements.map(normalizeStatement));
   const encoder = new TextEncoder();
