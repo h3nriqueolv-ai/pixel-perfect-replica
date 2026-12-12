@@ -18,9 +18,14 @@ export const progressOptions = (id: string, exam: ExamScope = "pmerj") => queryO
 export const attemptsOptions = (id: string, exam: ExamScope = "pmerj") => queryOptions({
   queryKey: studyKey("attempts", id, exam),
   queryFn: async ({ signal }) => {
-    const { data, error } = await supabase.from("question_attempts").select("question_id,subject,correct,time_ms,created_at").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).limit(1000).abortSignal(signal);
-    if (error) throw error;
-    return data;
+    const rows: { question_id: string; subject: string; correct: boolean; time_ms: number; created_at: string }[] = [];
+    for (let from = 0; ; from += 500) {
+      const { data, error } = await supabase.from("question_attempts").select("question_id,subject,correct,time_ms,created_at").eq("user_id", id).eq("exam", exam).order("created_at", { ascending: false }).range(from, from + 499).abortSignal(signal);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < 500) break;
+    }
+    return rows;
   },
 });
 export const favoritesOptions = (id: string, exam: ExamScope = "pmerj") => queryOptions({
