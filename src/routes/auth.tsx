@@ -37,6 +37,7 @@ function AuthPage() {
     if (redirecting.current) return;
     redirecting.current = true;
     setLeaving(true);
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.setTimeout(() => {
       const go = () => navigate({ to: "/", replace: true });
       const viewTransitionDocument = document as Document & {
@@ -47,7 +48,7 @@ function AuthPage() {
       } else {
         void go();
       }
-    }, 1650);
+    }, prefersReducedMotion ? 0 : 1650);
   }
 
   useEffect(() => {
