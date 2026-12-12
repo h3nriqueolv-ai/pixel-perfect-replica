@@ -1195,9 +1195,36 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Qual é a forma mais segura de estudar um tratado internacional indicado no edital?", "Identificar texto, âmbito, direitos protegidos, obrigações, incorporação e status no ordenamento brasileiro.", ["Presumir que todo tratado tem automaticamente o mesmo status constitucional.", "Usar apenas resumos sem conferir o instrumento.", "Confundir declaração, tratado e lei ordinária."], "Instrumentos internacionais possuem natureza e processo de incorporação distintos. A análise exige texto, âmbito, obrigações e status jurídico no Brasil.");
   } else {
     const first = guide.explanation.split(/[.!?]/)[0]?.trim() || "O conteúdo deve ser analisado conforme sua definição e condições de aplicação";
-    add("Qual afirmação é compatível com o conteúdo de **" + title + "**?", first + ".", ["O conceito pode ser aplicado sem considerar contexto, condições ou limites.", "A semelhança superficial entre situações basta para concluir que são juridicamente ou tecnicamente idênticas.", "A conclusão deve ser aceita mesmo quando contradiz os dados apresentados."], "A explicação do assunto afirma: " + guide.explanation + " A alternativa correta preserva essa definição. As demais introduzem generalizações ou ignoram condições relevantes.");
-    add("Ao resolver um caso sobre **" + title + "**, qual método é mais consistente?", guide.method, ["Escolher a primeira regra lembrada, sem verificar se o caso preenche seus requisitos.", "Ignorar dados que contrariem a hipótese inicial.", "Concluir por intuição, sem justificar a relação entre os fatos e o conceito."], "O método adequado é: " + guide.method + " A resposta exige demonstrar como o conceito se aplica ao caso, e não apenas reconhecer palavras-chave.");
-    add("Qual dado do exemplo ajuda a reconhecer **" + title + "**?", guide.example, ["Um detalhe sem relação com o conceito, tratado como decisivo.", "Uma conclusão que não decorre das premissas.", "Uma regra contrária à explicação apresentada."], "Exemplo orientador: " + guide.example + " Observe quais elementos são essenciais e quais são acessórios. Uma boa resposta não acrescenta fatos que o enunciado não fornece.");
+    add(
+      "Sobre **" + title + "**, assinale a afirmação tecnicamente correta.",
+      first + ".",
+      [
+        "A definição permanece válida mesmo quando falta uma condição necessária para sua aplicação.",
+        "A classificação depende apenas do nome atribuído à situação, ainda que os elementos concretos sejam diferentes.",
+        "Uma regra geral deve prevalecer mesmo quando o próprio enunciado apresenta uma exceção aplicável."
+      ],
+      "A alternativa correta resume o núcleo do conceito: " + guide.explanation + " As demais alternativas reproduzem três erros recorrentes: ignorar requisito, classificar apenas pelo rótulo e desconsiderar exceção."
+    );
+    add(
+      "Ao resolver uma questão inédita sobre **" + title + "**, qual procedimento oferece a justificativa mais sólida?",
+      guide.method,
+      [
+        "Selecionar a regra mais conhecida antes de conferir se os fatos atendem aos seus requisitos.",
+        "Tratar um exemplo típico como regra absoluta e dispensar a análise de situações-limite.",
+        "Escolher a alternativa que usa mais termos técnicos, mesmo sem demonstrar a relação entre premissas e conclusão."
+      ],
+      "O procedimento adequado é: " + guide.method + " A justificativa precisa conectar os dados do enunciado ao conceito e verificar suas condições de aplicação. Familiaridade com palavras-chave não substitui essa análise."
+    );
+    add(
+      "Qual aplicação representa corretamente **" + title + "**?",
+      guide.example,
+      [
+        "Uma situação parecida com o exemplo, mas sem um dos requisitos essenciais, deve produzir obrigatoriamente a mesma conclusão.",
+        "Um dado secundário pode substituir a condição central do conceito quando a conclusão parecer razoável.",
+        "A conclusão deve ser mantida mesmo que o resultado contradiga a regra ou o cálculo apresentado."
+      ],
+      "Aplicação de referência: " + guide.example + " Compare os elementos decisivos do exemplo com o caso proposto. Semelhança superficial, dado acessório e conclusão intuitiva não substituem os requisitos do conceito."
+    );
   }
 
   return items.slice(0, 3).map((q, index) => makeMcq(
