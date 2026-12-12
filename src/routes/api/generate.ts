@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/generate")({ server: { handlers: { PO
     if (typeof payload !== "object" || payload === null || !("statement" in payload) || typeof payload.statement !== "string") return [];
     return [payload.statement];
   });
-  const normalizeStatement = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
+  const normalizeStatement = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
   const previousSet = new Set(previousStatements.map(normalizeStatement));
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({ async start(controller) {
