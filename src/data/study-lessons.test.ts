@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildStudyLesson } from "./study-lessons";
 import { contentFor } from "@/lib/exams";
+import { QUESTIONS } from "@/lib/content";
 
 describe("study lesson coverage", () => {
   it.each(["pmerj", "esa-geral", "esa-musica", "esa-saude"] as const)("builds usable practice for every %s syllabus topic", (scope) => {
@@ -72,5 +73,26 @@ describe("Portuguese reading instruction", () => {
     const lesson = buildStudyLesson(subject, topic);
     expect(lesson.sections[0]!.content).toContain("inferência autorizada");
     expect(lesson.sections[0]!.content).toContain("pistas textuais");
+  });
+});
+
+
+describe("official question bank integrity", () => {
+  it("keeps official questions identifiable, answerable and free of duplicate IDs", () => {
+    expect(QUESTIONS.length).toBeGreaterThan(0);
+    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(QUESTIONS.length);
+    for (const question of QUESTIONS) {
+      expect(question.id.trim().length).toBeGreaterThan(5);
+      expect(question.statement.trim().length).toBeGreaterThan(20);
+      expect(question.answer).toBeTruthy();
+      expect(question.options[question.answer!]).toBeTruthy();
+      expect(Object.keys(question.options).length).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("does not label the PMERJ source bank as ESA questions", () => {
+    for (const question of QUESTIONS) {
+      expect(question.id).toContain("pmerj-2024");
+    }
   });
 });
