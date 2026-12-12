@@ -23,8 +23,8 @@ export function FloatingTutor() {
   const exam = useExam();
   const qid = useTutorQuestion();
   const userId = useStudyUserId();
-  const generated = useQuery({ ...generatedOptions(userId, exam.scope), enabled: Boolean(qid?.startsWith("gen-")) }).data ?? [];
-  const q = useMemo(() => exam.questions.find((question) => question.id === qid) ?? generated.find((question) => question.id === qid), [exam.questions, generated, qid]);
+  const generated = useQuery({ ...generatedOptions(userId, exam.scope), enabled: Boolean(qid?.startsWith("gen-")) }).data;
+  const q = useMemo(() => exam.questions.find((question) => question.id === qid) ?? generated?.find((question) => question.id === qid), [exam.questions, generated, qid]);
   const threadKey = qid ? `${userId}:${exam.scope}:${qid}` : null;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
