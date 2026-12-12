@@ -264,3 +264,30 @@
 @media(prefers-reduced-motion:reduce) {
   .mission-card,.mission-card-scan,.mission-transition-mark,.mission-transition-ring,.mission-transition-overlay { animation:none!important;transition:none!important; }
 }
+
+
+/* Seamless handoff from authentication to mission selection */
+.auth-shell { view-transition-name: auth-page; }
+.mission-shell { view-transition-name: mission-page; }
+.auth-leaving .auth-frame { animation: auth-exit-frame .42s cubic-bezier(.65,0,.35,1) both; }
+.auth-leaving .auth-showcase { animation: auth-exit-showcase .42s ease-in both; }
+.auth-leaving .auth-form-side { animation: auth-exit-form .34s ease-in both; }
+.auth-leaving .auth-glow { opacity: 0!important; transition:opacity .3s ease; }
+::view-transition-old(auth-page) { animation: auth-page-out .38s cubic-bezier(.65,0,.35,1) both; }
+::view-transition-new(mission-page) { animation: mission-page-in .72s cubic-bezier(.16,1,.3,1) both; }
+::view-transition-old(root),::view-transition-new(root) { animation:none; }
+@keyframes auth-exit-frame {
+  0% { opacity:1;transform:translateY(0) scale(1);filter:blur(0); }
+  100% { opacity:0;transform:translateY(-18px) scale(.975);filter:blur(7px); }
+}
+@keyframes auth-exit-showcase { to { opacity:0;transform:translateX(-18px); } }
+@keyframes auth-exit-form { to { opacity:0;transform:translateX(18px); } }
+@keyframes auth-page-out { to { opacity:0;filter:blur(8px);transform:scale(1.015); } }
+@keyframes mission-page-in {
+  from { opacity:0;filter:blur(10px);transform:scale(.985) translateY(12px); }
+  to { opacity:1;filter:blur(0);transform:scale(1) translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .auth-leaving .auth-frame,.auth-leaving .auth-showcase,.auth-leaving .auth-form-side,
+  ::view-transition-old(auth-page),::view-transition-new(mission-page) { animation:none!important; }
+}
