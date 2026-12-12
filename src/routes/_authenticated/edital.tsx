@@ -1,9 +1,9 @@
 import { useExam } from "@/lib/exam-context";
-import { progressOptions } from "@/lib/study-queries";
+import { lessonStateOptions, progressOptions } from "@/lib/study-queries";
 import { StudyRouteError, StudyRouteNotFound } from "@/components/StudyRouteFeedback";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EDITAL_SOURCE } from "@/lib/content";
 import { setTopicStatus, useProgress, useStudyUserId, type TopicStatus } from "@/lib/study";
@@ -17,7 +17,7 @@ const ReactMarkdown = lazy(() => import("react-markdown"));
 export const Route = createFileRoute("/_authenticated/edital")({
   head: () => ({ meta: [{ title: "Edital verticalizado — Prontidão ESA e PMERJ" }, { name: "description", content: "Conteúdo programático oficial com controle de progresso e aulas." }, { property: "og:title", content: "Edital verticalizado — Prontidão ESA e PMERJ" }, { property: "og:description", content: "Conteúdo programático oficial com controle de progresso e aulas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loaderDeps: ({ search }) => search,
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(progressOptions(context.user.id, context.exam))]); },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(progressOptions(context.user.id, context.exam)), context.queryClient.ensureQueryData(lessonStateOptions(context.user.id, context.exam))]); },
   errorComponent: StudyRouteError,
   notFoundComponent: StudyRouteNotFound,
   component: Page,
@@ -33,6 +33,8 @@ function Page() {
   const exam = useExam();
   const { subjects: SUBJECTS, questions: QUESTIONS, source: EDITAL_SOURCE } = exam;
   const progress = useProgress();
+  const userId = useStudyUserId();
+  const lessonStateQuery = useQuery(lessonStateOptions(userId, exam.scope));
   const qc = useQueryClient();
   const [open, setOpen] = useState<string | null>(SUBJECTS[0]?.id ?? null);
   const [lessonOpen, setLessonOpen] = useState<string | null>(null);
@@ -42,9 +44,43 @@ function Page() {
   const [simulationSubmitted, setSimulationSubmitted] = useState<Record<string, boolean>>({});
   const [questionRounds, setQuestionRounds] = useState<Record<string, number>>({});
   const [readSections, setReadSections] = useState<Record<string, boolean>>({});
+  const hydrated = useRef(false);
+  const skipNextSave = useRef(false);
   const p = progress.data;
-  const userId = useStudyUserId();
-  const subjectLessonsBySubject = useMemo(() => new Map(SUBJECTS.map((subject) => [subject.id, subject.topics.map((topic) => { const generated = lessonFor(subject, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ?? generated }; })] as const)), [SUBJECTS]);
+
+  useEffect(() => {
+    const saved = lessonStateQuery.data;
+    if (!saved || hydrated.current) return;
+    const state = typeof saved === "object" && saved !== null ? saved as Record<string, unknown> : {};
+    const record = <T extends Record<string, unknown>>(key: string): T => {
+      const value = state[key];
+      return value && typeof value === "object" && !Array.isArray(value) ? value as T : {} as T;
+    };
+    skipNextSave.current = true;
+    setQuizAnswers(record<Record<string, number>>("quizAnswers"));
+    setSimulationAnswers(record<Record<string, number>>("simulationAnswers"));
+    setSimulationRounds(record<Record<string, number>>("simulationRounds"));
+    setSimulationSubmitted(record<Record<string, boolean>>("simulationSubmitted"));
+    setQuestionRounds(record<Record<string, number>>("questionRounds"));
+    setReadSections(record<Record<string, boolean>>("readSections"));
+    hydrated.current = true;
+  }, [lessonStateQuery.data]);
+
+  useEffect(() => {
+    if (!hydrated.current) return;
+    if (skipNextSave.current) { skipNextSave.current = false; return; }
+    const timer = window.setTimeout(async () => {
+      const state = { quizAnswers, simulationAnswers, simulationRounds, simulationSubmitted, questionRounds, readSections };
+      const { error } = await (await import("@/integrations/supabase/client")).supabase
+        .from("lesson_study_state")
+        .upsert({ user_id: userId, exam: exam.scope, state, updated_at: new Date().toISOString() });
+      if (error) toast.error("Não foi possível salvar seu progresso das aulas. Tente novamente.");
+      else void qc.invalidateQueries({ queryKey: lessonStateOptions(userId, exam.scope).queryKey });
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [quizAnswers, simulationAnswers, simulationRounds, simulationSubmitted, questionRounds, readSections, userId, exam.scope, qc]);
+
+    const subjectLessonsBySubject = useMemo(() => new Map(SUBJECTS.map((subject) => [subject.id, subject.topics.map((topic) => { const generated = lessonFor(subject, topic); const special = PORTUGUESE_LESSONS[topic.id] ?? PORTUGUESE_LESSONS[topic.id.split(":").at(-1) ?? topic.id]; return { topic, lesson: special ?? generated }; })] as const)), [SUBJECTS]);
 
   async function set(id: string, s: TopicStatus) {
     qc.setQueryData(progressOptions(userId, exam.scope).queryKey, (old) => ({ ...old, [id]: s }));
