@@ -5,6 +5,7 @@ export type StudyLesson = {
   objective: string;
   estimatedMinutes: number;
   sections: { title: string; content: string }[];
+  quizQuestions?: { id: string; prompt: string; options: string[]; answer: number; explanation: string }[];
 };
 
 const clean = (s: string) => s.replace(/[;.]$/, "").trim();
@@ -556,6 +557,51 @@ function hardQuestions(subject: Subject, unit: { code: string; title: string }, 
   return questions.map((q, i) => "**" + q.title + "**\n\n" + q.prompt + "\n\n**Padrão de resposta exigido:** " + basis + " A resposta deve ainda citar a pista decisiva do enunciado, explicitar a etapa de raciocínio e afastar pelo menos uma interpretação concorrente.").join("\n\n");
 }
 
+function buildInteractiveQuestions(subject: Subject, units: { code: string; title: string }[]) {
+  return units.flatMap((unit) => {
+    const guide = explainUnit(subject, unit.title);
+    const name = lower(subject.name);
+    const math = /matemática/.test(name);
+    const language = /português|inglês/.test(name);
+    const law = /direito|legislação|humanos/.test(name);
+    const health = /enfermagem/.test(name);
+    const correct = math
+      ? "Aplicar a propriedade pertinente, explicitar as condições, desenvolver as etapas e conferir o resultado."
+      : language
+        ? "Interpretar a estrutura no contexto, localizar a pista linguística e justificar a leitura sem extrapolar."
+        : law
+          ? "Identificar a norma aplicável, verificar seus requisitos e exceções e fundamentar a consequência jurídica."
+          : health
+            ? "Priorizar avaliação e segurança, respeitar competência e protocolo, comunicar e registrar adequadamente."
+            : "Relacionar evidências e conceitos, demonstrar o mecanismo e justificar a conclusão sem saltos lógicos.";
+    const distractors = math
+      ? ["Escolher a fórmula pela aparência dos números, mesmo sem verificar suas condições de uso.", "Ignorar etapas intermediárias e aceitar o primeiro resultado numericamente plausível.", "Substituir a análise do problema por uma regra memorizada sem conferir unidades e restrições."]
+      : language
+        ? ["Escolher a interpretação mais familiar, mesmo que não seja sustentada pelo contexto.", "Classificar a expressão isoladamente, ignorando sua função na frase.", "Tratar uma inferência possível como informação explicitamente afirmada."]
+        : law
+          ? ["Aplicar a regra geral sem verificar hipótese, sujeito, competência ou exceção.", "Concluir pela finalidade aparente, dispensando fundamento normativo específico.", "Estender a consequência jurídica a situação semelhante sem conferir os requisitos legais."]
+          : health
+            ? ["Executar imediatamente a conduta presumida, sem avaliação ou verificação de protocolo.", "Ignorar limites profissionais quando a situação parecer urgente.", "Deixar de registrar e comunicar porque o procedimento aparentou ter resultado satisfatório."]
+            : ["Concluir pela semelhança superficial, sem demonstrar relação causal.", "Tratar toda informação do enunciado como igualmente relevante.", "Generalizar uma observação particular como regra universal."];
+    const prompts = [
+      "Qual procedimento demonstra domínio técnico de **" + unit.title + "** diante de uma situação nova?",
+      "Ao analisar **" + unit.title + "**, qual alternativa apresenta o raciocínio mais rigoroso e defensável?",
+      "Qual critério deve orientar a resolução de um problema complexo envolvendo **" + unit.title + "**?"
+    ];
+    return prompts.map((prompt, i) => ({
+      id: unit.code + "-q" + (i + 1),
+      prompt: prompt + "\n\nConsidere como referência o conteúdo desta aula: " + guide.explanation,
+      options: [correct, ...distractors].sort((a, b) => ((unit.code.length + i + a.length) % 7) - ((unit.code.length + i + b.length) % 7)),
+      answer: 0,
+      explanation: "A alternativa correta é a que exige análise fundamentada, e não reconhecimento superficial. " + guide.explanation + " " + guide.method + " As demais alternativas representam erros porque dispensam condições, contexto, etapas de verificação ou limites essenciais."
+    })).map((q) => {
+      const options = q.options;
+      const correctIndex = options.indexOf(correct);
+      return { ...q, answer: correctIndex };
+    });
+  });
+}
+
 function renderUnits(subject: Subject, units: { code: string; title: string }[]) {
   return units.map((unit) => {
     const guide = explainUnit(subject, unit.title);
@@ -613,6 +659,7 @@ export function buildStudyLesson(subject: Subject, topic: Topic): StudyLesson {
     title: clean(topic.title),
     objective: "Dominar " + clean(topic.title) + " em " + subject.name + ", cobrindo individualmente os " + units.length + " item(ns) identificados no edital e aplicando o conhecimento em questões.",
     estimatedMinutes: Math.max(35, Math.min(240, 25 + units.length * 12)),
+    quizQuestions: buildInteractiveQuestions(subject, units),
     sections: [
       { title: "1. Aula aprofundada: conceitos e explicações", content: "## Roteiro desta aula\n\n" + bullets(scope) + "\n\nA aula abaixo separa cada item do edital para evitar que subtemas sejam apenas citados. Leia a definição, acompanhe o exemplo e pratique o método de resolução.\n\n" + detailedUnits },
       { title: "2. Fundamentos e conexões entre os assuntos", content: "O conhecimento não deve ficar fragmentado. Relacione cada item aos seus pré-requisitos e às consequências que produz. Pergunte: **qual problema esse conceito resolve? De que informação depende? Com qual conceito pode ser confundido? Em que situação deixa de valer?**\n\n" + studyMethod + "\n\n**Mapa de conexões:**\n" + units.map((u, i) => (i + 1) + ". " + u.title + (i < units.length - 1 ? " → compare com " + units[i + 1]!.title : " → integre com o tópico completo")).join("\n") },
