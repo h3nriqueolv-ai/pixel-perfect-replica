@@ -4,12 +4,13 @@ import { useStudyUserId } from "@/lib/study";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { generatedOptions } from "@/lib/generated-queries";
-const ReactMarkdown = lazy(() => import("react-markdown"));
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useTutorQuestion } from "@/lib/tutor-context";
 import { cn } from "@/lib/utils";
+
+const ReactMarkdown = lazy(() => import("react-markdown"));
 
 type Msg = { role: "user" | "assistant"; content: string };
 
