@@ -64,7 +64,7 @@ function Layout() {
                 <ChevronDown className="contest-switcher-chevron ml-1 h-3.5 w-3.5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" sideOffset={10} className="contest-menu w-60 rounded-2xl p-2">
+            <DropdownMenuContent align="start" sideOffset={10} className={`contest-menu ${search.concurso === "esa" ? "contest-menu-esa" : "contest-menu-pmerj"} w-60 rounded-2xl p-2`}>
               <DropdownMenuLabel className="contest-menu-label px-3 pb-2 pt-2">SELECIONE SEU CONCURSO</DropdownMenuLabel>
               <DropdownMenuSeparator className="contest-menu-separator" />
               <DropdownMenuItem
