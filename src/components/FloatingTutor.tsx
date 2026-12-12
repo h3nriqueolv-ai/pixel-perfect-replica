@@ -110,12 +110,18 @@ export function FloatingTutor() {
     }
   }
 
-  function reset() {
-    abort.current?.abort();
-    abort.current = null;
-    setBusy(false);
-    if (threadKey) threads.delete(threadKey);
+  async function reset() {
+    if (!qid || !threadKey || busy) return;
+    const { data } = await supabase.auth.getSession();
+    const params = new URLSearchParams({ questionId: qid, exam: exam.scope });
+    const response = await fetch(`/api/tutor?${params.toString()}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${data.session?.access_token}` },
+    });
+    if (!response.ok) { setErr("Não foi possível limpar o histórico salvo."); return; }
+    threads.delete(threadKey);
     setMsgs([]);
+    setErr(null);
   }
 
   return (
