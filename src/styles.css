@@ -1323,3 +1323,34 @@
   .contest-menu-item,.contest-option-icon { transition:none!important; }
   .contest-menu { animation:none!important; }
 }
+
+/* ESA scrollbar: dark track with olive thumb and restrained sand hover. */
+html:has(.study-shell-esa) {
+  scrollbar-width:thin;
+  scrollbar-color:#78866a #0b100e;
+}
+html:has(.study-shell-esa)::-webkit-scrollbar,
+.study-shell-esa *::-webkit-scrollbar {
+  width:10px;
+  height:10px;
+}
+html:has(.study-shell-esa)::-webkit-scrollbar-track,
+.study-shell-esa *::-webkit-scrollbar-track {
+  background:#0b100e;
+  border-left:1px solid rgba(205,195,161,.08);
+}
+html:has(.study-shell-esa)::-webkit-scrollbar-thumb,
+.study-shell-esa *::-webkit-scrollbar-thumb {
+  min-height:36px;
+  border:2px solid #0b100e;
+  border-radius:999px;
+  background:linear-gradient(180deg,#929d7c,#66765a);
+}
+html:has(.study-shell-esa)::-webkit-scrollbar-thumb:hover,
+.study-shell-esa *::-webkit-scrollbar-thumb:hover {
+  background:linear-gradient(180deg,#d2bd8d,#a99462);
+}
+html:has(.study-shell-esa)::-webkit-scrollbar-corner,
+.study-shell-esa *::-webkit-scrollbar-corner {
+  background:#0b100e;
+}
