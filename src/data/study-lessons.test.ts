@@ -23,3 +23,17 @@ describe("study lesson coverage", () => {
     }
   });
 });
+
+
+describe("PMERJ Portuguese lesson routing", () => {
+  it("uses Portuguese grammar content for the subject named Língua Portuguesa", () => {
+    const exam = contentFor("pmerj");
+    const subject = exam.subjects.find((item) => /língua portuguesa/i.test(item.name));
+    expect(subject).toBeDefined();
+    const topic = subject!.topics.find((item) => /ortografia/i.test(item.title));
+    expect(topic).toBeDefined();
+    const lesson = buildStudyLesson(subject!, topic!);
+    expect(lesson.sections[0]!.content).toContain("Ortografia é a convenção oficial de escrita");
+    expect(lesson.sections[0]!.content).not.toContain("O estudo de legislação deve partir");
+  });
+});
