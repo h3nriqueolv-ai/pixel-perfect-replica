@@ -1,9 +1,10 @@
 import { useExam } from "@/lib/exam-context";
-import { useQuestionLookup } from "@/lib/generated-queries";
 import { consumeTextStream } from "@/lib/text-stream";
 import { useStudyUserId } from "@/lib/study";
-import { useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { generatedOptions } from "@/lib/generated-queries";
+const ReactMarkdown = lazy(() => import("react-markdown"));
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,9 +20,10 @@ const QUICK = ["Me explique o conteúdo do zero", "Como começo a resolver?", "M
 
 export function FloatingTutor() {
   const exam = useExam();
-  const questionById = useQuestionLookup();
   const qid = useTutorQuestion();
   const userId = useStudyUserId();
+  const generated = useQuery({ ...generatedOptions(userId, exam.scope), enabled: Boolean(qid?.startsWith("gen-")) }).data ?? [];
+  const q = useMemo(() => exam.questions.find((question) => question.id === qid) ?? generated.find((question) => question.id === qid), [exam.questions, generated, qid]);
   const threadKey = qid ? `${userId}:${exam.scope}:${qid}` : null;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -50,7 +52,6 @@ export function FloatingTutor() {
   }, []);
 
   if (!qid) return null;
-  const q = questionById(qid);
 
   async function send(text: string) {
     const message = text.trim();
@@ -122,7 +123,7 @@ export function FloatingTutor() {
             )}
             {msgs.map((m, i) => (
               <div key={i} className={m.role === "user" ? "ml-auto max-w-[85%] rounded-md bg-primary px-3 py-2 text-primary-foreground" : "space-y-2 [&_li]:ml-4 [&_li]:list-disc [&_ol>li]:list-decimal [&_strong]:font-semibold"}>
-                {m.role === "user" ? <p className="whitespace-pre-wrap">{m.content}</p> : m.content ? <ReactMarkdown>{m.content}</ReactMarkdown> : <span className="text-muted-foreground">Pensando…</span>}
+                {m.role === "user" ? <p className="whitespace-pre-wrap">{m.content}</p> : m.content ? <Suspense fallback={<span className="text-muted-foreground">Formatando resposta…</span>}><ReactMarkdown>{m.content}</ReactMarkdown></Suspense> : <span className="text-muted-foreground">Pensando…</span>}
               </div>
             ))}
             {err && <p className="text-xs text-destructive">{err}</p>}
