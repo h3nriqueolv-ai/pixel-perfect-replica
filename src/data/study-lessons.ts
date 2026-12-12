@@ -614,11 +614,11 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Qual é o resultado de −18 + 7 × (−2)?", "−32", ["−50", "−4", "32"], "A multiplicação vem antes da adição: 7×(−2)=−14. Depois, −18+(−14)=−32. Respeite a prioridade operacional e a regra de sinais.");
     add("Qual é o módulo de −13 e seu oposto, respectivamente?", "13 e 13", ["−13 e 13", "13 e −13", "−13 e −13"], "Módulo é a distância até zero, portanto |−13|=13. O oposto de −13 é 13. Módulo e oposto são conceitos diferentes.");
     add("Qual número é irracional?", "√3", ["0,125", "−7/4", "0,333... periódico"], "√3 não pode ser escrito como fração de inteiros e possui decimal infinito não periódico. Os demais são racionais: decimal finito, fração e dízima periódica.");
-  } else if (math && /inequação/.test(t)) {
+  } else if (math && /inequação/.test(t) && !/trigonom/.test(t)) {
     add("A solução de (x−2)(x+3)>0 é:", "x<−3 ou x>2.", ["−3<x<2.", "x>−3.", "x<2."], "O produto é positivo quando os fatores têm o mesmo sinal. Isso ocorre para x<−3 ou x>2. As raízes dividem a reta em intervalos que devem ser testados.");
     add("Para a inequação (x−1)/(x+2)≤0, qual conjunto solução?", "−2<x≤1.", ["x≤−2 ou x≥1.", "−2≤x<1.", "x<−2 ou x>1."], "Os pontos críticos são −2 (denominador, excluído) e 1 (numerador, incluído). A análise de sinais mostra o quociente não positivo entre eles: (−2,1].");
     add("Ao resolver uma inequação racional, por que o zero do denominador deve ser excluído?", "Porque a expressão não está definida nesse ponto, mesmo que o sinal do quociente indique inclusão.", ["Porque todo zero do numerador também deve ser excluído.", "Porque o denominador pode ser cancelado sem restrições.", "Porque inequações racionais não admitem intervalos."], "O domínio exclui valores que anulam o denominador. A análise de sinais deve respeitar essa restrição; zero do numerador pode ser incluído se a desigualdade permitir.");
-  } else if (math && /equação/.test(t) && !/sistema/.test(t)) {
+  } else if (math && /equação/.test(t) && !/sistema|trigonom|elipse|hipérbole|parábola|cônicas/.test(t)) {
     add("Qual valor de x satisfaz 3(2x−1)−2(x+4)=9?", "5", ["3", "4", "6"], "Distribuindo: 6x−3−2x−8=9. Assim, 4x−11=9, 4x=20 e x=5.");
     add("Um número somado ao seu dobro resulta em 42. Qual é esse número?", "14", ["12", "21", "28"], "Se x+2x=42, então 3x=42 e x=14. A tradução do enunciado para uma equação é a etapa central.");
     add("A solução de 5(x−2)=3x+8 é:", "9", ["7", "8", "10"], "5x−10=3x+8. Subtraindo 3x e somando 10: 2x=18, logo x=9.");
@@ -642,6 +642,18 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Em uma PA com primeiro termo 7 e razão −3, qual é o 8º termo?", "−14", ["−17", "−11", "−21"], "aₙ=a₁+(n−1)r. Logo, a₈=7+7(−3)=7−21=−14.");
     add("Em uma PG, a₁=3 e razão 2. Qual é o 6º termo?", "96", ["48", "64", "192"], "aₙ=a₁·q^(n−1). Então a₆=3·2⁵=96.");
     add("Uma sequência tem termos 2, 6, 18, 54. Qual é sua característica?", "É uma PG de razão 3.", ["É uma PA de razão 4.", "É uma PG de razão 2.", "Não possui regularidade."], "Cada termo é obtido multiplicando o anterior por 3. A razão geométrica é constante e igual a 3.");
+  } else if (math && /função modular|modular/.test(t)) {
+    add("Qual é o valor de |−7+2|?", "5", ["−5", "9", "−9"], "Primeiro resolva o interior: −7+2=−5. O módulo representa distância até zero, então |−5|=5.");
+    add("A equação |x−3|=4 possui quais soluções?", "x=−1 ou x=7.", ["x=1 ou x=7.", "x=−7 ou x=1.", "x=−1 apenas."], "O módulo gera dois casos: x−3=4 ou x−3=−4. Assim, x=7 ou x=−1.");
+    add("O gráfico de y=|x| apresenta qual característica?", "É formado por dois ramos lineares que se encontram no vértice (0,0).", ["É uma parábola com concavidade para baixo.", "É uma reta decrescente em todo o domínio.", "Não possui simetria."], "A função módulo é não negativa, tem vértice na origem e é simétrica em relação ao eixo y.");
+  } else if (math && /função exponencial/.test(t)) {
+    add("Se f(x)=2ˣ, qual é f(3)?", "8", ["6", "9", "16"], "Substitua x=3: 2³=8. A função exponencial tem a variável no expoente.");
+    add("Para f(x)=aˣ, com 0<a<1, a função é:", "Decrescente em todo o domínio real.", ["Crescente em todo o domínio real.", "Constante.", "Crescente apenas para x positivo."], "A base entre zero e um produz decrescimento: quando x aumenta, a potência diminui.");
+    add("Qual é o domínio da função f(x)=3ˣ?", "Todos os números reais.", ["Somente x>0.", "Somente inteiros.", "x≠0."], "A função exponencial de base positiva diferente de 1 está definida para todo x real e assume valores positivos.");
+  } else if (math && /função logarítmica|logaritmo/.test(t)) {
+    add("Qual é o valor de log₂ 32?", "5", ["4", "6", "16"], "log₂ 32 pergunta a que expoente devemos elevar 2 para obter 32. Como 2⁵=32, o valor é 5.");
+    add("Qual é o domínio real de f(x)=log₃(x−2)?", "x>2", ["x≥2", "x<2", "Todos os reais"], "O argumento do logaritmo deve ser estritamente positivo: x−2>0, portanto x>2.");
+    add("A propriedade logₐ(xy)=logₐx+logₐy é válida quando:", "A base a é positiva e diferente de 1, e x e y são positivos.", ["A base é negativa e x ou y podem ser zero.", "A base é igual a 1.", "x e y são necessariamente negativos."], "As condições de existência do logaritmo real exigem base positiva diferente de 1 e argumento positivo. A propriedade do produto respeita essas condições.");
   } else if (math && /elipse|hipérbole|parábola|cônicas/.test(t)) {
     add("Uma elipse centrada na origem tem semieixos a=5 e b=3, com eixo maior horizontal. Qual é a distância focal c?", "4", ["2", "6", "8"], "Na elipse, c²=a²−b². Logo, c²=25−9=16 e c=4. A distância entre os focos é 2c=8.");
     add("A hipérbole x²/9−y²/16=1 tem assíntotas:", "y=±(4/3)x.", ["y=±(3/4)x.", "y=±(4/3).", "y=±(9/16)x."], "Para hipérbole horizontal x²/a²−y²/b²=1, as assíntotas são y=±(b/a)x. Aqui a=3 e b=4.");
