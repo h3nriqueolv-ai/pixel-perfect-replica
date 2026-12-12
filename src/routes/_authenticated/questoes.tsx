@@ -191,6 +191,12 @@ function Page() {
   }), [generated]);
 
   async function updateQuality(questionId: string, status: "pending" | "reviewed" | "approved" | "flagged") {
+    const currentQuestion = generated.find((question) => question.id === questionId);
+    if (!currentQuestion) { toast.error("Questão não encontrada no banco atualizado."); return; }
+    if (status === "approved" && currentQuestion.qualityStatus !== "reviewed" && currentQuestion.qualityStatus !== "approved") {
+      toast.info("Marque a questão como revisada e confira enunciado, alternativas, gabarito e explicação antes de aprová-la.");
+      return;
+    }
     const { error } = await supabase.from("generated_questions").update({
       quality_status: status,
       reviewed_at: status === "pending" ? null : new Date().toISOString(),
