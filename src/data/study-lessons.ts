@@ -634,6 +634,10 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Uma garrafa contém 1,75 L. Quantos mililitros isso representa?", "1.750 mL", ["175 mL", "17.500 mL", "750 mL"], "1 L=1.000 mL. Portanto, 1,75×1.000=1.750 mL.");
     add("Um recipiente de 2,4 L recebe doses de 150 mL. Quantas doses completas cabem?", "16", ["14", "15", "18"], "2,4 L=2.400 mL. 2.400÷150=16 doses.");
     add("Qual volume é maior?", "0,85 L", ["750 mL", "0,8 L", "800 mL"], "0,85 L=850 mL, maior que 750 mL e 800 mL. Converta para a mesma unidade antes de comparar.");
+  } else if (math && /semelhança de triângulos|teorema de tales|bissetriz|triângulo|ângulo|polígono|círculo|circunferência/.test(t)) {
+    add("Dois triângulos semelhantes têm lados correspondentes na razão 2:3. Se um lado do menor mede 8 cm, quanto mede o correspondente no maior?", "12 cm", ["10 cm", "16 cm", "24 cm"], "A razão de semelhança é 2:3. O lado correspondente do maior é 8×3/2=12 cm.");
+    add("Dois ângulos internos de um triângulo medem 48° e 67°. Qual é o terceiro ângulo?", "65°", ["55°", "75°", "85°"], "A soma dos ângulos internos de um triângulo é 180°. Logo, 180−48−67=65°.");
+    add("Um triângulo tem base 10 cm e altura correspondente 6 cm. Qual é sua área?", "30 cm²", ["60 cm²", "16 cm²", "36 cm²"], "A área é base×altura/2=(10×6)/2=30 cm². A altura deve ser perpendicular à base escolhida.");
   } else if (math && /geometr|perímetro|área|volume|pitágoras|comprimento|superfície|capacidade/.test(t) && !/prisma|pirâmide|cilindro|cone|esfera|sólidos|geometria analítica|circunferência|elipse|hipérbole|parábola/.test(t)) {
     add("Um terreno retangular mede 18 m por 12 m. Será cercado com três voltas de arame, sem descontar portões. Quantos metros de arame são necessários?", "180 m", ["60 m", "360 m", "216 m"], "O perímetro é 2(18+12)=60 m. Três voltas exigem 3×60=180 m. Não se deve confundir perímetro com área.");
     add("Uma caixa retangular mede 40 cm × 30 cm × 20 cm. Qual é seu volume em litros?", "24 L", ["2,4 L", "240 L", "90 L"], "V=40×30×20=24.000 cm³. Como 1.000 cm³ equivalem a 1 L, o volume é 24 L.");
@@ -642,6 +646,18 @@ function topicQuestionSet(subject: Subject, unit: { code: string; title: string 
     add("Qual é o resultado de −18 + 7 × (−2)?", "−32", ["−50", "−4", "32"], "A multiplicação vem antes da adição: 7×(−2)=−14. Depois, −18+(−14)=−32. Respeite a prioridade operacional e a regra de sinais.");
     add("Qual é o módulo de −13 e seu oposto, respectivamente?", "13 e 13", ["−13 e 13", "13 e −13", "−13 e −13"], "Módulo é a distância até zero, portanto |−13|=13. O oposto de −13 é 13. Módulo e oposto são conceitos diferentes.");
     add("Qual número é irracional?", "√3", ["0,125", "−7/4", "0,333... periódico"], "√3 não pode ser escrito como fração de inteiros e possui decimal infinito não periódico. Os demais são racionais: decimal finito, fração e dízima periódica.");
+  } else if (math && /equações modulares|inequações modulares/.test(t)) {
+    add("A equação |2x−6|=8 possui quais soluções?", "x=−1 ou x=7.", ["x=1 ou x=7.", "x=−7 ou x=1.", "x=−1 apenas."], "Separe em dois casos: 2x−6=8 ou 2x−6=−8. Assim, x=7 ou x=−1.");
+    add("A inequação |x−2|<3 corresponde a:", "−1<x<5.", ["x<−1 ou x>5.", "−3<x<3.", "−1≤x≤5."], "Para |A|<k, com k positivo, temos −k<A<k. Logo, −3<x−2<3 e −1<x<5.");
+    add("Qual é a principal cautela ao resolver inequações com módulo?", "Separar os intervalos definidos pelo sinal da expressão interna e respeitar os limites de igualdade.", ["Retirar o módulo sem analisar casos.", "Elevar sempre ambos os lados ao quadrado sem verificar equivalência.", "Considerar apenas soluções positivas."], "O módulo representa distância e exige análise por casos ou intervalos. A igualdade depende do símbolo da inequação e dos pontos de fronteira.");
+  } else if (math && /equações exponenciais|inequações exponenciais/.test(t)) {
+    add("Resolva 2^(x+1)=16.", "x=3", ["x=2", "x=4", "x=5"], "Como 16=2⁴, igualamos os expoentes: x+1=4, então x=3.");
+    add("A solução de 3ˣ>27 é:", "x>3", ["x<3", "x≥3", "x>2"], "Como 27=3³ e a base 3 é maior que 1, a função é crescente. Portanto, 3ˣ>3³ implica x>3.");
+    add("Resolva 5^(2x)=1/25.", "x=−1", ["x=1", "x=−2", "x=2"], "1/25=5⁻². Assim, 5^(2x)=5⁻² e 2x=−2, logo x=−1.");
+  } else if (math && /equações logarítmicas|inequações logarítmicas/.test(t)) {
+    add("Resolva log₂(x−1)=3.", "x=9", ["x=7", "x=8", "x=10"], "A forma logarítmica equivale a x−1=2³=8. Portanto, x=9, que satisfaz o domínio x>1.");
+    add("Qual é a condição de existência de log₅(2x−6)?", "x>3", ["x≥3", "x<3", "Todos os reais"], "O argumento deve ser positivo: 2x−6>0, então x>3. A igualdade não é permitida.");
+    add("Se logₐx=2, então:", "x=a², com a>0 e a≠1.", ["x=2a.", "x=2/a.", "x=a/2."], "A definição de logaritmo estabelece logₐx=y se, e somente se, aʸ=x, respeitando base positiva diferente de 1 e argumento positivo.");
   } else if (math && /inequação/.test(t) && !/trigonom|exponencial|logarítmic|modular/.test(t)) {
     add("A solução de (x−2)(x+3)>0 é:", "x<−3 ou x>2.", ["−3<x<2.", "x>−3.", "x<2."], "O produto é positivo quando os fatores têm o mesmo sinal. Isso ocorre para x<−3 ou x>2. As raízes dividem a reta em intervalos que devem ser testados.");
     add("Para a inequação (x−1)/(x+2)≤0, qual conjunto solução?", "−2<x≤1.", ["x≤−2 ou x≥1.", "−2≤x<1.", "x<−2 ou x>1."], "Os pontos críticos são −2 (denominador, excluído) e 1 (numerador, incluído). A análise de sinais mostra o quociente não positivo entre eles: (−2,1].");
