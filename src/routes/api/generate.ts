@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { contentFor } from "@/lib/exams";
-import { isNearDuplicate, scopeSchema, validateGeneratedBatch } from "@/lib/generated-schema";
+import { isNearDuplicate, normalizeQuestionText, scopeSchema, validateGeneratedBatch } from "@/lib/generated-schema";
 
 const requestSchema = z.object({ exam: scopeSchema, subject: z.string().max(50), topicId: z.string().max(160), count: z.number().int().min(1).max(30), difficulty: z.enum(["facil", "medio", "dificil"]), kind: z.enum(["multiple_choice", "true_false"]) });
 export const Route = createFileRoute("/api/generate")({ server: { handlers: { POST: async ({ request }) => {
