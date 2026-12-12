@@ -75,8 +75,15 @@ function Page() {
       const { error } = await supabase
         .from("lesson_study_state")
         .upsert({ user_id: userId, exam: exam.scope, state, updated_at: new Date().toISOString() });
-      if (error) toast.error("Não foi possível salvar seu progresso das aulas. Tente novamente.");
-      else void qc.invalidateQueries({ queryKey: lessonStateOptions(userId, exam.scope).queryKey });
+      if (error?.code === "42P01") {
+        try {
+          window.localStorage.setItem(`prontidao:lesson-state:${userId}:${exam.scope}`, JSON.stringify(state));
+        } catch { toast.error("Não foi possível salvar o progresso neste dispositivo."); }
+      } else if (error) toast.error("Não foi possível salvar seu progresso das aulas. Tente novamente.");
+      else {
+        try { window.localStorage.removeItem(`prontidao:lesson-state:${userId}:${exam.scope}`); } catch { /* Storage may be unavailable. */ }
+        void qc.invalidateQueries({ queryKey: lessonStateOptions(userId, exam.scope).queryKey });
+      }
     }, 650);
     return () => window.clearTimeout(timer);
   }, [quizAnswers, simulationAnswers, simulationRounds, simulationSubmitted, questionRounds, readSections, userId, exam.scope, qc]);
