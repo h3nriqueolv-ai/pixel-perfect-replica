@@ -37,3 +37,16 @@ describe("PMERJ Portuguese lesson routing", () => {
     expect(lesson.sections[0]!.content).not.toContain("O estudo de legislação deve partir");
   });
 });
+
+describe("PMERJ legislative study warnings", () => {
+  it("shows the current-law warning inside the Decreto-Lei 667 lesson", () => {
+    const exam = contentFor("pmerj");
+    const subject = exam.subjects.find((item) => /legislação aplicada à pmerj/i.test(item.name));
+    expect(subject).toBeDefined();
+    const topic = subject!.topics.find((item) => /decreto-lei.*667/i.test(item.title));
+    expect(topic).toBeDefined();
+    const lesson = buildStudyLesson(subject!, topic!);
+    expect(lesson.sections[0]!.content).toContain("ALERTA DE ATUALIZAÇÃO LEGISLATIVA");
+    expect(lesson.sections[0]!.content).toContain("Lei nº 14.751/2023");
+  });
+});
