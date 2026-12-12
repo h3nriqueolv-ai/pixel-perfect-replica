@@ -3,12 +3,51 @@ export type PortugueseLesson = {
   objective: string;
   estimatedMinutes: number;
   sections: { title: string; content: string }[];
+  quizQuestions: { id: string; prompt: string; options: string[]; answer: number; explanation: string }[];
 };
 
 const interpretation: PortugueseLesson = {
   title: "Leitura, compreensão e interpretação de textos",
   objective: "Localizar informações, construir inferências e reconhecer a intenção do autor sem confundir o que o texto diz com o que o leitor imagina.",
   estimatedMinutes: 55,
+  quizQuestions: [
+    {
+      id: "interpretacao-q1",
+      prompt: "Leia: “Embora o relatório registre redução nos chamados, a direção evitou atribuir o resultado exclusivamente à nova plataforma, pois o período também foi marcado por mudanças no efetivo e no protocolo de atendimento.” Qual conclusão respeita os limites inferenciais do trecho?",
+      options: [
+        "A plataforma foi a causa principal da redução, ainda que a direção não queira reconhecê-lo.",
+        "A redução ocorreu, mas o texto não permite isolar a contribuição da plataforma diante de outras mudanças simultâneas.",
+        "As mudanças no efetivo e no protocolo foram responsáveis por toda a redução.",
+        "A direção considera que a plataforma não produziu qualquer efeito mensurável."
+      ],
+      answer: 1,
+      explanation: "O trecho afirma a redução dos chamados e informa a existência de fatores concomitantes. Não identifica qual fator causou o resultado nem permite concluir que a plataforma foi inútil ou decisiva. A resposta correta preserva a diferença entre ocorrência observada e atribuição causal."
+    },
+    {
+      id: "interpretacao-q2",
+      prompt: "Em “A medida não eliminou o problema; tornou, contudo, sua identificação mais rápida”, a substituição de “contudo” por “portanto” preservaria a relação lógico-semântica original?",
+      options: [
+        "Sim, porque ambos introduzem uma conclusão decorrente da primeira oração.",
+        "Sim, porque os dois conectivos indicam consequência temporal.",
+        "Não, porque “contudo” marca contraste, enquanto “portanto” introduz conclusão ou consequência.",
+        "Não, porque “contudo” expressa causa e “portanto” expressa condição."
+      ],
+      answer: 2,
+      explanation: "A primeira oração limita o alcance da medida, enquanto a segunda apresenta um resultado positivo que contrasta com a expectativa de eliminação do problema. “Contudo” marca oposição/concessão; “portanto” converteria a relação em conclusão."
+    },
+    {
+      id: "interpretacao-q3",
+      prompt: "Um texto afirma: “Quando a equipe passou a registrar também as tentativas frustradas, o total de ocorrências notificadas aumentou.” Qual inferência é metodologicamente mais segura?",
+      options: [
+        "O fenômeno real necessariamente se agravou no mesmo período.",
+        "O aumento das notificações pode decorrer da ampliação do registro, sem demonstrar, por si só, aumento do fenômeno real.",
+        "A equipe passou a produzir ocorrências que antes não existiam.",
+        "O registro anterior era fraudulento, pois apresentava números menores."
+      ],
+      answer: 1,
+      explanation: "O enunciado descreve uma mudança no critério de registro. A elevação do número notificado pode refletir maior cobertura de observação, não necessariamente mudança na incidência real. As demais opções acrescentam causalidade ou julgamento que o texto não sustenta."
+    }
+  ],
   sections: [
     { title: "1. Compreensão e interpretação", content: `**Compreender** é identificar informações expressas no texto. **Interpretar** é construir conclusões justificadas pelas informações, pela organização e pelo contexto.
 
