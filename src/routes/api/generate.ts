@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { contentFor } from "@/lib/exams";
-import { normalizeQuestionText, scopeSchema, validateGeneratedBatch } from "@/lib/generated-schema";
+import { isNearDuplicate, normalizeQuestionText, scopeSchema, validateGeneratedBatch } from "@/lib/generated-schema";
 
 const requestSchema = z.object({ exam: scopeSchema, subject: z.string().max(50), topicId: z.string().max(160), count: z.number().int().min(1).max(30), difficulty: z.enum(["facil", "medio", "dificil"]), kind: z.enum(["multiple_choice", "true_false"]) });
 export const Route = createFileRoute("/api/generate")({ server: { handlers: { POST: async ({ request }) => {
@@ -60,10 +60,12 @@ export const Route = createFileRoute("/api/generate")({ server: { handlers: { PO
         validateGeneratedBatch(JSON.parse(text), data.count, data.kind);
       }
       const questions = validateGeneratedBatch(JSON.parse(text), data.count, data.kind);
+      const acceptedStatements = [...previousStatements];
       for (const question of questions) {
-        const normalized = normalizeQuestionText(question.statement);
-        if (previousSet.has(normalized)) throw new Error("O lote contém uma questão repetida do seu banco. Tente gerar novamente para obter questões diferentes.");
-        previousSet.add(normalized);
+        if (isNearDuplicate(question.statement, acceptedStatements)) {
+          throw new Error("O lote contém uma questão textual muito semelhante a outra do seu banco. Gere novamente para obter uma questão diferente.");
+        }
+        acceptedStatements.push(question.statement);
       }
       const rows = questions.map((q) => ({ id: `gen-${crypto.randomUUID()}`, user_id: userId, exam: data.exam, subject: data.subject, topic_id: data.topicId, difficulty: data.difficulty, kind: data.kind, payload: { statement: q.statement, options: q.options, answer: q.answer }, explanation: q.explanation }));
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
