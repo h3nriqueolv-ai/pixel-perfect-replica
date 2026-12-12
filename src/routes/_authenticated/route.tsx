@@ -90,7 +90,7 @@ function Layout() {
               <div className="contest-menu-footnote px-3 py-2">PRONTIDÃO · CENTRAL DE PREPARAÇÃO</div>
             </DropdownMenuContent>
           </DropdownMenu>
-          {search.concurso === "esa" && <select aria-label="Área da ESA" className="max-w-full rounded border border-sidebar-border bg-sidebar px-2 py-1 text-xs text-sidebar-foreground" value={search.area} onChange={(e) => { const next = parseExamSearch({ ...search, area: e.target.value }); rememberExam(next); void navigate({ to: "/painel", search: next }); }}>{Object.entries(AREA_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>}
+          {search.concurso === "esa" && <select aria-label="Área da ESA" className="study-area-select max-w-full shrink-0 whitespace-nowrap rounded border border-sidebar-border bg-sidebar px-2 py-1 text-xs text-sidebar-foreground" value={search.area} onChange={(e) => { const next = parseExamSearch({ ...search, area: e.target.value }); rememberExam(next); void navigate({ to: "/painel", search: next }); }}>{Object.entries(AREA_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>}
           <nav aria-label="Navegação principal" className="study-nav order-last flex w-full gap-1 overflow-x-auto">
             {NAV.map((n, index) => (
               <Link key={n.to} to={n.to} search={search} className="study-nav-link rounded px-3 py-1.5 text-sm transition-colors duration-150" activeProps={{ className: "study-nav-link-active font-semibold" }}>
