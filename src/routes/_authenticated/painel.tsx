@@ -154,7 +154,7 @@ function Page() {
       <div className="mt-6 flex flex-wrap gap-3">
         {due > 0 && <Button asChild><Link to="/revisao" search={{ concurso: exam.concurso, area: exam.area }}>Fazer {due} revisões</Link></Button>}
         <Button asChild variant={due > 0 ? "outline" : "default"}><Link to="/questoes" search={{ concurso: exam.concurso, area: exam.area }}>Resolver questões</Link></Button>
-        <Button asChild variant="outline"><Link to="/edital" search={{ concurso: exam.concurso, area: exam.area }}>Edital ({topicsDone}/{topicsTotal})</Link></Button>
+        <Button asChild variant="outline" className="esa-edital-button"><Link to="/edital" search={{ concurso: exam.concurso, area: exam.area }}>Edital ({topicsDone}/{topicsTotal})</Link></Button>
       </div>
 
       <section className="mt-8"><h2 className="text-lg font-bold">Treino inédito (não oficial)</h2><p className="mt-2 text-sm">{generatedAttempts.length} exercícios respondidos · {generatedAttempts.length ? Math.round(100 * generatedAttempts.filter((a) => a.correct).length / generatedAttempts.length) : 0}% de acerto. Separados dos indicadores de questões oficiais.</p></section>
