@@ -1180,6 +1180,18 @@
 }
 .study-shell-esa ::selection { color:#10150f;background:rgba(213,193,142,.82); }
 
+/* Keep the dashboard's Edital action readable before hover; use the ESA gold only as its hover state. */
+.study-shell-esa .esa-dashboard .esa-edital-button {
+  color:#d9c493!important;
+  border-color:rgba(210,189,141,.28)!important;
+  background:rgba(210,189,141,.055)!important;
+}
+.study-shell-esa .esa-dashboard .esa-edital-button:hover {
+  color:#17180f!important;
+  border-color:#c7ad70!important;
+  background:linear-gradient(110deg,#d8c697,#a99462)!important;
+}
+
 /* ESA dashboard: an actual study command center, not a generic stats page. */
 .study-shell-esa .esa-dashboard > .eyebrow { display:flex;align-items:center;gap:10px;margin-bottom:7px; }
 .study-shell-esa .esa-dashboard > .eyebrow::before { content:"";width:24px;height:1px;background:linear-gradient(90deg,#d2bd8d,transparent); }
