@@ -1192,6 +1192,16 @@
   background:linear-gradient(110deg,#d8c697,#a99462)!important;
 }
 
+/* Keep selectable question topics readable on hover in the dark ESA theme. */
+.study-shell-esa .question-topic-option {
+  color:#e8e9df;
+  transition:background-color .18s ease,color .18s ease;
+}
+.study-shell-esa .question-topic-option:hover {
+  color:#f4e7c7;
+  background:rgba(210,189,141,.13);
+}
+
 /* ESA dashboard: an actual study command center, not a generic stats page. */
 .study-shell-esa .esa-dashboard > .eyebrow { display:flex;align-items:center;gap:10px;margin-bottom:7px; }
 .study-shell-esa .esa-dashboard > .eyebrow::before { content:"";width:24px;height:1px;background:linear-gradient(90deg,#d2bd8d,transparent); }
