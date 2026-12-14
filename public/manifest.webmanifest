@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "PRONTIDÃO | ESA e PMERJ",
+  "short_name": "PRONTIDÃO",
+  "description": "Plataforma de preparação para ESA e PMERJ.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080b10",
+  "theme_color": "#0b0f14",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
